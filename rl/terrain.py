@@ -57,56 +57,117 @@ def _local(X, Y, c, yaw):
     return co * (X - c[0]) + si * (Y - c[1]), -si * (X - c[0]) + co * (Y - c[1])
 
 
-def _pyramid(rng, level, X, Y, half_x, half_y):
-    """Square pyramid: steps up on every side to a landing."""
+class _Grid:
+    """Everything about a height field that depends only on its size, worked out once per process:
+    the cell coordinates, the bump interpolation indices and weights, and the spawn-pad fade.
+    Each obstacle is then drawn only over the cells near it (a window of X and Y), instead of over the
+    whole field. Fresh full-field temporaries for each of the ~450 obstacles made generate() take
+    ~1 s per reset, and much longer with several processes at once on Windows."""
+
+    def __init__(self, nrow, ncol, half_x, half_y):
+        self.xs = np.linspace(-half_x, half_x, ncol)
+        self.ys = np.linspace(-half_y, half_y, nrow)
+        self.X, self.Y = np.meshgrid(self.xs, self.ys)
+        self.cell = max(2 * half_x / max(ncol - 1, 1), 2 * half_y / max(nrow - 1, 1))
+        self.coarse_shape = (int(2 * half_y / 0.4) + 2, int(2 * half_x / 0.4) + 2)
+        cy = (self.Y + half_y) / 0.4
+        cx = (self.X + half_x) / 0.4
+        self.y0, self.x0 = np.floor(cy).astype(int), np.floor(cx).astype(int)
+        self.fy, self.fx = cy - self.y0, cx - self.x0
+        self.gx, self.gy = 1 - self.fx, 1 - self.fy
+        r = np.hypot(self.X, self.Y)
+        fade = np.clip((r - SPAWN_PAD[0]) / (SPAWN_PAD[1] - SPAWN_PAD[0]), 0, 1)
+        self.fade = fade * fade * (3 - 2 * fade)
+
+    def box(self, x0, x1, y0, y1):
+        """Row and column slices covering [x0, x1] x [y0, y1], with a cell of margin."""
+        m = 2 * self.cell
+        c = slice(np.searchsorted(self.xs, x0 - m), np.searchsorted(self.xs, x1 + m, "right"))
+        r = slice(np.searchsorted(self.ys, y0 - m), np.searchsorted(self.ys, y1 + m, "right"))
+        return r, c
+
+    def around(self, c, radius):
+        return self.box(c[0] - radius, c[0] + radius, c[1] - radius, c[1] + radius)
+
+
+_GRIDS = {}
+
+
+def _grid(nrow, ncol, half_x, half_y):
+    key = (nrow, ncol, float(half_x), float(half_y))
+    if key not in _GRIDS:
+        _GRIDS[key] = _Grid(nrow, ncol, half_x, half_y)
+    return _GRIDS[key]
+
+
+def _pyramid(rng, level, half_x, half_y):
+    """Square pyramid: steps up on every side to a landing. Returns (centre, reach, heights(X, Y))."""
     c = rng.uniform(-half_x + 1, half_x - 1), rng.uniform(-half_y + 1, half_y - 1)
-    u, v = _local(X, Y, c, rng.uniform(0, np.pi / 2))
+    yaw = rng.uniform(0, np.pi / 2)
     rises, tread = _steps(rng, level)
     landing = rng.uniform(0.3, 0.6)
-    k = np.clip(np.floor((landing + len(rises) * tread - np.maximum(np.abs(u), np.abs(v))) / tread), -1, len(rises) - 1)
     tops = np.r_[0.0, np.cumsum(rises)]
-    return tops[(k + 1).astype(int)]
+
+    def heights(X, Y):
+        u, v = _local(X, Y, c, yaw)
+        k = np.clip(np.floor((landing + len(rises) * tread - np.maximum(np.abs(u), np.abs(v))) / tread), -1, len(rises) - 1)
+        return tops[(k + 1).astype(int)]
+    return c, (landing + len(rises) * tread) * np.sqrt(2), heights
 
 
-def _flight(rng, level, X, Y, c, yaw, start_at_origin=False, steps=None):
+def _flight(rng, level, c, yaw, start_at_origin=False, steps=None):
     """Straight flight along yaw from c: up, a landing, and (half the time) down again, of random width.
-    steps: (rises, tread) to use instead of random ones."""
-    u, v = _local(X, Y, c, yaw)
+    steps: (rises, tread) to use instead of random ones. Returns (centre, reach, heights(X, Y))."""
     rises, tread = steps if steps is not None else _steps(rng, level)
     n, width, landing = len(rises), rng.uniform(0.6, 3.0), rng.uniform(0.3, 1.2)
     tops = np.r_[0.0, np.cumsum(rises)]
-    up = np.clip(np.floor(u / tread) + 1, 0, n).astype(int)                    # steps climbed by u
-    h = tops[up]
-    if rng.random() < 0.5 or start_at_origin:                                   # and down the far side
-        far = n * tread + landing
-        down = np.clip(np.floor((u - far) / tread) + 1, 0, n).astype(int)
-        h = np.where(u > far, tops[n - down], h)
-        end = far + n * tread
-    else:
-        end = n * tread + landing
-    return np.where((u >= 0) & (u < end) & (np.abs(v) < width / 2), h, 0.0)
+    both = rng.random() < 0.5 or start_at_origin                                # and down the far side
+    far = n * tread + landing
+    end = far + n * tread if both else far
+
+    def heights(X, Y):
+        u, v = _local(X, Y, c, yaw)
+        up = np.clip(np.floor(u / tread) + 1, 0, n).astype(int)                 # steps climbed by u
+        h = tops[up]
+        if both:
+            down = np.clip(np.floor((u - far) / tread) + 1, 0, n).astype(int)
+            h = np.where(u > far, tops[n - down], h)
+        return np.where((u >= 0) & (u < end) & (np.abs(v) < width / 2), h, 0.0)
+    return c, np.hypot(end, width / 2), heights
 
 
-def _curb(rng, level, X, Y, half_x, half_y):
-    """A long single step: a raised strip to step up onto and off again."""
+def _curb(rng, level, half_x, half_y):
+    """A long single step: a raised strip to step up onto and off again. Returns (centre, reach, heights(X, Y))."""
     c = rng.uniform(-half_x, half_x), rng.uniform(-half_y, half_y)
-    u, v = _local(X, Y, c, rng.uniform(0, np.pi))
+    yaw = rng.uniform(0, np.pi)
     length, depth = rng.uniform(1.0, 3.0), rng.uniform(0.3, 1.0)
-    return np.where((np.abs(u) < length / 2) & (np.abs(v) < depth / 2), _rises(rng, level, 1)[0], 0.0)
+    rise = _rises(rng, level, 1)[0]
+
+    def heights(X, Y):
+        u, v = _local(X, Y, c, yaw)
+        return np.where((np.abs(u) < length / 2) & (np.abs(v) < depth / 2), rise, 0.0)
+    return c, np.hypot(length / 2, depth / 2), heights
 
 
-def _pit(rng, level, X, Y, half_x, half_y, height):
-    """Sunken stairs: steps down into a pit and back up the other side (cut into what's there)."""
+def _pit(rng, level, half_x, half_y):
+    """Sunken stairs: steps down into a pit and back up the other side (cut into what's there).
+    Returns (centre, reach, new heights(X, Y, old heights))."""
     c = rng.uniform(-half_x + 1, half_x - 1), rng.uniform(-half_y + 1, half_y - 1)
-    u, v = _local(X, Y, c, rng.uniform(0, np.pi / 2))
+    yaw = rng.uniform(0, np.pi / 2)
     rises, tread = _steps(rng, level)
     floor = rng.uniform(0.3, 0.6)
-    k = np.clip(np.floor((floor + len(rises) * tread - np.maximum(np.abs(u), np.abs(v))) / tread), -1, len(rises) - 1)
-    depth = np.r_[0.0, np.cumsum(rises)][(k + 1).astype(int)]
-    # the height field can't go below 0, so raise the surroundings instead: a plateau with a pit in it
-    inside = np.maximum(np.abs(u), np.abs(v)) < floor + len(rises) * tread + 0.6
+    depths = np.r_[0.0, np.cumsum(rises)]
     top = rises.sum()
-    return np.where(inside, np.maximum(height, top - depth), height)
+    edge = floor + len(rises) * tread + 0.6
+
+    def heights(X, Y, height):
+        u, v = _local(X, Y, c, yaw)
+        k = np.clip(np.floor((floor + len(rises) * tread - np.maximum(np.abs(u), np.abs(v))) / tread), -1, len(rises) - 1)
+        depth = depths[(k + 1).astype(int)]
+        # the height field can't go below 0, so raise the surroundings instead: a plateau with a pit in it
+        inside = np.maximum(np.abs(u), np.abs(v)) < edge
+        return np.where(inside, np.maximum(height, top - depth), height)
+    return c, edge * np.sqrt(2), heights
 
 
 def practice_obstacle(rng, level, tall_level=1.0, tall=True):
@@ -130,57 +191,64 @@ def practice_obstacle(rng, level, tall_level=1.0, tall=True):
 def generate(rng, level, nrow, ncol, half_x, half_y, max_height, ahead_yaw=None, ahead=None):
     """Height field values in [0, 1] (MuJoCo scales them by max_height).
     ahead_yaw: also put a practice obstacle just ahead of the spawn point, facing that way:
-    ahead = practice_obstacle(...), or an ordinary flight of stairs if None."""
+    ahead = practice_obstacle(...), or an ordinary flight of stairs if None.
+    Draws the same random numbers in the same order, and gives the same field, as drawing every
+    obstacle over the whole grid did; it only skips cells an obstacle can't reach."""
     if level <= 0 and ahead_yaw is None:
         return np.zeros((nrow, ncol))
-    xs = np.linspace(-half_x, half_x, ncol)
-    ys = np.linspace(-half_y, half_y, nrow)
-    X, Y = np.meshgrid(xs, ys)
+    g = _grid(nrow, ncol, half_x, half_y)
+    X, Y = g.X, g.Y
 
     # smooth bumps: a coarse random grid, bilinearly upsampled (~0.4 m features)
-    coarse = rng.uniform(0, 1, (int(2 * half_y / 0.4) + 2, int(2 * half_x / 0.4) + 2))
-    cy = (Y + half_y) / 0.4
-    cx = (X + half_x) / 0.4
-    y0, x0 = np.floor(cy).astype(int), np.floor(cx).astype(int)
-    fy, fx = cy - y0, cx - x0
-    bumps = (coarse[y0, x0] * (1 - fx) * (1 - fy) + coarse[y0, x0 + 1] * fx * (1 - fy)
-             + coarse[y0 + 1, x0] * (1 - fx) * fy + coarse[y0 + 1, x0 + 1] * fx * fy)
+    coarse = rng.uniform(0, 1, g.coarse_shape)
+    y0, x0, fx, fy, gx, gy = g.y0, g.x0, g.fx, g.fy, g.gx, g.gy
+    bumps = (coarse[y0, x0] * gx * gy + coarse[y0, x0 + 1] * fx * gy
+             + coarse[y0 + 1, x0] * gx * fy + coarse[y0 + 1, x0 + 1] * fx * fy)
     height = bumps * BUMP_HEIGHT * level
+
+    def add(shape):   # height = max(height, obstacle) over the cells the obstacle can reach
+        c, reach, heights = shape
+        w = g.around(c, reach)
+        np.maximum(height[w], heights(X[w], Y[w]), out=height[w])
 
     # obstacles: low rectangular blocks
     for _ in range(int(BLOCKS * level)):
         bx, by = rng.uniform(-half_x, half_x), rng.uniform(-half_y, half_y)
         w, d = rng.uniform(0.05, 0.3, 2)
         h = rng.uniform(0.3, 1.0) * BLOCK_HEIGHT * level
-        mask = (np.abs(X - bx) < w / 2) & (np.abs(Y - by) < d / 2)
-        height[mask] = np.maximum(height[mask], h + bumps[mask] * BUMP_HEIGHT * level)
+        win = g.box(bx - w / 2, bx + w / 2, by - d / 2, by + d / 2)
+        hw, bw = height[win], bumps[win]
+        mask = (np.abs(X[win] - bx) < w / 2) & (np.abs(Y[win] - by) < d / 2)
+        hw[mask] = np.maximum(hw[mask], h + bw[mask] * BUMP_HEIGHT * level)
 
-    # stairs, in several kinds (see the helpers below)
+    # stairs, in several kinds (see the helpers above)
     for _ in range(int(round(STAIRS * level))):
-        height = np.maximum(height, _pyramid(rng, level, X, Y, half_x, half_y))
+        add(_pyramid(rng, level, half_x, half_y))
     for _ in range(int(round(FLIGHTS * level))):
         c = rng.uniform(-half_x + 1.5, half_x - 1.5), rng.uniform(-half_y + 1.5, half_y - 1.5)
-        height = np.maximum(height, _flight(rng, level, X, Y, c, rng.uniform(-np.pi, np.pi)))
+        add(_flight(rng, level, c, rng.uniform(-np.pi, np.pi)))
     for _ in range(int(round(CURBS * level))):
-        height = np.maximum(height, _curb(rng, level, X, Y, half_x, half_y))
+        add(_curb(rng, level, half_x, half_y))
     for _ in range(int(round(PITS * level))):
-        height = _pit(rng, level, X, Y, half_x, half_y, height)
+        c, reach, heights = _pit(rng, level, half_x, half_y)
+        w = g.around(c, reach)
+        height[w] = heights(X[w], Y[w], height[w])
     if ahead_yaw is not None:   # a staircase right in his path (stair practice episodes)
         _, d, steps = ahead if ahead is not None else ("stairs", rng.uniform(0.8, 1.2), None)
-        height = np.maximum(height, _flight(rng, max(level, 0.5), X, Y, (d * np.cos(ahead_yaw), d * np.sin(ahead_yaw)),
-                                            ahead_yaw, start_at_origin=True, steps=steps))
+        add(_flight(rng, max(level, 0.5), (d * np.cos(ahead_yaw), d * np.sin(ahead_yaw)),
+                    ahead_yaw, start_at_origin=True, steps=steps))
 
     # platforms: wide flat boxes to step up onto
     for _ in range(int(round(PLATFORMS * level))):
         bx, by = rng.uniform(-half_x, half_x), rng.uniform(-half_y, half_y)
         w, d = rng.uniform(0.5, 1.4, 2)
         h = rng.uniform(0.3, 1.0) * PLATFORM_HEIGHT * level
-        mask = (np.abs(X - bx) < w / 2) & (np.abs(Y - by) < d / 2)
-        height[mask] = np.maximum(height[mask], h)
+        win = g.box(bx - w / 2, bx + w / 2, by - d / 2, by + d / 2)
+        hw = height[win]
+        mask = (np.abs(X[win] - bx) < w / 2) & (np.abs(Y[win] - by) < d / 2)
+        hw[mask] = np.maximum(hw[mask], h)
 
-    r = np.hypot(X, Y)
-    fade = np.clip((r - SPAWN_PAD[0]) / (SPAWN_PAD[1] - SPAWN_PAD[0]), 0, 1)
-    height *= fade * fade * (3 - 2 * fade)
+    height *= g.fade
     return np.clip(height / max_height, 0, 1)
 
 
