@@ -78,3 +78,22 @@ Current walking policy, no retraining; 6 seeds per row.
   2. Use a lighter onboard pack.
   3. Run the servos at 7.4 V and retrain with the mass. Still marginal, at 10 %+ stall.
   4. Use stronger servos. That is a hardware change: ask first.
+
+## Overnight retraining with the pack onboard (2026-12-07)
+
+Training with the full 4.0 Ah pack (5.18 kg) at the real 6 V servo strength: `rl/ego_train.py` (settings and the reasons for each are in its header). Scored with `rl/ego_score.py`: randomised physics, 6 seeds per test, servos at 6 V.
+
+| Full 4.0 Ah pack | fwd 0.15 m/s: speed / falls / stall % / CoT | fwd 0.30: speed / falls / stall % / CoT | turn 0.4 rad/s | rough + shoves: falls |
+|---|---|---|---|---|
+| `rocky_walk.npz` (current walker) | 0.129 / 1 of 6 / 21.6 / 0.79 | 0.083 / 1 of 6 / 23.8 / 1.32 | 0.32 | 0 of 6 |
+| **`rocky_walk_ego.npz`** (Windows ego_a6, 26M) | **0.202 / 0 / 9.3 / 0.43** | **0.262 / 0 / 7.1 / 0.33** | 0.28 | 0 of 6 |
+| `rocky_walk_ego_fast.npz` (ego_a7, 19M) | 0.236 / 0 / 10.5 / 0.44 | 0.291 / 0 / 11.9 / 0.46 | 0.22 | 0 of 6 |
+
+| 2.5 Ah pack (1.27 kg, Bob 4.55 kg) | | | | |
+|---|---|---|---|---|
+| `rocky_walk.npz` | 0.218 / 0 / 13.9 / 0.46 | 0.168 / 0 / 17.9 / 0.69 | 0.33 | 1 of 6 |
+| `rocky_walk_ego25.npz` (ego_l1, 8M) | 0.246 / 0 / 7.4 / 0.45 | 0.281 / 0 / 8.3 / 0.47 | 0.13 | 0 of 6 |
+
+CoT is cost of transport (lower is better). The new full-pack walker is about twice as fast as the current walker carrying the same pack, with half the cost of transport and less than half the time at stall, and it didn't fall in any test. It turns a bit slower (0.28 against 0.40 rad/s asked). The servos still reach their 6 V limit in bursts (95th-percentile torque at the limit), so expect them to run warm; check servo temperature on the first real walks.
+
+What made training work (each in `ego_train.py`): small exploration noise (0.03), eased torque penalties with a larger alive bonus (otherwise falling at once scored best), paying for the share of the commanded speed reached at walking speeds, and no "steady"/"smooth_ride" rewards (they paid for standing still, and every run froze until they were off).
