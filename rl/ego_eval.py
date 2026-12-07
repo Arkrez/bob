@@ -31,7 +31,7 @@ EGO_XML = HERE / "rocky_bob_ego.xml"
 
 PACK = dict(mass=1.90 + 0.15 + 0.12, size=(0.195, 0.148, 0.082 + 0.012), x=-0.005)   # pack + dock + cradle
 INSIDE = dict(mass=0.43, pos=(-0.055, 0.0, 0.020), size=(0.08, 0.06, 0.04))           # buck, LVC, breaker, fuse
-LIPO = dict(mass=0.137, pos=(-0.061, 0.0, 0.016))
+LIPO = dict(mass=0.137, pos=(-0.0615, 0.0, 0.016), size=(0.075, 0.034, 0.0265))   # body.py PSU_*: the only pack inside
 
 
 def box_inertia(m, size):
@@ -59,7 +59,7 @@ def build_ego_xml():
     parts = [(m0, c0, I0),
              (PACK["mass"], pack_pos, box_inertia(PACK["mass"], PACK["size"])),
              (INSIDE["mass"], np.array(INSIDE["pos"]), box_inertia(INSIDE["mass"], INSIDE["size"])),
-             (-LIPO["mass"], np.array(LIPO["pos"]), np.zeros((3, 3)))]
+             (-LIPO["mass"], np.array(LIPO["pos"]), -box_inertia(LIPO["mass"], LIPO["size"]))]
     M = sum(p[0] for p in parts)
     c = sum(p[0] * p[1] for p in parts) / M
     I = sum(shift(m, Ii, p - c) for m, p, Ii in parts)
