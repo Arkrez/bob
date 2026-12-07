@@ -18,8 +18,30 @@ The pack (195 × 148 × 82 mm, 1.9 kg) can't fit inside the shell, so it goes un
 EGO + / − → adapter → **30 A fuse** → **60 V-rated low-voltage cutoff set to ~45 V** (the pack's terminals connect straight to the cells, and the pack does not cut output when low) → **60 V DC breaker / switch** → **48→12 V buck, 36–72 V in, 20 A** → existing UBEC (6 V servos) and Pi converter.
 
 - **Buck input rating:** a full 14S pack should be near 58.8 V (not confirmed by EGO), so a "60 V max" buck has no headroom. Buy a 72 V-input one.
-- **Pi converter:** check that it accepts 12 V in. It currently runs from a 2S pack.
+- **Pi converter:** check that it accepts 12 V in. It currently runs from the 3S pack (9 V minimum in).
 - **Energy:** about 200 Wh, against 24 Wh for the 3S 2200 LiPo, so roughly 8× the run time if the servos could carry it.
+
+## Onboard mount (2026-12-07)
+
+Devon wants the pack carried, not tethered, and easy to pull for charging.
+
+**Where it can go:**
+
+| | Verdict |
+|---|---|
+| Inside | Doesn't fit. The pack is 195 × 148 × 82 mm and the base half of the shell is 248 × 227 mm with an 88 mm split, with the electronics in the front half and the power bay (about 110 mm long) in the back. |
+| On top | Possible but worse. The lidar is the highest point and he lands on it when he flips, so the pack would have to carry the lidar on a mast. The centre of mass would rise ~60 mm, so he tips more easily and self-righting stops working. |
+| **Underneath (chosen)** | Lowest centre of mass, nothing on the lid changes, and the legs stay clear (feet outside \|x\| > 0.19 m, \|y\| > 0.15 m). |
+
+**How it comes off:** `cad/rocky_bob/ego_mount.py` makes a printable cradle (`stl/ego_cradle.stl`, about 75 g in PETG). Its top bolts under the flat floor with 4 × M4 (drill the floor using the cradle as a template). The third-party EGO 56 V dock screws up into the cradle's cross slots, which take most dock hole patterns. Measure yours before printing. The dock faces backward, so:
+
+1. Slide the pack in from the back until the dock's latch clicks. A small lip at the front end stops it.
+2. To charge, press the pack's release button and slide it out backward, between the rear legs. There's 32 mm of room each side of the pack at the rear hip pods.
+3. As a backup to the latch, a 25 mm velcro strap goes through the four strap slots and around the pack.
+
+The pack's power leads come up through the floor into the power bay where the LiPo was: fuse, low-voltage cutoff, breaker, buck.
+
+**In the sim:** `rl/rocky_bob_ego.xml` (written by `ego_eval.py`) has the pack, dock and cradle as one 2.17 kg box centred under the centre of mass (x = −5 mm). It's a collision box too, so the pack touching the ground ends a training episode the same way the belly does. The LiPo, the only pack inside, is removed with its mass and its own inertia. The weighed cradle is 75 g against the 120 g in the model, which leaves room for screws and the strap.
 
 ## Mass
 
