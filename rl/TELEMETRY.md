@@ -13,6 +13,8 @@ repo's methods, how long will it take *here*?"
 | `TRAINING_TIMES.md` | (summary) | per machine and task: median steps/s, hours, minutes per 10M steps, round lengths |
 
 - **Live vs backfilled:** `source: "live"` lines are recorded as runs finish (or are interrupted). `tensorboard-backfill` and `rounds-log-backfill` lines were rebuilt from older logs.
+- **Active time, not wall time:** `steps_per_s` uses `active_s`, which leaves out time the machine was asleep or training was paused (`paused_s`). `wall_s` keeps the clock time. Live runs also log the 1-minute load average at each sample (`load_1min`).
+- **Contended runs:** `contended: true` marks runs that shared the CPU with something heavy. Live runs get it automatically when the load average went over 1.5× the core count; old runs are flagged from notes made at the time, in `CONTENDED` in `telemetry.py`. For example, `walk_agile` and `walk_agile2` (late Nov 2026) ran at ~1,700 steps/s with Webots, the ROS container and the scorer open. The same configuration did ~5,000 steps/s in the stretches those were off. `report` keeps contended runs out of the speed medians.
 - **Machine for old lines:** every backfilled line has `machine_assumed: true`. They are believed to have run on the Apple M2 Max, but that wasn't recorded at the time.
 - **Privacy:** a machine is described by hardware and library versions only. No hostnames or user names are stored.
 

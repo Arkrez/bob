@@ -31,7 +31,14 @@ HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE / "telemetry"
 RUNS_FILE, ROUNDS_FILE, BENCH_FILE = OUT / "runs.jsonl", OUT / "rounds.jsonl", OUT / "bench.jsonl"
 REPORT = OUT / "TRAINING_TIMES.md"
-SCHEMA = 1
+SCHEMA = 2   # 2: active_s / paused_s (sleep and stalls left out of steps_per_s), load samples, contended flag
+# Runs known to have shared the CPU (from notes made while they ran). A contended run's steps/s says more about the
+# other load than about the machine, so `report` keeps it out of the medians.
+CONTENDED = {
+    "walk_agile": "Webots demo + ROS Docker container + scorer running alongside; dropped from ~4,700 to ~1,700 steps/s",
+    "walk_agile2": "same Webots/ROS/scorer load for most of the run; ~5,000 steps/s in the stretch they were off",
+}
+PAUSE_FACTOR = 20   # an update interval this many times the median one = machine asleep or training paused
 BENCH_STEPS = 10 * 24576         # ten PPO updates of the walker's real config (~1 min on an M2 Max)
 BENCH_ROBOTS, BENCH_PROCS, BENCH_THREADS = 96, 6, 2
 
@@ -141,7 +148,8 @@ class TelemetryCallback(BaseCallback):
         self._written = False
 
     def _on_training_start(self):
-        self.t0, self.started, self.steps0 = time.time(), _now(), int(self.num_timesteps)
+        self.t0, self.m0, self.started, self.steps0 = time.time(), time.monotonic(), _now(), int(self.num_timesteps)
+        self.loads = []
         self._next = self.steps0 + self.every
         import atexit
         atexit.register(self._write, "interrupted")
@@ -158,6 +166,8 @@ class TelemetryCallback(BaseCallback):
         self._t_end = t
         if self.num_timesteps >= self._next:
             self.samples.append([round(t - self.t0, 1), int(self.num_timesteps)])
+            if hasattr(os, "getloadavg"):   # 1-min load average vs core count: was anything else busy?
+                self.loads.append(round(os.getloadavg()[0], 1))
             self._next += self.every
 
     def _on_step(self):
@@ -171,12 +181,15 @@ class TelemetryCallback(BaseCallback):
             return
         self._written = True
         wall = time.time() - self.t0
+        active = min(wall, time.monotonic() - self.m0)
         steps = int(self.num_timesteps) - self.steps0
         _append(RUNS_FILE, {
             "schema": SCHEMA, "source": "live", "status": status, "run": self.name, "task": self.task,
-            "started": self.started, "finished": _now(), "wall_s": round(wall, 1),
+            "started": self.started, "finished": _now(), "wall_s": round(wall, 1), "active_s": round(active, 1),
+            "paused_s": round(wall - active, 1), "load_1min": self.loads,
+            "contended": bool(self.loads) and max(self.loads) > 1.5 * (os.cpu_count() or 1),
             "steps_start": self.steps0, "steps_end": int(self.num_timesteps), "steps": steps,
-            "steps_per_s": round(steps / wall, 1) if wall > 0 else None,
+            "steps_per_s": round(steps / active, 1) if active > 0 else None,
             "collect_s": round(self.collect_s, 1), "learn_s": round(self.learn_s, 1),
             "samples": self.samples, "config": self.config, "machine": machine_info(), "machine_assumed": False})
 
@@ -210,10 +223,14 @@ def backfill():
             if len(fps) < 3 or name in done:
                 continue
             # SB3 logs after each rollout+update: first point is one update in, so add one update's worth back
-            per = (fps[-1].wall_time - fps[0].wall_time) / (fps[-1].step - fps[0].step)
             step_gap = (fps[1].step - fps[0].step)
-            wall = fps[-1].wall_time - fps[0].wall_time + per * step_gap
+            dts = sorted(b.wall_time - a.wall_time for a, b in zip(fps, fps[1:]))
+            typical = dts[len(dts) // 2]
+            paused = sum(dt - typical for dt in dts if dt > PAUSE_FACTOR * typical)
+            wall = fps[-1].wall_time - fps[0].wall_time + typical   # + the first update, before the first point
+            active = wall - paused
             steps = fps[-1].step - fps[0].step + step_gap
+            per = typical / step_gap
             samples, nxt = [], fps[0].step + 1_000_000
             for e in fps:
                 if e.step >= nxt:
@@ -224,7 +241,9 @@ def backfill():
                          "started": datetime.datetime.fromtimestamp(fps[0].wall_time).astimezone().isoformat(timespec="seconds"),
                          "wall_s": round(wall, 1), "steps_start": int(fps[0].step - step_gap),
                          "steps_end": int(fps[-1].step), "steps": int(steps),
-                         "steps_per_s": round(steps / wall, 1), "samples": samples,
+                         "active_s": round(active, 1), "paused_s": round(paused, 1),
+                         "steps_per_s": round(steps / active, 1), "samples": samples,
+                         "contended": name in CONTENDED, **({"note": CONTENDED[name]} if name in CONTENDED else {}),
                          "config": {"samples_per_update": int(step_gap)}, "machine": me, "machine_assumed": True})
     OUT.mkdir(exist_ok=True)
     with open(RUNS_FILE, "w") as f:
@@ -298,12 +317,14 @@ def bench():
 # ---------------------------------------------------------------- summaries
 
 def _stats(recs, task):
-    rs = [r for r in recs if r["task"] == task and r["steps"] >= 500_000]
+    every = [r for r in recs if r["task"] == task and r["steps"] >= 500_000]
+    rs = [r for r in every if not r.get("contended")]
     if not rs:
         return None
     rates = sorted(r["steps_per_s"] for r in rs)
     return dict(n=len(rs), median=rates[len(rates) // 2], lo=rates[len(rates) // 10], hi=rates[-1 - len(rates) // 10],
-                steps=sum(r["steps"] for r in rs), hours=sum(r["wall_s"] for r in rs) / 3600)
+                steps=sum(r["steps"] for r in every), hours=sum(r.get("active_s", r["wall_s"]) for r in every) / 3600,
+                contended=len(every) - len(rs))
 
 
 def reference_bench(label):
@@ -331,12 +352,14 @@ def report():
         if b:
             L += [f"Bench (`telemetry.py bench`): **{b['steps_per_s']:.0f} steps/s** "
                   f"(physics {b['collect_s']:.0f} s / learning {b['learn_s']:.0f} s of {b['wall_s']:.0f} s).", ""]
-        L += ["| task | runs | median steps/s | 10–90 % | total steps | total hours | 10M steps takes |",
+        L += ["Speeds leave out time the machine was asleep or paused, and runs known to have shared the CPU "
+              "(`contended`: e.g. Webots + the ROS container open). Totals include every run.", "",
+              "| task | runs (contended) | median steps/s | 10–90 % | total steps | active hours | 10M steps takes |",
               "|---|---|---|---|---|---|---|"]
         for task in ("walk", "walk-search", "walk-test", "recover", "nav"):
             s = _stats(mr, task)
             if s:
-                L.append(f"| {task} | {s['n']} | {s['median']:.0f} | {s['lo']:.0f}–{s['hi']:.0f} | "
+                L.append(f"| {task} | {s['n'] + s['contended']} ({s['contended']}) | {s['median']:.0f} | {s['lo']:.0f}–{s['hi']:.0f} | "
                          f"{s['steps'] / 1e6:.0f}M | {s['hours']:.1f} | {1e7 / s['median'] / 60:.0f} min |")
         mrd = [r for r in rounds if r["machine"]["label"] == mach]
         if mrd:
@@ -354,7 +377,7 @@ def report():
               f"Current champion: `{lineage()}`. Its step counter is the cumulative PPO steps along its lineage "
               "(trained from scratch, then resumed through many runs and rounds). All walk runs together:", "",
               f"- {len(walk)} runs, {sum(r['steps'] for r in walk) / 1e6:.0f}M steps, "
-              f"{sum(r['wall_s'] for r in walk) / 3600:.0f} h of training, "
+              f"{sum(r.get('active_s', r['wall_s']) for r in walk) / 3600:.0f} h of active training, "
               f"{walk[0]['started'][:10]} to {walk[-1]['started'][:10]}", ""]
     REPORT.write_text("\n".join(L))
     print(f"wrote {REPORT}")
