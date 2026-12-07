@@ -29,6 +29,7 @@ from env import RockyBobWalk, override_rewards
 from recover_env import RockyBobRecover
 from batch_env import BatchedWalk, ProcessBatches
 from vec import BatchedSubprocVecEnv
+from telemetry import TelemetryCallback
 
 HERE = pathlib.Path(__file__).resolve().parent
 NICE = ["nice", "-n", "10"] if shutil.which("nice") else []   # background scoring at low priority (not on Windows)
@@ -223,7 +224,12 @@ def main():
         callback=[CheckpointCallback(every * 5, str(run_dir / "checkpoints"), name_prefix="ppo", save_vecnormalize=True),
                   SaveLatest(run_dir, every, scorer="recover_eval.py" if args.task == "recover" else "progress.py"),
                   TerrainLogger(),
-                  PenaltyRamp(start=args.penalty_start, steps=8e6 if args.resume else 10e6)],
+                  PenaltyRamp(start=args.penalty_start, steps=8e6 if args.resume else 10e6),
+                  TelemetryCallback(args.name, args.task, {
+                      "robots": robots, "batched": bool(args.batched and args.task == "walk"),
+                      "processes": args.processes if args.batched else args.envs, "threads": args.threads,
+                      "samples_per_update": n_steps * robots, "resume": bool(args.resume), "lr": args.lr,
+                      "target_kl": args.target_kl, "steps_requested": int(args.steps), "seed": args.seed})],
     )
     print(f"done: {run_dir}")
 

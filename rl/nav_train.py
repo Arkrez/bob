@@ -32,6 +32,7 @@ import numpy as np
 from nav_env import WALKER, RockyBobNavigate
 from nav_spec import ScriptedNavigator, command_to_action
 from train import export_numpy
+from telemetry import TelemetryCallback
 
 HERE = pathlib.Path(__file__).resolve().parent
 NICE = ["nice", "-n", "10"] if shutil.which("nice") else []   # background scoring at low priority (not on Windows)
@@ -163,7 +164,11 @@ def main():
                 subprocess.run([sys.executable, str(HERE / "nav_eval.py"), str(run_dir / "nav_imitated.npz"), *eval_args],
                                stdout=log, cwd=HERE, check=True)
     model.learn(total_timesteps=int(args.steps), tb_log_name=args.name, reset_num_timesteps=not args.resume,
-                callback=SaveAndScore(run_dir, every=250_000, eval_args=eval_args))
+                callback=[SaveAndScore(run_dir, every=250_000, eval_args=eval_args),
+                          TelemetryCallback(args.name, "nav", {
+                              "robots": args.envs, "processes": args.envs, "samples_per_update": 512 * args.envs,
+                              "resume": bool(args.resume), "obstacles": args.obstacles,
+                              "steps_requested": int(args.steps)}, every=250_000)])
     print(f"done: {run_dir}")
 
 

@@ -316,6 +316,9 @@ python3 rl/ros_policy_node.py rl/policies/rocky_walk.npz --open-loop --nav scrip
 
 ## Training speed
 
+Every training run is now logged to `telemetry/` (machine, config, wall time, steps/s). To estimate training
+time on another machine, run `telemetry.py bench` and then `telemetry.py estimate`; see [TELEMETRY.md](TELEMETRY.md).
+
 Measured on an M2 Max (8 performance and 4 efficiency cores):
 
 | | steps per second |
