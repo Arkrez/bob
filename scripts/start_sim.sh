@@ -14,6 +14,8 @@
 #   scripts/start_sim.sh --nav scripted --follow-training rl/runs/walk_turn2
 #                                        walk with that run's best snapshot so far (rl/keep_best.py), swapping
 #                                        in each new best live while it trains
+#   scripts/start_sim.sh --mirror 10.0.0.97   also stream the front-right leg's joint angles to the Pi, where
+#                                        rl/leg_mirror.py plays them on the real leg (port 9870 unless HOST:PORT)
 #   scripts/start_sim.sh --rebuild       rebuild the Docker image first
 # The lidar viewer (rl/scan_viewer.py) always starts too: http://localhost:8765
 #   scripts/start_sim.sh --stop          stop the container (quit Webots yourself)
@@ -27,7 +29,7 @@ WEBOTS_APP="${WEBOTS_APP:-/Applications/Webots.app}"
 WEBOTS_PORT=1234
 LOG_DIR="${TMPDIR:-/tmp}/bob-sim"
 
-world=rocky detach=0 demo=0 rebuild=0 policy="" nav=""
+world=rocky detach=0 demo=0 rebuild=0 policy="" nav="" mirror=""
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --world) world="$2"; shift 2 ;;
@@ -36,9 +38,10 @@ while [[ $# -gt 0 ]]; do
         --policy) policy="$2"; shift 2 ;;
         --follow-training) policy="${2%/}/best.npz"; shift 2 ;;
         --nav) nav="$2"; shift 2 ;;
+        --mirror) mirror="$2"; shift 2 ;;
         --rebuild) rebuild=1; shift ;;
         --stop) "${COMPOSE[@]}" down; echo "Container stopped. Quit Webots from its window."; exit 0 ;;
-        -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
         *) echo "Unknown option: $1 (see --help)" >&2; exit 2 ;;
     esac
 done
@@ -82,7 +85,7 @@ in_container() {   # repo path -> path inside the container
     echo "/workspace/${f#"$REPO"/}"
 }
 [[ -n "$nav" && -z "$policy" ]] && policy="$REPO/rl/policies/rocky_walk.npz"
-export BOB_POLICY="" BOB_NAV="" BOB2=""
+export BOB_POLICY="" BOB_NAV="" BOB2="" BOB_MIRROR="$mirror"
 # a second robot in the world (the chase demo's runner) gets its own bridge, if it can walk too
 grep -q 'name "Bob2"' "$world_file" && [[ -n "$nav" ]] && BOB2=1
 [[ -n "$policy" ]] && BOB_POLICY="$(in_container "$policy")"

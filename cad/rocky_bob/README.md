@@ -63,9 +63,12 @@ Each leg points straight out from its corner at 225°, 135°, 45° and −45° (
 
 Hardware for each joint:
 
-- 4 × M3 × 12 through the servo tabs, self-tapping into 2.6 mm pilot holes
-- 4 × M3 × 8 through the cheek into the horn
-- 1 × M3 × 10 pivot screw on the side opposite the horn, with a trapped nyloc nut
+- 4 × M3 × 12 through the servo tabs into M3 hex nuts, fitted before the servo. The two nuts at the far end slide
+  in from the sides of the holder; the two at the spline end slide in from the holder's end face (the cable channel
+  runs between them). Flats against the slot walls; push each one in until it stops under its hole.
+- The servo's single-sided 25T clamp arm (35 × 15 × 6 mm, M3-threaded holes 20 and 24 mm from the shaft) points along the child link and sits between the two ribs on the cheek's inside face. Push its clamp hub onto the spline, slide it up until it meets the cheek, and tighten the clamp screw. Then fit 2 × M3 × 10 through the cheek into the arm's threaded holes.
+- 1 × M3 × 8 pivot screw up through the bottom cheek and the holder floor, into a plain M3 hex nut trapped in
+  the 2.6 mm pocket under the servo (fit the nut before the servo). An M3 × 10 would hit the servo case.
 
 Each hip pod bolts to its pad with 4 × M3 × 12 and nuts. The pebble foot (TPU) fastens with an M3 × 25 into the shin.
 
@@ -106,5 +109,29 @@ The lidar looks like a top hat, so Bob has a handlebar mustache to match (`musta
 
 ## Printing
 
-- Print the base floor-down. It needs no supports except for small bridges at the strap loops.
+- The base is too big to print flat in one go (tilted, its holes sagged), so it prints as four pieces,
+  `stl/rock_base_{front_left,front_right,back_left,back_right}.stl`, each floor-down with tree supports
+  (`body.base_pieces`). They fit the A1 mini: `gcode/a1mini/B1_base_front_left`, `B2_base_back_left` and
+  `B3_base_right_pair` (the two small pieces together), about 14 h and 350 g in all.
+  Each joint has a 2.5 mm lap strip on one piece that slides along the inside of the next: dry-fit all four,
+  then glue the joints (thick CA or epoxy on the strips and cut faces) on a flat surface. Pull the supports
+  out of the strips' floor ledges first. `rock_base.stl` is the whole base, for reference.
+- The servo leads enter through a pointed 10 x 14 mm hole in each leg pad, just beside the hip pod's
+  plate (`WIRE_HOLE`). Feed the plugs in one at a time before bolting the hip pod on.
 - Print the lid dome-up with tree supports inside.
+
+### Colours (checkerboard)
+
+Each printer has its own filament colour: call them **A** (AD5M) and **B** (A1 mini). The body is A.
+Each leg is two-tone: a **top** (hip pod + coxa) and a **bottom** (femur + tibia), in opposite colours.
+Diagonal legs match, so the two trot pairs look alike and neighbouring legs are inverted.
+
+| Leg | Top (hip pod + coxa) | Bottom (femur + tibia) |
+|---|---|---|
+| Front-left  | B | A |
+| Rear-right  | B | A |
+| Front-right | A | B |
+| Rear-left   | A | B |
+
+Each printer therefore makes one full set of leg parts per two legs: the A1 mini prints
+`gcode/a1mini/M1`–`M3` twice, and the AD5M prints `gcode/L1_leg_set` twice.

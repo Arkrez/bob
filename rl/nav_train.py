@@ -100,6 +100,12 @@ class SaveAndScore(BaseCallback):
         shutil.copy(self.run_dir / "latest.zip", snap.with_suffix(".zip"))
         shutil.copy(self.run_dir / "vecnormalize.pkl", snap.with_name(snap.stem + "_vecnormalize.pkl"))
         with open(self.run_dir / "progress.md", "a") as log:
+            try:   # where the wall ramp has got to (training envs; the score below is always the full layout)
+                levels = venv.env_method("get_wrapper_attr", "wall_level")
+                log.write(f"{snap.name}: training wall level {np.mean(levels):.2f} (range {min(levels):.2f}-{max(levels):.2f})\n")
+                log.flush()
+            except Exception:
+                pass
             subprocess.Popen([*NICE, sys.executable, str(HERE / "nav_eval.py"), str(snap), *self.eval_args],
                              stdout=log, stderr=subprocess.STDOUT, cwd=HERE)
 
@@ -115,11 +121,14 @@ def main():
     p.add_argument("--imitate", type=int, default=0, help="first copy the scripted navigator over this many steps")
     p.add_argument("--goals", default="random", choices=("random", "near", "hidden", "mixed", "prey"),
                    help="where goals go (with --obstacles); prey: a runner that flees from him (chase practice)")
+    p.add_argument("--ramp", action="store_true", help="with --obstacles: start on open ground and earn walls (nav_env wall_ramp)")
+    p.add_argument("--eval-runs", type=int, default=6, help="one-minute nav_eval.py runs per snapshot score")
     args = p.parse_args()
-    eval_args = (["--obstacles"] if args.obstacles else []) + (["--goals", args.goals] if args.goals != "random" else [])
+    eval_args = (["--obstacles"] if args.obstacles else []) + (["--goals", args.goals] if args.goals != "random" else []) \
+        + (["--hybrid"] if args.obstacles else []) + ["--runs", str(args.eval_runs)]
 
     def make_env():
-        return RockyBobNavigate(obstacles=args.obstacles, walker=args.walker, goals=args.goals)
+        return RockyBobNavigate(obstacles=args.obstacles, walker=args.walker, goals=args.goals, wall_ramp=args.ramp)
 
     run_dir = HERE / "runs" / args.name
     run_dir.mkdir(parents=True, exist_ok=True)

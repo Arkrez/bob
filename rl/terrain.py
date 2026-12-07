@@ -109,11 +109,12 @@ def _pit(rng, level, X, Y, half_x, half_y, height):
     return np.where(inside, np.maximum(height, top - depth), height)
 
 
-def practice_obstacle(rng, level, tall_level=1.0):
+def practice_obstacle(rng, level, tall_level=1.0, tall=True):
     """What stair practice puts ahead of him: (kind, distance to its first riser (m), steps).
     steps is None for an ordinary random flight, else (rises, tread). tall_level (0..1) sets how
-    tall the tall steps are: risers up to TALL_RISE[0] at 0, up to TALL_RISE[1] at 1, mostly near the top."""
-    shares, kinds = zip(*PRACTICE_KINDS)
+    tall the tall steps are: risers up to TALL_RISE[0] at 0, up to TALL_RISE[1] at 1, mostly near the top.
+    tall=False: ordinary stairs only, no tall steps or ledges."""
+    shares, kinds = zip(*(PRACTICE_KINDS if tall else [k for k in PRACTICE_KINDS if k[1] == "stairs"]))
     kind = kinds[int(rng.choice(len(kinds), p=np.array(shares) / sum(shares)))]
     d = rng.uniform(0.8, 1.2)
     if kind == "tall":

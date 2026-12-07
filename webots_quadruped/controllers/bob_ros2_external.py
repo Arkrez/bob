@@ -35,7 +35,9 @@ a leg-by-leg tidy-up into the standing pose) and back to walking when it's done;
 import math
 import os
 import pathlib
+import socket
 import sys
+import time
 
 import rclpy
 from rclpy.node import Node
@@ -53,8 +55,13 @@ NAMES = tuple(
     for joint in (1, 3, 4)
 )
 LIMIT = math.pi / 2
+TELEPORT_AFTER = 2.0   # s after he reaches the target before it jumps somewhere new (BOB_TELEPORT=0: stays put)
+TELEPORT_RANGE = (0.8, 2.5)   # m from him, for the new spot
+TELEPORT_CLEAR = 0.35  # m kept between the new spot and any obstacle, stair or platform (and the arena wall)
 LOOK_TIME = 0.4     # s to stand and look after the goal moves (a camera frame plus its latency, and some)
 RELOAD_EVERY = 250   # policy steps (5 s of sim time) between checks for a changed policy file
+STAND_AFTER = 0.5       # s of zero command before he stops stepping and holds the standing pose
+STAND_BLEND = 0.4       # s to ease from his last walking targets into the standing pose
 COMMAND_TIMEOUT = 1.0   # s of sim time without /cmd_vel before the policy is told to stand
 # A second robot (the chase demo's runner) runs its own bridge with BOB_NS=bob2: its topics are
 # /bob2/..., it walks to the BOB_TARGET marker, and with BOB_KNOWS_GOAL=1 it knows where that is
@@ -62,6 +69,12 @@ COMMAND_TIMEOUT = 1.0   # s of sim time without /cmd_vel before the policy is to
 NS = os.environ.get("BOB_NS", "").strip("/")
 TARGET_DEF = os.environ.get("BOB_TARGET", "TARGET")
 KNOWS_GOAL = os.environ.get("BOB_KNOWS_GOAL") == "1"
+# Hardware mirror (start_sim.sh --mirror HOST[:PORT]): this robot's leg BOB_MIRROR_LEG joint angles (J1, J3, J4,
+# radians, from the joint sensors) go out over UDP at ~50 Hz of wall time as "seq q1 q3 q4", for rl/leg_mirror.py
+# on the Pi to play on the real leg. Leg 3 is the front right.
+MIRROR = os.environ.get("BOB_MIRROR", "").strip()
+MIRROR_LEG = int(os.environ.get("BOB_MIRROR_LEG", "3"))
+MIRROR_PERIOD = 0.02
 
 
 class PolicyDriver:
@@ -77,6 +90,7 @@ class PolicyDriver:
         self.path = path
         self.policy = NumpyPolicy(path)
         self.mtime = os.stat(path).st_mtime
+        self.name = self.describe()
         # self-righting (rl/recover_env.py): takes over when he tips past 60 degrees
         self.recover_path = os.environ.get("BOB_RECOVER", "").strip() or str(
             pathlib.Path(__file__).resolve().parents[2] / "rl/policies/rocky_recover.npz")
@@ -98,6 +112,7 @@ class PolicyDriver:
         self.prev_q = None
         self.command = np.zeros(3)
         self.command_time = -1e9
+        self.zero_for, self.stand_from, self.stand_t = 0.0, None, 0.0
 
     def load_recover(self):
         try:
@@ -127,15 +142,33 @@ class PolicyDriver:
             self.phase, self.last_action = 0.0, self.np.zeros(12)
             print("[bob_webots_bridge] back on his feet: walking", flush=True)
 
+    def describe(self):
+        """What the walker is, for the on-screen label: step.txt beside the file (a live training feed
+        writes the snapshot's step count there), else the file name."""
+        step = pathlib.Path(self.path).with_name("step.txt")
+        try:
+            return step.read_text().strip()
+        except OSError:
+            return pathlib.Path(self.path).name
+
     def reload_if_changed(self):
         """Swap in the policy file's new contents (e.g. keep_best.py's best.npz improving during training)."""
         try:
             mtime = os.stat(self.path).st_mtime
             if mtime != self.mtime:
                 self.policy, self.mtime = self.NumpyPolicy(self.path), mtime
-                print(f"[bob_webots_bridge] reloaded walker {self.path}", flush=True)
+                self.name = self.describe()
+                print(f"[bob_webots_bridge] reloaded walker {self.path} ({self.name})", flush=True)
         except Exception as e:   # mid-write or missing: keep the current walker, try again later
             print(f"[bob_webots_bridge] walker reload skipped: {e}", flush=True)
+
+    def should_stand(self, command):
+        """Stand once the command has been zero for STAND_AFTER s; walk again as soon as it isn't."""
+        if self.np.abs(command).max() > 1e-3:
+            self.zero_for = 0.0
+            return False
+        self.zero_for += self.spec.CONTROL_DT
+        return self.zero_for >= STAND_AFTER
 
     def set_command(self, msg, now):
         self.command = self.np.array([msg.linear.x, msg.linear.y, msg.angular.z])
@@ -160,7 +193,18 @@ class PolicyDriver:
             self.update_mode(gravity, gyro, q)
             if self.mode == "recover":
                 self.targets = self.recovery.step(gravity, np.asarray(gyro), q)
+            elif self.should_stand(command):
+                # told to stop: ease into the standing pose and hold it. The walkers keep stepping on a
+                # zero command (and pushed on into the target once nav said "reached"), so stand here instead.
+                if self.stand_from is None:
+                    self.stand_from, self.stand_t = (q if self.targets is None else self.targets).copy(), 0.0
+                self.stand_t = min(1.0, self.stand_t + spec.CONTROL_DT / STAND_BLEND)
+                self.targets = self.stand_from + (spec.STAND - self.stand_from) * self.stand_t
             else:
+                if self.stand_from is not None:   # walking again: restart the gait cleanly
+                    self.stand_from, self.phase, self.last_action = None, 0.0, np.zeros(12)
+                    obs = spec.observation(spec.projected_gravity((w, x, y, z)), gyro, command, q,
+                                           self.last_action, self.phase, floor)
                 action = self.policy(obs)
                 self.targets = spec.action_to_targets(action)
                 self.last_action = action
@@ -203,6 +247,54 @@ class NavDriver:
         self.cmd_norm = np.zeros(3)
         self.command = np.zeros(3)
         self.status = "starting"
+        self.teleport = os.environ.get("BOB_TELEPORT", "1") != "0"
+        self.reached_at = None
+        self.rng = np.random.default_rng()
+        self.obstacles, self.arena = self.find_obstacles(supervisor)
+
+    def find_obstacles(self, supervisor):
+        """Footprints (centre, yaw, half-sizes) of every box solid in the world, and the arena's half-size,
+        so a teleported target lands on open floor."""
+        np = self.np
+        obstacles, arena = [], 4.0
+        root = supervisor.getRoot().getField("children")
+        for i in range(root.getCount()):
+            node = root.getMFNode(i)
+            if node.getTypeName() == "RectangleArena":
+                arena = min(node.getField("floorSize").getSFVec2f()) / 2
+                continue
+            bo = node.getField("boundingObject") if node.getTypeName() == "Solid" else None
+            box = bo.getSFNode() if bo is not None else None
+            if box is None or box.getTypeName() != "Box":
+                continue
+            x, y, _ = node.getField("translation").getSFVec3f()
+            ax, ay, az, angle = node.getField("rotation").getSFRotation()
+            sx, sy, _ = box.getField("size").getSFVec3f()
+            obstacles.append((np.array([x, y]), angle * np.sign(az) if abs(az) > 0.5 else 0.0, np.array([sx, sy]) / 2))
+        return obstacles, arena
+
+    def open_floor(self, xy):
+        np = self.np
+        if np.abs(xy).max() > self.arena - TELEPORT_CLEAR:
+            return False
+        for c, yaw, half in self.obstacles:
+            d = xy - c
+            local = np.array([np.cos(yaw) * d[0] + np.sin(yaw) * d[1], -np.sin(yaw) * d[0] + np.cos(yaw) * d[1]])
+            if (np.abs(local) < half + TELEPORT_CLEAR).all():
+                return False
+        return True
+
+    def teleport_target(self):
+        """Jump the target to a random open spot TELEPORT_RANGE from him."""
+        np = self.np
+        p = np.array(self.robot.getPosition()[:2])
+        for _ in range(200):
+            r, a = self.rng.uniform(*TELEPORT_RANGE), self.rng.uniform(-np.pi, np.pi)
+            xy = p + r * np.array([np.cos(a), np.sin(a)])
+            if self.open_floor(xy):
+                self.move_target(float(xy[0]), float(xy[1]))
+                print(f"[bob_webots_bridge] target moved to ({xy[0]:+.2f}, {xy[1]:+.2f}), {r:.1f} m away", flush=True)
+                return
 
     def move_target(self, x, y):
         self.target.getField("translation").setSFVec3f([x, y, 0.0])
@@ -244,7 +336,14 @@ class NavDriver:
             if np.linalg.norm(rel) < nav.GOAL_RADIUS:
                 self.command, self.cmd_norm = np.zeros(3), 2 * (0 - nav.CMD_LOW) / (nav.CMD_HIGH - nav.CMD_LOW) - 1
                 self.status = "reached target"
+                if self.teleport:
+                    if self.reached_at is None:
+                        self.reached_at = now
+                    elif now - self.reached_at >= TELEPORT_AFTER:
+                        self.reached_at = None
+                        self.teleport_target()
             else:
+                self.reached_at = None
                 estimate, visible, age = self.camera.reading(now)
                 wants_lidar = self.trained is None or self.trained.mean.shape[0] == nav.NAV_OBS_LIDAR
                 if wants_lidar and self.path != "scripted" and self.bins is None:
@@ -301,6 +400,12 @@ class BobBridge(Node):
             self.sensors.append(sensor)
 
         self.publisher = self.create_publisher(JointState, "joint_states", 10)
+        self.mirror_to, self.mirror_seq, self.mirror_last = None, 0, 0.0
+        if MIRROR:
+            host, _, port = MIRROR.partition(":")
+            self.mirror_to = (host, int(port or 9870))
+            self.mirror_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            self.get_logger().info(f"Mirroring leg {MIRROR_LEG} to {self.mirror_to[0]}:{self.mirror_to[1]} (UDP)")
         # Simulation time, for anything that must not depend on how fast Webots happens to run.
         self.clock_publisher = self.create_publisher(Clock, "clock", 10)
 
@@ -518,9 +623,59 @@ class BobBridge(Node):
             status = "righting himself" if self.policy is not None and self.policy.mode == "recover" else self.nav.status
             self.show_label(0, self.KEY_GUIDE, 0.01, 0.01)
             self.show_label(1, f"{now}{status.split(';')[0]}", 0.01, 0.06)
+            if self.policy is not None:
+                self.show_label(2, f"walker: {self.policy.name}", 0.01, 0.11)
+                self.show_label(3, self.live_score(), 0.01, 0.16)
+
+    def live_score(self):
+        """Running scorecard for the label, sampled every 0.5 s: forward speed against the command
+        (last 10 s), how well he tracks it, distance walked, falls and time upright since the walker loaded."""
+        import collections
+        import math
+        sc = getattr(self, "score", None)
+        if sc is None or sc["walker"] != self.policy.name:   # new walker (or first call): start a fresh card
+            sc = self.score = {"walker": self.policy.name, "t0": self.robot.getTime(), "falls": 0,
+                               "upright": 0.0, "dist": 0.0, "last": None, "mode": "walk",
+                               "win": collections.deque(maxlen=20)}
+        node = self.robot.getSelf()
+        x, y, _ = node.getPosition()
+        vx, vy = node.getVelocity()[:2]
+        qx, qy, qz, qw = self.imu.getQuaternion()
+        yaw = math.atan2(2 * (qw * qz + qx * qy), 1 - 2 * (qy * qy + qz * qz))
+        fwd = vx * math.cos(yaw) + vy * math.sin(yaw)   # speed along his heading
+        cmd = float(self.policy.command[0])
+        mode = self.policy.mode
+        if mode == "recover" and sc["mode"] == "walk":
+            sc["falls"] += 1
+        sc["mode"] = mode
+        if mode == "walk":
+            sc["upright"] += 0.5
+            if sc["last"] is not None:
+                sc["dist"] += math.hypot(x - sc["last"][0], y - sc["last"][1])
+            sc["win"].append((fwd, cmd))
+        sc["last"] = (x, y)
+        if sc["win"]:
+            v = sum(f for f, _ in sc["win"]) / len(sc["win"])
+            c = sum(c for _, c in sc["win"]) / len(sc["win"])
+            track = max(0.0, 1 - abs(v - c) / max(abs(c), 0.05)) if abs(c) > 0.02 else float("nan")
+        else:
+            v = c = track = float("nan")
+        elapsed = self.robot.getTime() - sc["t0"]
+        trk = "--" if track != track else f"{track * 100:.0f}%"
+        return (f"live score: {v:+.2f} m/s (asked {c:+.2f}), tracking {trk}   "
+                f"walked {sc['dist']:.1f} m   falls {sc['falls']}   "
+                f"upright {100 * sc['upright'] / max(elapsed, 0.5):.0f}% of {elapsed:.0f} s")
 
     def update(self):
         positions = [sensor.getValue() for sensor in self.sensors]
+        if self.mirror_to is not None and time.monotonic() - self.mirror_last >= MIRROR_PERIOD:
+            self.mirror_last = time.monotonic()
+            self.mirror_seq += 1
+            q = positions[3 * MIRROR_LEG:3 * MIRROR_LEG + 3]
+            try:
+                self.mirror_sock.sendto(f"{self.mirror_seq} {q[0]:.4f} {q[1]:.4f} {q[2]:.4f}".encode(), self.mirror_to)
+            except OSError:
+                pass   # Pi unreachable for a moment: the next packet tries again
         if self.policy is not None:
             if self.nav is not None:
                 q = self.imu.getQuaternion()
@@ -593,7 +748,7 @@ class BobBridge(Node):
                 ranges = self.tof.getRangeImage()
             except (ValueError, SystemError):
                 ranges = None
-            if ranges:
+            if ranges and self.policy is not None:   # only the policy uses the floor depth (and puts rl/ on the path)
                 import tof as tofm
                 qx, qy, qz, qw = self.imu.getQuaternion()
                 g = self.policy.spec.projected_gravity((qw, qx, qy, qz)) if self.policy is not None else None

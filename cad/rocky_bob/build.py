@@ -412,6 +412,10 @@ def main():
                             tolerance=0.0002, angularTolerance=0.3)
 
     cq.exporters.export(body.switch_gauge(), str(HERE / "stl/switch_gauge.stl"), tolerance=0.05, angularTolerance=0.1)
+    # the base in four pieces that fit the A1 mini (body.base_pieces): print these, not rock_base.stl
+    for name, shape in body.base_pieces(body_parts["rock_base"][0]).items():
+        cq.exporters.export(shape, str(HERE / f"stl/rock_base_{name}.stl"), tolerance=0.05, angularTolerance=0.1)
+        cq.exporters.export(shape, str(HERE / f"step/rock_base_{name}.step"))
     assembly(body_parts, leg_parts, (0, 0, 0)).export(str(HERE / "step/rocky_bob_assembly.step"))
     assembly(body_parts, leg_parts, STANDING).export(str(HERE / "step/rocky_bob_standing.step"))
 

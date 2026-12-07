@@ -1,0 +1,18 @@
+{
+    "exclude_object": "1",
+    "from": "User",
+    "inherits": "0.20mm Standard @Flashforge AD5M 0.4 Nozzle",
+    "name": "Bob 0.20mm support everywhere",
+    "print_extruder_id": [
+        "1"
+    ],
+    "print_extruder_variant": [
+        "Direct Drive Standard"
+    ],
+    "version": "2.4.0.4",
+    "enable_support": "1",
+    "support_type": "tree(auto)",
+    "support_on_build_plate_only": "0",
+    "brim_type": "outer_only",
+    "brim_width": "5"
+}

@@ -238,6 +238,8 @@
     <body name="obstacle11" mocap="true" pos="93 60 -5"><geom name="obstacle11" type="box" size="0.3 0.2 0.25" contype="1" conaffinity="6" rgba="0.70 0.62 0.50 1"/></body>
     <body name="obstacle12" mocap="true" pos="96 60 -5"><geom name="obstacle12" type="box" size="0.3 0.2 0.25" contype="1" conaffinity="6" rgba="0.70 0.62 0.50 1"/></body>
     <body name="obstacle13" mocap="true" pos="99 60 -5"><geom name="obstacle13" type="box" size="0.3 0.2 0.25" contype="1" conaffinity="6" rgba="0.70 0.62 0.50 1"/></body>
+    <body name="obstacle14" mocap="true" pos="102 60 -5"><geom name="obstacle14" type="box" size="1.5 0.03 0.3" contype="1" conaffinity="6" rgba="0.70 0.62 0.50 1"/></body>
+    <body name="obstacle15" mocap="true" pos="105 60 -5"><geom name="obstacle15" type="box" size="1.5 0.03 0.3" contype="1" conaffinity="6" rgba="0.70 0.62 0.50 1"/></body>
     <!-- The target post: seen by the lidar (rays hit any geom) but nothing collides with it -->
     <body name="goal_post" mocap="true" pos="60 50 -5"><geom name="goal_post" type="cylinder" size="0.02 0.25" pos="0 0 0.25" contype="0" conaffinity="0" rgba="1 0.5 0.1 1"/></body>
   </worldbody>

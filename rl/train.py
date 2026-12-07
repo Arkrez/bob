@@ -25,7 +25,7 @@ from stable_baselines3.common.callbacks import BaseCallback, CheckpointCallback
 from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.vec_env import VecNormalize
 
-from env import RockyBobWalk
+from env import RockyBobWalk, override_rewards
 from recover_env import RockyBobRecover
 from batch_env import BatchedWalk, ProcessBatches
 from vec import BatchedSubprocVecEnv
@@ -143,9 +143,23 @@ def main():
     p.add_argument("--target-kl", type=float, help="with --resume: stop each update past this KL (e.g. 0.01)")
     p.add_argument("--obs-stats", help="with --resume: policy.npz whose input scaling matches the checkpoint "
                    "(checkpoints made before vecnormalize was saved with them)")
+    p.add_argument("--freeze-norm", action="store_true",
+                   help="with --resume: keep the checkpoint's input and reward scaling fixed. The network only "
+                        "works with the scaling it was trained with; a running update drifts it out from under it")
+    p.add_argument("--samples", type=int, default=24576,
+                   help="samples per PPO update, spread over the robots (more = smoother, fewer updates)")
+    p.add_argument("--terrain-cap", type=float,
+                   help="walk only: the terrain curriculum stops at this level (0 flat .. 1 roughest)")
+    p.add_argument("--reward", default="",
+                   help='walk only: override reward weights for this run, e.g. "stair_step=3,stair_progress=6"')
+    p.add_argument("--no-ledges", action="store_true",
+                   help="walk only: stair practice without the tall steps and ledges (ordinary stairs only)")
     p.add_argument("--penalty-start", type=float, default=0.25,
                    help="shaping penalties start at this fraction and ramp to full (1 = no ramp)")
     args = p.parse_args()
+    if args.reward:   # here, and in every worker process (they read BOB_REWARD when they import env)
+        os.environ["BOB_REWARD"] = args.reward
+        override_rewards(args.reward)
 
     run_dir = HERE / "runs" / args.name
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -162,13 +176,15 @@ def main():
         robots = args.envs * args.per_worker
         venv = BatchedSubprocVecEnv([make(i) for i in range(robots)], workers=args.envs)
     venv.seed(args.seed)
-    n_steps = max(64, 24576 // robots)   # keep ~24.6k samples per update whatever the robot count
+    n_steps = max(64, args.samples // robots)   # samples per update stay the same whatever the robot count
 
     if args.resume:
         stats = pathlib.Path(args.resume).with_name("vecnormalize.pkl")
         ckpt = pathlib.Path(args.resume)   # CheckpointCallback saves ppo_<n>_steps.zip + ppo_vecnormalize_<n>_steps.pkl
         own = ckpt.with_name(ckpt.stem.replace("_", "_vecnormalize_", 1) + ".pkl")
         venv = VecNormalize.load(str(own if own.exists() else stats), venv)
+        if args.freeze_norm:
+            venv.training = False
         if args.obs_stats:   # the network only works with the input scaling it was trained with
             z = np.load(args.obs_stats)
             venv.obs_rms.mean, venv.obs_rms.var = z["obs_mean"].astype(np.float64), z["obs_var"].astype(np.float64)
@@ -195,6 +211,10 @@ def main():
             tensorboard_log=str(HERE / "runs"),
         )
 
+    if args.no_ledges and args.task == "walk":
+        venv.env_method("set_tall_practice", False)
+    if args.terrain_cap is not None and args.task == "walk":
+        venv.env_method("set_terrain_cap", args.terrain_cap)
     every = max(1, int(1e6 // robots))
     model.learn(
         total_timesteps=int(args.steps),

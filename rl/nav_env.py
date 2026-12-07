@@ -5,7 +5,7 @@ Two levels, the standard way navigation is layered on legged robots:
   navigator (this env, trained with PPO):        5 Hz, turns "where is the goal" into velocity commands
 
 Each episode drops random goals 0.5-2.5 m away; reaching one (within GOAL_RADIUS) scores a
-bonus and spawns the next. Rewards: progress toward the goal, a reach bonus, facing the goal
+bonus (plus up to twice that again for getting there fast) and spawns the next. Rewards: progress, the reach bonus, facing the goal
 while walking forward, and small penalties for sideways commands, jerky commands and time.
 The walker keeps its domain randomisation, rough terrain and shoves, so the navigator learns
 to correct the walker's drift instead of trusting it.
@@ -42,17 +42,25 @@ WALKER = HERE / "policies" / "rocky_walk.npz"
 WALK_STEPS = int(round(NAV_DT / CONTROL_DT))   # walker steps per navigator step
 GOAL_RANGE = (0.5, 2.5)                        # m from the robot
 FIELD = 5.0                                    # keep goals inside the terrain (half-size, m)
-REWARD = {"progress": 10.0, "reach": 10.0, "facing": 0.3, "sideways": -2.0,
+# "fast": paid on reaching a goal, 1 for an instant reach falling to 0 at FAST_PAR_X times par time
+# (FAST_TURN s to find and face it, then walking at FAST_SPEED), so a quick find-and-reach earns up to +20 more
+REWARD = {"progress": 10.0, "reach": 10.0, "fast": 20.0, "facing": 0.3, "sideways": -2.0,
           "cmd_rate": -0.5, "time": -0.1, "fall": -20.0,
           # turn first, then walk straight: moving forward while not facing the target, and
           # turning while moving forward, both cost more than the progress they buy
           "misaligned_move": -10.0, "arc": -5.0,
           # obstacles: each new bump costs about four goals' worth; pressing on costs more every second
           "bump": -40.0, "touching": -20.0, "near": -4.0, "stuck": -3.0}
+FAST_TURN, FAST_SPEED, FAST_PAR_X = 2.0, 0.2, 3.0   # s, m/s, multiple of par where the bonus runs out
 NEAR = 0.45          # m: lidar returns closer than this start to cost ("near")
 STUCK_WINDOW = 10    # navigator steps (2 s): moved less than STUCK_MOVE and turned less than STUCK_TURN
 STUCK_MOVE, STUCK_TURN = 0.04, 0.15
 LAYOUT_HALF = 3.5    # m: obstacles go within this of the start
+# wall_ramp: each env starts on open ground (wall_level 0) and earns more walls and boxes: after an
+# episode with RAMP_UP or more goals the level rises RAMP_STEP, after one with none it falls RAMP_STEP.
+# At level 1 the layout is the full one (MIN_WALLS-8 walls, 1-8 boxes).
+RAMP_UP, RAMP_STEP = 2, 0.05
+MIN_WALLS = 2        # walls in every layout (of the 8 in OBSTACLES), plus at least one box
 CLEAR_START = 0.7    # m: and no closer than this to the robot
 GOAL_CLEARANCE = 0.4 # m: goals are at least this far from any obstacle
 # Gentle steering while walking is free: the walker drifts, and without small corrections the
@@ -67,11 +75,14 @@ PREY_FLEE = 1.5      # m
 
 class RockyBobNavigate(gym.Env):
     def __init__(self, episode_seconds=40.0, randomize=True, terrain=(0.0, 0.6), walker=WALKER, obstacles=False,
-                 goals="random"):
+                 goals="random", wall_ramp=False):
         """goals (with obstacles): "random"; "near", 0.3-0.5 m from an obstacle; "hidden", behind
         one (no line of sight from the robot when it appears); "mixed", a third of each;
         "prey", a runner that flees from him (PREY_SPEED, PREY_FLEE)."""
         self.goal_mode = goals
+        self.wall_ramp = wall_ramp
+        self.wall_level = 0.0 if wall_ramp else 1.0
+        self.reached = None   # goals in the episode just finished (None before the first)
         self.walk = RockyBobWalk(randomize=randomize, episode_seconds=1e9, command=(0, 0, 0),
                                  terrain_level=0.0, pushes=randomize)
         self.walker = NumpyPolicy(walker)
@@ -112,8 +123,9 @@ class RockyBobNavigate(gym.Env):
         start = d.qpos[:2].copy()
         walls = [i for i, h in enumerate(OBSTACLES) if h[1] < 0.05]
         boxes = [i for i, h in enumerate(OBSTACLES) if h[1] >= 0.05]
-        chosen = list(r.choice(walls, r.integers(1, len(walls) + 1), replace=False)) + \
-                 list(r.choice(boxes, r.integers(1, len(boxes) + 1), replace=False))
+        most_w, most_b = round(self.wall_level * len(walls)), round(self.wall_level * len(boxes))
+        chosen = list(r.choice(walls, r.integers(min(MIN_WALLS, most_w), most_w + 1), replace=False)) + \
+                 list(r.choice(boxes, r.integers(min(1, most_b), most_b + 1), replace=False))
         for i in chosen:
             hx, hy, hz = OBSTACLES[i]
             for _ in range(30):
@@ -173,6 +185,7 @@ class RockyBobNavigate(gym.Env):
             if mode == "random" and c >= GOAL_CLEARANCE:
                 break
         self.goal = g
+        self.goal_step, self.goal_dist = self.steps, float(np.linalg.norm(g - base))   # for the "fast" bonus
         d = self.walk.data
         d.mocap_pos[self.post_mocap] = [g[0], g[1], self.walk.ground(g[0], g[1])]
 
@@ -216,6 +229,9 @@ class RockyBobNavigate(gym.Env):
         level = float(self.np_random.uniform(*self.terrain))
         self.walk.fixed_level = self.walk.level = level
         self.walk_obs, _ = self.walk.reset(seed=int(self.np_random.integers(1 << 30)))
+        if self.wall_ramp and self.reached is not None:
+            step = RAMP_STEP if self.reached >= RAMP_UP else -RAMP_STEP if self.reached == 0 else 0.0
+            self.wall_level = float(np.clip(self.wall_level + step, 0.0, 1.0))
         self.steps, self.reached = 0, 0
         self.cmd = np.zeros(3)
         self.cmd_norm = np.zeros(3)
@@ -265,6 +281,7 @@ class RockyBobNavigate(gym.Env):
         terms = {
             "progress": self.dist - dist,
             "reach": 0.0,
+            "fast": 0.0,
             "facing": np.cos(bearing) * max(cmd[0], 0.0) / CMD_HIGH[0],   # walking forward, facing the goal
             "sideways": abs(cmd[1]) / CMD_HIGH[1] * NAV_DT,
             "misaligned_move": max(cmd[0], 0.0) / CMD_HIGH[0] * (1 - np.cos(bearing)),
@@ -280,6 +297,9 @@ class RockyBobNavigate(gym.Env):
         }
         if dist < GOAL_RADIUS:
             terms["reach"] = 1.0
+            took = (self.steps - self.goal_step) * NAV_DT
+            par = FAST_TURN + self.goal_dist / FAST_SPEED
+            terms["fast"] = max(0.0, 1.0 - took / (FAST_PAR_X * par))
             self.reached += 1
             self._new_goal()
             self.camera.reset()   # a new target: nothing known about it yet
@@ -290,7 +310,7 @@ class RockyBobNavigate(gym.Env):
         truncated = self.steps >= self.max_steps
         info = {"terms": terms, "reached": self.reached, "dist": dist, "cmd": cmd.copy(),
                 "visible": self.camera.reading(self.walk.t)[1], "bump": bump, "touching": touching,
-                "stuck": stuck, "bumps": self.bumps}
+                "stuck": stuck, "bumps": self.bumps, "wall_level": self.wall_level}
         return self._obs(), float(reward), bool(fell), truncated, info
 
     def render(self):

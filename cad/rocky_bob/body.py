@@ -33,6 +33,20 @@ PAD_D = 106.0                       # distance of each flat leg pad from the cen
 # Leg index -> outward direction (deg). Order matches Bob's existing leg0..leg3.
 LEG_ANGLES = {0: 225.0, 1: 135.0, 2: 45.0, 3: -45.0}
 PAD_BACKING = 4.0                   # extra thickness behind each pad for the nut traps
+# Wire hole through each pad, in the hip frame (y range, z range). It sits just beside the hip pod's
+# mounting plate (y +/-22, z -38..18): the old slot (leg.HIP_WIRE_SLOT) was under the plate, so once the
+# legs were bolted on there was no way in for the servo leads (first print, 2026-12-03). 10 x 14 mm passes
+# one servo plug at a time. The top is a 45 deg point so it prints without support in the upright wall.
+WIRE_HOLE = ((23.5, 33.5), (-24.0, -10.0))
+
+# ---------------------------------------------------------------- printing the base in pieces
+# The base (248 x 227 mm) doesn't fit flat on either printer, and printed tilted its holes sagged. It is
+# cut into four pieces that each fit the A1 mini's 180 mm bed and print floor-down. The cuts miss the
+# divider, the boards' standoffs, the battery guides and the leg pads. Each joint has a lap strip: a band
+# hugging the inside of the wall and floor on one piece that overlaps the next by LAP mm, to line the
+# pieces up and give the glue (CA or epoxy) a big face.
+SPLIT_X, SPLIT_Y = -19.0, -38.0
+LAP, LAP_T, LAP_GAP = 8.0, 2.5, 0.15
 
 # ---------------------------------------------------------------- lid
 Z_SPLIT = 88.0
@@ -229,6 +243,8 @@ def _planes():
     # Push any facet that would clip a pad or the camera window outward so each stays a full flat face.
     corners = [leg_point(i, (leg.HIP_PLATE_X, y, z))
                for i in LEG_ANGLES for y in (-28, 28) for z in (-44, 24)]
+    (wy0, wy1), (wz0, wz1) = WIRE_HOLE   # keep the pad flat round the wire hole too
+    corners += [leg_point(i, (leg.HIP_PLATE_X, wy1 + 3, z)) for i in LEG_ANGLES for z in (wz0 - 3, wz1 + 8)]
     corners += [cq.Vector(CAM_D, y, z) for y in (-18, 18) for z in (CAM_Z - 16, CAM_Z + 16)]
     tc, _ = tof_point()
     along = cq.Vector(math.sin(math.radians(TOF_TILT)), 0, math.cos(math.radians(TOF_TILT)))   # up the chamfer
@@ -337,6 +353,45 @@ def switch_gauge():
     return cut(plate, *holes)
 
 
+def wire_hole(x0, x1):
+    """The pad's wire hole (hip frame) from x0 to x1: a rectangle with a 45 deg pointed top."""
+    (y0, y1), (z0, z1) = WIRE_HOLE
+    h = (y1 - y0) / 2
+    pts = [(y0, z0), (y1, z0), (y1, z1), (y0 + h, z1 + h), (y0, z1)]
+    return cq.Workplane("YZ", origin=(x0, 0, 0)).polyline(pts).close().extrude(x1 - x0).val()
+
+
+def base_pieces(base):
+    """Cut the base into four printable pieces with glue lap strips. Names: back/front (x), left/right (y)."""
+    big = 400
+    band = cut(shell_at(WALL - 0.5).intersect(slab(-1, Z_SPLIT - 10)), shell_at(WALL + LAP_T + LAP_GAP))
+    on_b = shell_at(WALL + LAP_GAP)   # where a strip may lie inside the other piece: off its wall by the gap
+    region = {"back_left": (-big, SPLIT_X, SPLIT_Y, big), "back_right": (-big, SPLIT_X, -big, SPLIT_Y),
+              "front_left": (SPLIT_X, big, SPLIT_Y, big), "front_right": (SPLIT_X, big, -big, SPLIT_Y)}
+    # strips: (owner, x0, x1, y0, y1) of the part that reaches over the joint into the neighbour
+    strips = [("back_left", SPLIT_X, SPLIT_X + LAP, SPLIT_Y, big),            # back -> front
+              ("back_right", SPLIT_X, SPLIT_X + LAP, -big, SPLIT_Y),
+              ("back_left", -big, SPLIT_X - LAP - 1, SPLIT_Y - LAP, SPLIT_Y),  # left -> right
+              ("front_left", SPLIT_X + LAP + 1, big, SPLIT_Y - LAP, SPLIT_Y)]
+    divider_gap = box(-1.5 - LAP_GAP - 0.5, 1.5 + LAP_GAP + 0.5, -big, big, -1, big)
+    out = {}
+    for name, (x0, x1, y0, y1) in region.items():
+        piece = base.intersect(box(x0, x1, y0, y1, -5, 200))
+        reach = [cut(band.intersect(on_b).intersect(box(*s[1:5], -5, 200)), divider_gap)
+                 for s in strips if s[0] == name]
+        # the strip's root: the band on its own side of the joint, LAP wide
+        roots = []
+        for s in strips:
+            if s[0] != name:
+                continue
+            if s[1] == SPLIT_X:                       # reaches +x across SPLIT_X
+                roots.append(band.intersect(box(SPLIT_X - LAP, SPLIT_X, s[3], s[4], -5, 200)))
+            else:                                     # reaches -y across SPLIT_Y
+                roots.append(band.intersect(box(s[1], s[2], SPLIT_Y, SPLIT_Y + LAP, -5, 200)))
+        out[name] = fuse(piece, *roots, *reach) if reach else piece
+    return out
+
+
 def magnet_spots():
     """(x, y) of the four lid magnets: front, back, left and right, just inside the lip."""
     k = WALL + LIP_GAP + LIP_T
@@ -411,8 +466,7 @@ def build():
             pad_cut.append(cyl(leg.M3_CLEAR / 2, (px - 20, y, z), (px + 1, y, z)).moved(loc))
             pad_cut.append(hex_x(leg.M3_NUT_AF, px - WALL - PAD_BACKING - 0.01,
                                  px - WALL - PAD_BACKING + leg.M3_NUT_H, y, z).moved(loc))
-        (y0, y1), (z0, z1) = leg.HIP_WIRE_SLOT
-        pad_cut.append(box(px - 20, px + 1, y0, y1, z0, z1).moved(loc))
+        pad_cut.append(wire_hole(px - 20, px + 1).moved(loc))
 
     sw, sh = SWITCH_CUT
     switch = box(-300, -100, -sw / 2, sw / 2, SWITCH_Z - sh / 2, SWITCH_Z + sh / 2)

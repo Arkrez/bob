@@ -17,6 +17,7 @@ The policy is blind: it feels the ground only through its legs and IMU, like the
 Joint order everywhere: leg0 J1,J3,J4, leg1 ..., leg3 (same as the Webots bridge).
 """
 
+import os
 import pathlib
 import socket
 import struct
@@ -116,6 +117,16 @@ REWARD = {
     "joint_limit": -3.0, "torque_limit": -5.0,
     "leg_contact": -0.5, "belly": -2.0, "alive": 0.1,
 }
+# one-off experiments: BOB_REWARD="stair_step=3,stair_progress=6" overrides weights. train.py --reward
+# sets it before starting the workers, so every process (and the batched rewards) sees the same table.
+def override_rewards(spec):
+    for kv in filter(None, spec.split(",")):
+        k, v = kv.split("=")
+        assert k in REWARD, f"BOB_REWARD: no reward term {k!r}"
+        REWARD[k] = float(v)
+
+
+override_rewards(os.environ.get("BOB_REWARD", ""))
 
 
 class RockyBobWalk(gym.Env):
@@ -167,6 +178,8 @@ class RockyBobWalk(gym.Env):
         self.field = np.zeros(self.field_shape)
         self.practice, self.belly_zone, self.lidar_hit = None, None, False
         self.tall_level, self._climbed = 0.0, 0.0   # tall-step curriculum (terrain.practice_obstacle)
+        self.tall_practice = True   # tall steps and ledges in stair practice (set_tall_practice)
+        self.level_cap = 1.0        # the terrain curriculum stops here (set_terrain_cap)
         self._episodes = 0
         self._terrain_dirty = False
         self.penalty_scale = 1.0
@@ -232,6 +245,15 @@ class RockyBobWalk(gym.Env):
         """Terrain height (m) under world point (x, y)."""
         return terrain.height_at(self.field, x, y, *self.field_shape, *self.field_half, self.field_max)
 
+    def set_tall_practice(self, on):
+        """Turn the tall steps and ledges in stair practice on or off (train.py --no-ledges)."""
+        self.tall_practice = bool(on)
+
+    def set_terrain_cap(self, cap):
+        """Stop the terrain curriculum at this level (train.py --terrain-cap)."""
+        self.level_cap = float(cap)
+        self.level = min(self.level, self.level_cap)
+
     def set_penalty_scale(self, scale):
         self.penalty_scale = float(scale)
 
@@ -253,7 +275,7 @@ class RockyBobWalk(gym.Env):
             self.level -= 0.1
         elif self._asked > 0.5 and self._walked >= 0.6 * self._asked:
             self.level += 0.1
-        self.level = float(np.clip(self.level, 0.0, 1.0))
+        self.level = float(np.clip(self.level, 0.0, self.level_cap))
 
     def _stumbles(self, touching):
         """Touching feet pressed against a riser: ground more than STUMBLE_RISE higher right next to
@@ -326,7 +348,7 @@ class RockyBobWalk(gym.Env):
         level = self.level
         if self.fixed_level is None and self.np_random.random() < EASIER_SHARE:
             level = self.np_random.uniform(0.0, self.level)
-        self.practice = terrain.practice_obstacle(self.np_random, level, self.tall_level) if self.stair_practice else None
+        self.practice = terrain.practice_obstacle(self.np_random, level, self.tall_level, self.tall_practice) if self.stair_practice else None
         self.field = terrain.generate(self.np_random, level, *self.field_shape, *self.field_half, self.field_max,
                                       ahead_yaw=yaw if self.stair_practice else None, ahead=self.practice)
         # where his belly may touch: around a practice ledge (above his hips, he has to belly-climb it)

@@ -1,0 +1,84 @@
+{
+ "type": "filament",
+ "from": "User",
+ "name": "Bob PLA A1M",
+ "filament_settings_id": [
+  "Bob PLA A1M"
+ ],
+ "version": "2.4.0.4",
+ "filament_type": [
+  "PLA"
+ ],
+ "filament_diameter": [
+  "1.75"
+ ],
+ "filament_density": [
+  "1.24"
+ ],
+ "filament_flow_ratio": [
+  "0.98"
+ ],
+ "nozzle_temperature": [
+  "220"
+ ],
+ "nozzle_temperature_initial_layer": [
+  "220"
+ ],
+ "hot_plate_temp": [
+  "55"
+ ],
+ "hot_plate_temp_initial_layer": [
+  "60"
+ ],
+ "textured_plate_temp": [
+  "55"
+ ],
+ "textured_plate_temp_initial_layer": [
+  "60"
+ ],
+ "filament_max_volumetric_speed": [
+  "12"
+ ],
+ "fan_min_speed": [
+  "100"
+ ],
+ "fan_max_speed": [
+  "100"
+ ],
+ "cool_plate_temp": [
+  "55"
+ ],
+ "cool_plate_temp_initial_layer": [
+  "60"
+ ],
+ "eng_plate_temp": [
+  "55"
+ ],
+ "eng_plate_temp_initial_layer": [
+  "60"
+ ],
+ "supertack_plate_temp": [
+  "55"
+ ],
+ "supertack_plate_temp_initial_layer": [
+  "60"
+ ],
+ "textured_cool_plate_temp": [
+  "55"
+ ],
+ "textured_cool_plate_temp_initial_layer": [
+  "60"
+ ],
+ "filament_retraction_length": [
+  "1.0"
+ ],
+ "filament_retraction_speed": [
+  "40"
+ ],
+ "filament_wipe": [
+  "1"
+ ],
+ "filament_z_hop": [
+  "0.4"
+ ]
+}

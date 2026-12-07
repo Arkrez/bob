@@ -29,9 +29,14 @@ SHAFT_FROM_END = 10.0
 TAB_L, TAB_T = 54.5, 2.5
 TAB_TOP_BELOW_CASE_TOP = 10.0
 TAB_HOLE_DX, TAB_HOLE_DY = 49.5, 10.0
-HORN_FACE_ABOVE_CASE = 8.0   # case top -> outer face of the 25T round horn
-HORN_D, HORN_T = 24.0, 2.0
-HORN_BCD = 14.0              # bolt circle of the horn's M3 holes - measure yours
+# Horn: the servos ship with a single-sided 25T clamp arm (same as Cardinal Racing's "M3 25T aluminum servo horn":
+# 35 x 15 x 6 mm, M3-threaded holes 20 and 24 mm from the shaft). It points along the child link (servo -x) and the
+# cheek screws onto it with two M3 x 10 into its threads; ribs on the cheek grip its sides so the screws don't take
+# the torque alone. Slide the clamp hub up the spline until the arm meets the cheek, then tighten the clamp.
+HORN_FACE_ABOVE_CASE = 8.0   # case top -> outer face of the arm (arm sits on the spline, ~2 mm above the case)
+ARM_T, ARM_W, ARM_L = 6.0, 15.0, 35.0
+ARM_HOLES = (20.0, 24.0)     # hole centres from the shaft, along the arm
+ARM_RIB_H, ARM_RIB_T, ARM_RIB_CLEAR = 3.0, 2.5, 0.3
 SERVO_MASS = 0.062           # kg
 SERVO_HARDWARE = 0.004       # kg per servo: its mounting screws and nuts, and the horn screw (ESTIMATE)
 
@@ -46,7 +51,11 @@ CHEEK_T = 5.0
 CHEEK_R = 16.0
 TAB_TOP = CASE_TOP - TAB_TOP_BELOW_CASE_TOP       # 5.5
 TAB_BOT = TAB_TOP - TAB_T                         # 3.0
-TAB_CX = CASE_L / 2 - SHAFT_FROM_END              # 10.35
+TAB_CX = CASE_L / 2 - SHAFT_FROM_END              # 10.0
+# Femur only (knee pocket), from the first knee fit on 2026-12-02: the tibia's horn holes sat ~2 mm outboard of the
+# knee horn, and the pocket mouth fouled the servo's tab holes. The hip pod and coxa pockets fit as drawn.
+KNEE_SHIFT = 2.0      # knee pocket moves this far toward the foot (servo -x); the pivot stays on the axis
+KNEE_TAB_CLEAR = 1.0  # extra room past each end of the tabs in the knee pocket
 
 # ---------------------------------------------------------------- M3 hardware
 M3_CLEAR = 3.4
@@ -54,7 +63,14 @@ M3_PILOT = 2.6        # M3 screw self-taps into PLA/PETG
 M3_HEAD_D = 6.0
 M3_NUT_AF = 5.7       # 5.5 mm nut + clearance
 M3_NUT_H = 2.6
-FIT = 0.3             # pocket clearance around the servo
+NUT_SLOT_H = 2.9     # side-entry nut slots for the servo tab screws (nut is 2.4 thick)
+FIT = 0.6             # pocket clearance around the servo (0.3 printed too tight; 0.6 chosen from a 0.4/0.5/0.6 fit test)
+# Cable strain-relief block: on these servos it sits at the SHAFT end of the case, low down (the
+# first channel went on the far end, so the servo only went in backwards with its shaft off the
+# joint axis). The channel runs between the shaft-end tab holes (y = +/-5, pilot r = 1.3) so both
+# of those screws keep their bite; PLUG_W must stay under ~7.2 mm for that. Not yet measured.
+PLUG_W = 7.0          # channel width across the servo
+PLUG_OUT = 8.0        # how far past the shaft-end face the channel reaches (wall ends at 9.95)
 WALL = 3.0
 
 # ---------------------------------------------------------------- look
@@ -72,7 +88,8 @@ SPIGOT_R = 7.0
 PRINT_DENSITY = 1240 * 0.45   # kg/m^3, PLA at ~45 % effective fill
 
 # Hip pod mounting plate: back face plane, and the 4x M3 pattern on it (leg y, z).
-HIP_PLATE_X = -(TAB_CX + TAB_L / 2 + WALL) - 4
+# Fixed: the body's hip pads are built around this plane (-44.25 = the original -(10 + 27.25 + 3) - 4).
+HIP_PLATE_X = -44.25
 HIP_PLATE_Y = (-22, 22)
 HIP_PLATE_Z = (-38, 18)
 HIP_HOLES = [(y, z) for y in (-15, 15) for z in (-30, 10)]
@@ -198,32 +215,57 @@ def servo_model():
     body = fuse(
         box(x0, x1, -w, w, CASE_BOT, CASE_TOP),
         box(TAB_CX - TAB_L / 2, TAB_CX + TAB_L / 2, -w, w, TAB_BOT, TAB_TOP),
-        cyl(6.0, (0, 0, CASE_TOP), (0, 0, CASE_TOP + 2.0)),
-        cyl(2.9, (0, 0, CASE_TOP + 2.0), (0, 0, G_HORN - HORN_T)),
+        cyl(6.0, (0, 0, CASE_TOP), (0, 0, G_HORN - ARM_T)),   # spline boss; the arm's clamp hub sits on it
     )
-    horn = cut(cyl(HORN_D / 2, (0, 0, G_HORN - HORN_T), (0, 0, G_HORN)),
-               cyl(2.5, (0, 0, G_HORN - 5), (0, 0, G_HORN + 1)))
+    r, z0 = ARM_W / 2, G_HORN - ARM_T
+    tip = -(ARM_L - ARM_W)                    # centre of the rounded tip; hub end is round about the shaft
+    horn = fuse(cyl(r, (0, 0, z0), (0, 0, G_HORN)), cyl(r, (tip, 0, z0), (tip, 0, G_HORN)),
+                box(tip, 0, -r, r, z0, G_HORN))
+    horn = cut(horn, cyl(2.5, (0, 0, z0 - 1), (0, 0, G_HORN + 1)),
+               *[cyl(1.25, (-d, 0, z0 - 1), (-d, 0, G_HORN + 1)) for d in ARM_HOLES])
     return body, horn
 
 
-def pocket():
-    """Everything a parent link must remove to hold the servo."""
+def pocket(dx=0.0, tab_clear=0.0):
+    """Everything a parent link must remove to hold the servo.
+    dx shifts the servo along servo x (the idler pivot stays on the axis); tab_clear adds room past the tab ends."""
     x0, x1 = -SHAFT_FROM_END - FIT, CASE_L - SHAFT_FROM_END + FIT
     w = CASE_W / 2 + FIT
     top = G_HORN + 20
     tools = [
         box(x0, x1, -w, w, CASE_BOT - FIT, top),
-        box(TAB_CX - TAB_L / 2 - FIT, TAB_CX + TAB_L / 2 + FIT, -w, w, TAB_BOT - FIT, top),
-        # wire exit low on the far end, out through the side
-        box(CASE_L - SHAFT_FROM_END - 8, CASE_L + 20, -45, 0, CASE_BOT, CASE_BOT + 7),
-        # idler pivot: M3 through the floor, nut trapped under the servo
-        cyl(M3_CLEAR / 2, (0, 0, -G_IDLER - 20), (0, 0, CASE_BOT)),
-        hex_prism(M3_NUT_AF, CASE_BOT - M3_NUT_H, CASE_BOT + 0.01),
+        box(TAB_CX - TAB_L / 2 - FIT - tab_clear, TAB_CX + TAB_L / 2 + FIT + tab_clear, -w, w, TAB_BOT - FIT, top),
+        # wire exit low on the shaft end, out through the side
+        box(x0 - PLUG_OUT, x0 + 8, -45, 0, CASE_BOT, CASE_BOT + 7),
+        # channel for the cable's strain-relief block on the shaft end, open to the top so the
+        # servo drops in with it
+        box(x0 - PLUG_OUT, x0 + 1, -PLUG_W / 2, PLUG_W / 2, CASE_BOT - FIT, top),
     ]
+    # Tab screws: M3 x 12 through clearance holes into hex nuts slid in from the side (servo +/-y), so nothing
+    # has to self-tap. With the tab on its ledge the screw reaches TAB_BOT - FIT - 9.5; the nut sits just above that.
+    ledge = TAB_BOT - FIT
+    nut_z0 = ledge - 9.2
     for sx in (-1, 1):
         for sy in (-1, 1):
-            p = (TAB_CX + sx * TAB_HOLE_DX / 2, sy * TAB_HOLE_DY / 2)
-            tools.append(cyl(M3_PILOT / 2, (*p, TAB_BOT - 12), (*p, TAB_BOT + 1)))
+            px, py = TAB_CX + sx * TAB_HOLE_DX / 2, sy * TAB_HOLE_DY / 2
+            tools.append(cyl(M3_CLEAR / 2, (px, py, nut_z0 - 3), (px, py, ledge + 1)))
+            if sx < 0:
+                # Shaft end: the cable channel (y = +/-PLUG_W/2, open to the top) runs between these two holes and
+                # swallowed the inner end of a sideways slot, so the nut slid straight past the hole and fell into
+                # the channel (first prints, 2026-12-04). These slots enter from the shaft-end face instead (along
+                # -x); the nut stops against the far end of its hex, which the channel doesn't reach.
+                tools.append(hex_prism(M3_NUT_AF, nut_z0, nut_z0 + NUT_SLOT_H)
+                             .moved(cq.Location(cq.Vector(px, py, 0))))                      # flats face the slot walls
+                tools.append(box(-80, px, py - M3_NUT_AF / 2, py + M3_NUT_AF / 2, nut_z0, nut_z0 + NUT_SLOT_H))
+            else:
+                tools.append(hex_prism(M3_NUT_AF, nut_z0, nut_z0 + NUT_SLOT_H)
+                             .moved(cq.Location(cq.Vector(px, py, 0), cq.Vector(0, 0, 1), 30)))   # flats face the slot walls
+                ys = sorted((py, sy * 80))
+                tools.append(box(px - M3_NUT_AF / 2, px + M3_NUT_AF / 2, *ys, nut_z0, nut_z0 + NUT_SLOT_H))
+    tools = [t.moved(cq.Location(cq.Vector(dx, 0, 0))) for t in tools]
+    # idler pivot: M3 through the floor, nut trapped under the servo (always on the joint axis)
+    tools += [cyl(M3_CLEAR / 2, (0, 0, -G_IDLER - 20), (0, 0, CASE_BOT)),
+              hex_prism(M3_NUT_AF, CASE_BOT - M3_NUT_H, CASE_BOT + 0.01)]
     return tools
 
 
@@ -237,17 +279,27 @@ def clevis(reach):
     def cheek(z0, z1):
         return fuse(cyl(CHEEK_R, (0, 0, z0), (0, 0, z1)),
                     box(-reach, 0, -CHEEK_R, CHEEK_R, z0, z1))
-    horn_cheek = cheek(G_HORN, G_HORN + CHEEK_T)
+    # ribs either side of the arm, standing off the cheek's inner face toward the servo
+    y0 = ARM_W / 2 + ARM_RIB_CLEAR
+    ribs = [box(-(ARM_L - ARM_W / 2) - 1, -4, *sorted((s * y0, s * (y0 + ARM_RIB_T))), G_HORN - ARM_RIB_H, G_HORN + 0.01)
+            for s in (-1, 1)]
+    horn_cheek = fuse(cheek(G_HORN, G_HORN + CHEEK_T), *ribs)
     idler_z1 = -G_IDLER - GAP
     idler_cheek = cheek(idler_z1 - CHEEK_T, idler_z1)
-    holes = [cyl(4.5, (0, 0, G_HORN - 1), (0, 0, G_HORN + CHEEK_T + 1)),
+    top = G_HORN + CHEEK_T + 1
+    holes = [cyl(4.5, (0, 0, G_HORN - 1), (0, 0, top)),
              cyl(M3_CLEAR / 2, (0, 0, idler_z1 - CHEEK_T - 1), (0, 0, idler_z1 + 1)),
              cyl(M3_HEAD_D / 2 + 0.2, (0, 0, idler_z1 - CHEEK_T - 1), (0, 0, idler_z1 - CHEEK_T + 2.5))]
-    for k in range(4):
-        a = math.pi / 4 + k * math.pi / 2
-        p = (HORN_BCD / 2 * math.cos(a), HORN_BCD / 2 * math.sin(a))
-        holes.append(cyl(M3_CLEAR / 2, (*p, G_HORN - 1), (*p, G_HORN + CHEEK_T + 1)))
+    for d in ARM_HOLES:
+        holes.append(cyl(M3_CLEAR / 2, (-d, 0, G_HORN - 1), (-d, 0, top)))
     return cut(fuse(horn_cheek, idler_cheek), *holes)
+
+
+def arm_relief():
+    """Room for the servo arm inside the child link, so its tip never bears on the link body (ribs stay)."""
+    r, z0 = ARM_W / 2 + ARM_RIB_CLEAR, G_HORN - ARM_T - 0.5
+    tip = -(ARM_L - ARM_W)
+    return fuse(cyl(r, (tip, 0, z0), (tip, 0, G_HORN)), box(tip, 0, -r, r, z0, G_HORN))
 
 
 def joint_clearance(r):
@@ -274,7 +326,7 @@ def build():
         place(housing(), PITCH, (L1, 0, 0)),
     )
     coxa = try_fillet(coxa, 3.0, "|Y")
-    coxa = fuse(cut(coxa, place(joint_clearance(26), YAW)), place(clevis(70), YAW))
+    coxa = cut(fuse(cut(coxa, place(joint_clearance(26), YAW)), place(clevis(70), YAW)), place(arm_relief(), YAW))
     coxa = cut(coxa, *[place(t, PITCH, (L1, 0, 0)) for t in pocket()])
 
     # --- femur (joint3 link): craggy segment housing the knee servo
@@ -284,10 +336,13 @@ def build():
         faceted_segment([(30, 0.75 * FEMUR_R, 0), (55, FEMUR_R, 12), (L2 + 12, FEMUR_R, -8),
                          (L2 + 22, 0.9 * FEMUR_R, 6), (L2 + 32, 0.55 * FEMUR_R, 20)], yc, seed=10),
     )
-    femur = fuse(cut(femur, place(joint_clearance(27), PITCH)), place(clevis(60), PITCH))
+    femur = cut(fuse(cut(femur, place(joint_clearance(27), PITCH)), place(clevis(60), PITCH)), place(arm_relief(), PITCH))
     femur = cut(femur,
                 box(L2 - 25, L2 + 60, -80, -G_IDLER, -40, 40),   # flat for the tibia's idler cheek
-                *[place(t, PITCH, (L2, 0, 0)) for t in pocket()])
+                # flat underside level with the hip clevis' idler cheek, so the femur prints with the
+                # knee pocket's mouth up: printed on its side the pocket had a sagging ceiling (too tight)
+                box(-80, L2 + 80, -80, -(G_IDLER + GAP + CHEEK_T), -80, 80),
+                *[place(t, PITCH, (L2, 0, 0)) for t in pocket(-KNEE_SHIFT, KNEE_TAB_CLEAR)])
 
     # --- tibia (joint4 link): tapering craggy shin ending in a spigot for the foot
     yt = (G_HORN + CHEEK_T - G_IDLER - GAP - CHEEK_T) / 2
@@ -302,7 +357,7 @@ def build():
                         yt, seed=20),
         cyl(SPIGOT_R, (tip - 1, yt, 0), (tip + 8, yt, 0)),
     )
-    tibia = fuse(cut(tibia, place(joint_clearance(36), PITCH)), place(clevis(62), PITCH))
+    tibia = cut(fuse(cut(tibia, place(joint_clearance(36), PITCH)), place(clevis(62), PITCH)), place(arm_relief(), PITCH))
     tibia = cut(tibia, cyl(M3_PILOT / 2, (tip - 15, yt, 0), (tip + 9, yt, 0)))
 
     # --- foot: a pebble (print in TPU), M3 screw up into the tibia spigot
