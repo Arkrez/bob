@@ -60,13 +60,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("policies", nargs="+")
     ap.add_argument("--seeds", type=int, default=6)
+    ap.add_argument("--volts", type=float, default=6.0,
+                    help="servo supply: stall torque scales with voltage from the 7.4 V rating (2.45 N.m)")
     ap.add_argument("--model", help="another model file in rl/, e.g. rocky_bob_ego25.xml (2.5 Ah pack)")
     args = ap.parse_args()
-    global MODEL
+    global MODEL, STRENGTH
+    STRENGTH = args.volts / 7.4
     if args.model:
         MODEL = ev.HERE / args.model
     n = args.seeds
-    print(f"{MODEL.name}, servos at 6.0 V, {n} seeds per test")
+    print(f"{MODEL.name}, servos at {args.volts} V, {n} seeds per test")
     print("| policy | fwd 0.15: speed / falls / stall % / W / CoT | fwd 0.30: speed / falls / stall % / W / CoT "
           "| turn 0.4: rad/s / falls | rough+shoves 0.15: falls |")
     print("|---|---|---|---|---|")
