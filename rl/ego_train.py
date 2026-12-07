@@ -72,9 +72,9 @@ def main():
     if cfg.get("scratch"):
         cmd += ["--resume", str(latest)] if latest.exists() else ["--penalty-start", "0.1"]
     elif latest.exists():
-        cmd += ["--resume", str(latest), "--lr", "5e-5", "--penalty-start", "1", "--target-kl", "0.01"]
+        cmd += ["--resume", str(latest), "--lr", "1.5e-5", "--penalty-start", "1", "--target-kl", "0.01"]
     else:
-        cmd += ["--init-npz", str(HERE / args.init), "--explore", "0.03", "--critic-warmup", "1e6", "--lr", "1e-4",
+        cmd += ["--init-npz", str(HERE / args.init), "--explore", "0.03", "--critic-warmup", "1e6", "--lr", "1.5e-5",
                 "--penalty-start", "1", "--target-kl", "0.01"]
     cmd += rest
     log = run / f"chunk_{chunk:02d}.log"
