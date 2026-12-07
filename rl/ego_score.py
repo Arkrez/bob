@@ -16,10 +16,11 @@ import ego_eval as ev
 from policy import NumpyPolicy
 
 STRENGTH = 6.0 / 7.4
+MODEL = ev.EGO_XML
 
 
 def episode(policy, cmd, seed, level=0.0, pushes=False, steps=400, skip=100):
-    e = ev.make_env(ev.EGO_XML, STRENGTH, randomize=True, episode_seconds=steps / 50 + 1, command=cmd,
+    e = ev.make_env(MODEL, STRENGTH, randomize=True, episode_seconds=steps / 50 + 1, command=cmd,
                     terrain_level=level, pushes=pushes)
     obs, _ = e.reset(seed=seed)
     mass = float(e.model.body_subtreemass[e.model.body("base_link").id])
@@ -59,9 +60,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("policies", nargs="+")
     ap.add_argument("--seeds", type=int, default=6)
+    ap.add_argument("--model", help="another model file in rl/, e.g. rocky_bob_ego25.xml (2.5 Ah pack)")
     args = ap.parse_args()
+    global MODEL
+    if args.model:
+        MODEL = ev.HERE / args.model
     n = args.seeds
-    print(f"EGO Rocky-Bob, servos at 6.0 V, {n} seeds per test")
+    print(f"{MODEL.name}, servos at 6.0 V, {n} seeds per test")
     print("| policy | fwd 0.15: speed / falls / stall % / W / CoT | fwd 0.30: speed / falls / stall % / W / CoT "
           "| turn 0.4: rad/s / falls | rough+shoves 0.15: falls |")
     print("|---|---|---|---|---|")
