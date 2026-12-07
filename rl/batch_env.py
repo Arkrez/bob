@@ -544,7 +544,8 @@ class ProcessBatches(VecEnv):
     def __init__(self, n, workers=4, threads=2, stream=False):
         import multiprocessing as mp
 
-        ctx = mp.get_context("forkserver")
+        # forkserver on macOS/Linux; Windows only has spawn
+        ctx = mp.get_context("forkserver" if "forkserver" in mp.get_all_start_methods() else "spawn")
         sizes = [n // workers + (w < n % workers) for w in range(workers)]
         self.slices, start = [], 0
         for s in sizes:
