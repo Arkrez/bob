@@ -88,6 +88,7 @@ Training with the full 4.0 Ah pack (5.18 kg) at the real 6 V servo strength: `rl
 | `rocky_walk.npz` (current walker) | 0.128 / 1 of 6 / 21.5 / 0.80 | 0.082 / 1 of 6 / 23.9 / 1.35 | 0.32 | 0 of 6 |
 | **`rocky_walk_ego.npz`** (Mac ego_m2, 121M) | **0.283 / 0 / 5.5 / 0.19** | **0.349 / 0 / 7.3 / 0.19** | **0.38** | **0 of 6** |
 | `rocky_walk_ego_fast.npz` (Mac ego_m2, 62M) | 0.306 / 0 / 8.0 / 0.27 | 0.363 / 0 / 7.8 / 0.24 | 0.40 | 0 of 6 |
+| `rocky_walk_ego_turny.npz` (Mac ego_m3, 223M: 150M more steps from the champion) | 0.232 / 0 / 5.0 / 0.23 | 0.306 / 0 / 5.4 / 0.20 | 0.54 | 0 of 6 |
 | Windows ego_a6, 26M (runner-up run) | 0.202 / 0 / 9.3 / 0.43 | 0.262 / 0 / 7.1 / 0.33 | 0.28 | 0 of 6 |
 
 | 2.5 Ah pack (1.27 kg, Bob 4.55 kg) | | | | |
