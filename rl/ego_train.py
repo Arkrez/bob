@@ -53,6 +53,8 @@ def main():
     ap.add_argument("--init", default="policies/rocky_walk.npz")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--model", help="first chunk: another EGO model, e.g. rocky_bob_ego25.xml (2.5 Ah pack)")
+    ap.add_argument("--volts", type=float, help="first chunk: servo supply voltage (default 6.0; the UBEC also does 7.4 and 8.4)")
+    ap.add_argument("--env", action="append", default=[], help="first chunk: extra KEY=VALUE env settings, e.g. BOB_BACK=0.15")
     ap.add_argument("--scratch", action="store_true", help="first chunk: a new network instead of the current walker")
     args, rest = ap.parse_known_args()
 
@@ -62,7 +64,9 @@ def main():
     if saved.exists():
         cfg = json.loads(saved.read_text())
     else:
-        cfg = {"reward": args.reward or DEFAULT_REWARD, "env": dict(EGO_ENV, **({"BOB_MODEL": args.model} if args.model else {})), "seed": args.seed, "scratch": args.scratch}
+        cfg = {"reward": args.reward or DEFAULT_REWARD, "env": dict(EGO_ENV, **({"BOB_MODEL": args.model} if args.model else {}),
+                                                                **({"BOB_SERVO_SCALE": f"{args.volts / 7.4:.4f}"} if args.volts else {}),
+                                                                **dict(kv.split("=", 1) for kv in args.env)), "seed": args.seed, "scratch": args.scratch}
         saved.write_text(json.dumps(cfg, indent=2))
     speed = run / "speed.txt"
     rate = float(speed.read_text()) if speed.exists() else args.rate

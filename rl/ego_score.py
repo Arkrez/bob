@@ -13,6 +13,7 @@ import argparse
 import numpy as np
 
 import ego_eval as ev
+import env as envmod
 from policy import NumpyPolicy
 
 STRENGTH = 6.0 / 7.4
@@ -40,6 +41,30 @@ def episode(policy, cmd, seed, level=0.0, pushes=False, steps=400, skip=100):
                 sat=100 * np.mean(sat) if sat else 100.0, fell=fell, mass=mass)
 
 
+def stairs(policy, seed, level=1.0, secs=12.0, cmd=0.2):
+    """A flight of ordinary stairs straight ahead (training's stair practice, no ledges; level 1 = risers
+    2-5 cm), walked at at cmd m/s. Returns (fell, top of the flight reached?, height climbed in cm)."""
+    envmod.STAIR_PRACTICE, envmod.EASIER_SHARE = 1.0, 0.0
+    e = ev.make_env(MODEL, STRENGTH, randomize=True, episode_seconds=secs + 1, command=None, pushes=False)
+    e.level, e.level_cap = level, max(level, getattr(e, "level_cap", level))
+    e.set_tall_practice(False)
+    obs, _ = e.reset(seed=seed)
+    e.fixed_command = np.array([cmd, 0.0, 0.0])
+    e.command = e.fixed_command.copy()
+    x0, y0 = e.data.qpos[0], e.data.qpos[1]
+    q = e.data.qpos[3:7]
+    yaw = np.arctan2(2 * (q[0] * q[3] + q[1] * q[2]), 1 - 2 * (q[2] ** 2 + q[3] ** 2))
+    g0 = e.ground(x0, y0)
+    top = max(e.ground(x0 + d * np.cos(yaw), y0 + d * np.sin(yaw)) for d in np.linspace(0, 3, 61)) - g0
+    best, fell = 0.0, False
+    for _ in range(int(secs / 0.02)):
+        obs, _, fell, _, _ = e.step(policy(obs))
+        best = max(best, e.ground(e.data.qpos[0], e.data.qpos[1]) - g0)
+        if fell:
+            break
+    return fell, best >= 0.9 * top - 1e-3, 100 * best
+
+
 def score(path, seeds):
     pol = NumpyPolicy(path)
     out = {}
@@ -51,6 +76,10 @@ def score(path, seeds):
                                   power=pw, cot=pw / (rs[0]["mass"] * 9.81 * max(sp, 0.01)))
     rs = [episode(pol, (0, 0, 0.4), 600 + s) for s in range(seeds)]
     out["turn"] = dict(rate=np.mean([r["wz"] for r in rs]), falls=sum(r["fell"] for r in rs))
+    rs = [episode(pol, (-0.10, 0, 0), 650 + s) for s in range(seeds)]
+    out["back"] = dict(speed=np.mean([r["vx"] for r in rs]), falls=sum(r["fell"] for r in rs))
+    rs = [stairs(pol, 800 + s) for s in range(seeds)]
+    out["stairs"] = dict(falls=sum(r[0] for r in rs), tops=sum(r[1] for r in rs), cm=np.mean([r[2] for r in rs]))
     rs = [episode(pol, (0.15, 0, 0), 700 + s, level=0.5, pushes=True, steps=500) for s in range(seeds)]
     out["rough"] = dict(falls=sum(r["fell"] for r in rs), speed=np.mean([r["vx"] for r in rs]))
     return out
@@ -71,14 +100,16 @@ def main():
     n = args.seeds
     print(f"{MODEL.name}, servos at {args.volts} V, {n} seeds per test")
     print("| policy | fwd 0.15: speed / falls / stall % / W / CoT | fwd 0.30: speed / falls / stall % / W / CoT "
-          "| turn 0.4: rad/s / falls | rough+shoves 0.15: falls |")
-    print("|---|---|---|---|---|")
+          "| turn 0.4: rad/s / falls | back -0.10: speed / falls | stairs: tops / falls / cm | rough+shoves 0.15: falls |")
+    print("|---|---|---|---|---|---|---|")
     for p in args.policies:
         r = score(p, n)
         a, b = r["fwd0.15"], r["fwd0.30"]
         print(f"| {p} | {a['speed']:.3f} / {a['falls']}/{n} / {a['sat']:.1f} / {a['power']:.1f} / {a['cot']:.2f} "
               f"| {b['speed']:.3f} / {b['falls']}/{n} / {b['sat']:.1f} / {b['power']:.1f} / {b['cot']:.2f} "
-              f"| {r['turn']['rate']:.2f} / {r['turn']['falls']}/{n} | {r['rough']['falls']}/{n} |", flush=True)
+              f"| {r['turn']['rate']:.2f} / {r['turn']['falls']}/{n} | {r['back']['speed']:.3f} / {r['back']['falls']}/{n} "
+              f"| {r['stairs']['tops']}/{n} / {r['stairs']['falls']}/{n} / {r['stairs']['cm']:.1f} "
+              f"| {r['rough']['falls']}/{n} |", flush=True)
 
 
 if __name__ == "__main__":

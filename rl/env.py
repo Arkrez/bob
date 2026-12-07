@@ -87,6 +87,12 @@ COMMAND_MIX = [            # (share, vx range, vy range, wz range)
     (0.20, (-0.10, 0.18), (-0.08, 0.08), (-0.4, 0.4)),  # mixed, walking
     (0.20, (0.18, float(os.environ.get("BOB_RUN_MAX", "0.80"))), (0, 0), (-0.15, 0.15)),   # run: faster stride (spec.gait_period)
 ]
+# BOB_BACK=0.15: add a "walk backward" kind with this share (appended, so kinds 2 and 3 keep their
+# special cases), then renormalise the shares. The EGO walker stalled whenever a navigator asked it to back up.
+if os.environ.get("BOB_BACK"):
+    COMMAND_MIX.append((float(os.environ["BOB_BACK"]), (-0.15, -0.05), (0, 0), (-0.2, 0.2)))
+    _s = sum(c[0] for c in COMMAND_MIX)
+    COMMAND_MIX = [(c[0] / _s,) + tuple(c[1:]) for c in COMMAND_MIX]
 # Trot schedule on the gait clock: diagonal pairs (leg0 back-right + leg2 front-left, leg1 + leg3)
 # alternate; all feet planted when told to stand (Walk These Ways-style contact schedule).
 TROT_PAIR = np.array([0, 1, 0, 1])
