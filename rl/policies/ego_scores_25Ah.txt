@@ -1,0 +1,9 @@
+rocky_bob_ego25.xml, servos at 6.0 V, 6 seeds per test
+| policy | fwd 0.15: speed / falls / stall % / W / CoT | fwd 0.30: speed / falls / stall % / W / CoT | turn 0.4: rad/s / falls | rough+shoves 0.15: falls |
+|---|---|---|---|---|
+| policies/rocky_walk.npz | 0.216 / 0/6 / 14.0 / 4.5 / 0.46 | 0.167 / 0/6 / 17.8 / 5.2 / 0.69 | 0.33 / 0/6 | 1/6 |
+| runs/ego_m2/progress/policy_121M.npz | 0.280 / 0/6 / 4.3 / 2.4 / 0.19 | 0.353 / 0/6 / 5.6 / 2.9 / 0.19 | 0.40 / 0/6 | 0/6 |
+| runs/ego_m2/progress/policy_57M.npz | 0.277 / 0/6 / 6.6 / 4.2 / 0.34 | 0.346 / 0/6 / 6.9 / 4.4 / 0.29 | 0.52 / 0/6 | 0/6 |
+| runs/ego_m2/progress/policy_62M.npz | 0.306 / 0/6 / 5.3 / 3.3 / 0.24 | 0.363 / 0/6 / 5.2 / 3.6 / 0.22 | 0.42 / 0/6 | 0/6 |
+| runs/ego_m2/progress/policy_110M.npz | 0.238 / 0/6 / 4.0 / 2.4 / 0.23 | 0.297 / 0/6 / 6.8 / 2.8 / 0.21 | 0.54 / 0/6 | 0/6 |
+| runs/ego_m1/best_01M.npz | 0.242 / 0/6 / 3.1 / 2.7 / 0.25 | 0.329 / 0/6 / 7.8 / 4.0 / 0.28 | 0.38 / 0/6 | 0/6 |
