@@ -38,7 +38,10 @@ EGO_ENV = {
 # bigger alive bonus keeps standing up worth more than giving up. Most of that cost is exploration
 # noise: the hip and knee actions span ~1.4-1.7 rad, so std 0.08 asks the servos for ~2 N.m of jitter
 # (past stall at 6 V). Warm starts explore at 0.03; torque_limit is eased from -5 to -2 to match.
-DEFAULT_REWARD = "power=-0.03,torque=-0.1,torque_limit=-2,alive=10,run_progress=5,gait=3"
+# steady and smooth_ride pay for a still body: with them on, every EGO run slowly froze and stopped
+# turning (steady 0.24 -> 0.75 as speed went 0.24 -> 0.01 m/s), so they are off; turning pays more.
+DEFAULT_REWARD = ("power=-0.03,torque=-0.1,torque_limit=-2,alive=10,run_progress=6,gait=3,"
+                  "steady=0,smooth_ride=0,track_yaw=5,turn_progress=4")
 
 
 def main():
