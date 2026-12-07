@@ -30,6 +30,7 @@ EGO_ENV = {
     "BOB_BODY_MASS": "0.92,1.12",            # the pack's mass is known; a bit for wiring and the dock
     "BOB_STAIRS": "0.3",                     # mostly walking; low stairs only (no ledges: the pack is in the way)
     "BOB_RUN_MAX": "0.35",                   # carrying 5 kg, "run" means a brisk walk
+    "BOB_PROGRESS_FROM": "0.03",             # pay for the share of the commanded speed reached, walking too
 }
 # Efficiency over speed: mechanical power and torque cost more, servos kept well off stall.
 # alive: at 5.2 kg the torque costs alone outweigh the walking rewards (about -3 per second with the
@@ -37,7 +38,7 @@ EGO_ENV = {
 # bigger alive bonus keeps standing up worth more than giving up. Most of that cost is exploration
 # noise: the hip and knee actions span ~1.4-1.7 rad, so std 0.08 asks the servos for ~2 N.m of jitter
 # (past stall at 6 V). Warm starts explore at 0.03; torque_limit is eased from -5 to -2 to match.
-DEFAULT_REWARD = "power=-0.03,torque=-0.1,torque_limit=-2,alive=15"
+DEFAULT_REWARD = "power=-0.03,torque=-0.1,torque_limit=-2,alive=10,run_progress=5,gait=3"
 
 
 def main():

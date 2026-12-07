@@ -45,6 +45,10 @@ MODEL = pathlib.Path(__file__).resolve().parent / "rocky_bob.xml"
 if os.environ.get("BOB_MODEL"):
     MODEL = pathlib.Path(__file__).resolve().parent / os.environ["BOB_MODEL"]
 SERVO_SCALE = float(os.environ.get("BOB_SERVO_SCALE", "1"))
+# BOB_PROGRESS_FROM=0.03: pay run_progress (share of the commanded speed reached) from this commanded
+# speed up, not only for run commands. A heavy Bob standing still keeps a third of track_lin, which
+# was nearly as good as walking, so the EGO runs learned to stand.
+PROGRESS_FROM = float(os.environ.get("BOB_PROGRESS_FROM", WALK_SPEED))
 BODY_MASS_RANGE = tuple(float(v) for v in os.environ.get("BOB_BODY_MASS", "0.8,1.3").split(","))
 STREAM_PORT = 9871   # watch.py --live listens here
 
@@ -484,7 +488,7 @@ class RockyBobWalk(gym.Env):
             "track_lin": np.exp(-np.sum((self.command[:2] - self.vel_avg[:2]) ** 2)
                                 / (0.02 + 0.06 * float(self.command[:2] @ self.command[:2]))),
             "run_progress": (float(np.clip((self.vel_avg[:2] @ self.command[:2]) / (asked ** 2), 0.0, 1.0))
-                             if asked > WALK_SPEED else 0.0),
+                             if asked > PROGRESS_FROM else 0.0),
             "track_yaw": np.exp(-(self.command[2] - self.vel_avg[2]) ** 2 / 0.1),
             "lin_z": vel[2] ** 2,
             "ang_xy": np.sum(ang[:2] ** 2),

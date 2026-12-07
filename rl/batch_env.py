@@ -349,7 +349,7 @@ class BatchedWalk(VecEnv):
         prog = np.einsum("ni,ni->n", self.vel_avg[:, :2], cmd[:, :2])
         act_d = a - self.last_action
         with np.errstate(divide="ignore", invalid="ignore"):
-            run_progress = np.where(asked > WALK_SPEED, np.clip(prog / a2, 0.0, 1.0), 0.0)
+            run_progress = np.where(asked > E.PROGRESS_FROM, np.clip(prog / a2, 0.0, 1.0), 0.0)
             turn_progress = np.where(turning, np.clip(self.vel_avg[:, 2] / cmd[:, 2], 0.0, 1.0), 0.0)
         terms = {
             "track_lin": np.exp(-np.sum((cmd[:, :2] - self.vel_avg[:, :2]) ** 2, 1) / (0.02 + 0.06 * a2)),
