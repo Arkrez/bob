@@ -39,6 +39,8 @@ Devon wants the pack carried, not tethered, and easy to pull for charging.
 2. To charge, press the pack's release button and slide it out backward, between the rear legs. There's 32 mm of room each side of the pack at the rear hip pods.
 3. As a backup to the latch, a 25 mm velcro strap goes through the four strap slots and around the pack.
 
+**No dock to buy:** `ego_adapter.py` makes a version of the cradle with the EGO rails, latch pocket and two brass-blade terminals printed in (`stl/ego_cradle_dock.stl`, ~105 g). Its interface dimensions are estimates until measured on a real pack: see [EGO_ADAPTER.md](EGO_ADAPTER.md) and print the fit coupon first.
+
 The pack's power leads come up through the floor into the power bay where the LiPo was: fuse, low-voltage cutoff, breaker, buck.
 
 **In the sim:** `rl/rocky_bob_ego.xml` (written by `ego_eval.py`) has the pack, dock and cradle as one 2.17 kg box centred under the centre of mass (x = −5 mm). It's a collision box too, so the pack touching the ground ends a training episode the same way the belly does. The LiPo, the only pack inside, is removed with its mass and its own inertia. The weighed cradle is 75 g against the 120 g in the model, which leaves room for screws and the strap.
