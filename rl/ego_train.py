@@ -5,7 +5,7 @@
 Sets the EGO variant for every worker process (env.py: BOB_MODEL, BOB_SERVO_SCALE, ...), then runs train.py:
   - first time: a new run started from the current walker (policies/rocky_walk.npz) with a fresh critic,
     actor frozen for the first 1M steps while the critic learns what walking is worth, and little action
-    noise (0.08: at 0.25 the 5.2 kg robot fell within about a second in every episode);
+    noise (0.03: at 0.25 the 5.2 kg robot fell within about a second in every episode);
   - with --scratch: a brand-new network (train.py defaults, penalties ramped in);
   - after that: resumes runs/<name>/latest.zip, so a stopped machine or an expired session loses at most
     the last 1M steps. Run it again to carry on.
@@ -32,7 +32,12 @@ EGO_ENV = {
     "BOB_RUN_MAX": "0.35",                   # carrying 5 kg, "run" means a brisk walk
 }
 # Efficiency over speed: mechanical power and torque cost more, servos kept well off stall.
-DEFAULT_REWARD = "power=-0.04,torque=-0.25,torque_limit=-8"
+# alive: at 5.2 kg the torque costs alone outweigh the walking rewards (about -3 per second with the
+# current walker), so falling at once scored best and every run collapsed to 10-step episodes. A
+# bigger alive bonus keeps standing up worth more than giving up. Most of that cost is exploration
+# noise: the hip and knee actions span ~1.4-1.7 rad, so std 0.08 asks the servos for ~2 N.m of jitter
+# (past stall at 6 V). Warm starts explore at 0.03; torque_limit is eased from -5 to -2 to match.
+DEFAULT_REWARD = "power=-0.03,torque=-0.1,torque_limit=-2,alive=15"
 
 
 def main():
@@ -58,17 +63,17 @@ def main():
     rate = float(speed.read_text()) if speed.exists() else args.rate
     steps = max(1e6, round(args.hours * 3600 * rate / 1e6) * 1e6)
 
-    env = dict(os.environ, **cfg["env"])
+    env = dict(os.environ, PYTHONUNBUFFERED="1", **cfg["env"])
     latest = run / "latest.zip"
     chunk = len(list(run.glob("chunk_*.log")))
     cmd = [sys.executable, str(HERE / "train.py"), "--name", args.name, "--steps", str(steps),
            "--reward", cfg["reward"], "--seed", str(cfg["seed"] + chunk)]
     if cfg.get("scratch"):
-        cmd += ["--resume", str(latest)] if latest.exists() else []
+        cmd += ["--resume", str(latest)] if latest.exists() else ["--penalty-start", "0.1"]
     elif latest.exists():
         cmd += ["--resume", str(latest), "--lr", "5e-5", "--penalty-start", "1", "--target-kl", "0.01"]
     else:
-        cmd += ["--init-npz", str(HERE / args.init), "--explore", "0.08", "--critic-warmup", "1e6", "--lr", "1e-4",
+        cmd += ["--init-npz", str(HERE / args.init), "--explore", "0.03", "--critic-warmup", "1e6", "--lr", "1e-4",
                 "--penalty-start", "1", "--target-kl", "0.01"]
     cmd += rest
     log = run / f"chunk_{chunk:02d}.log"
