@@ -14,6 +14,9 @@ side of the pack at the hip pods), drop it in the EGO charger.
 The adapter's own screw holes differ between sellers, so its screws go through slots: the cross slots
 take any hole pattern 20-90 mm wide on two rows 40-90 mm apart. Measure yours and check before printing.
 Print flat (top face down), PETG, 4 walls, 40 % gyroid: about 75 g.
+
+To skip the bought dock, ego_adapter.py prints the EGO rails, latch pocket and terminals into the cradle
+(docs/EGO_ADAPTER.md).
 """
 
 import pathlib
