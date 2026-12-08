@@ -64,6 +64,7 @@ M3_HEAD_D = 6.0
 M3_NUT_AF = 5.7       # 5.5 mm nut + clearance
 M3_NUT_H = 2.6
 NUT_SLOT_H = 2.9     # side-entry nut slots for the servo tab screws (nut is 2.4 thick)
+BOLT_NUT_RECESS = 3.4  # shaft-end tab bolts: nut recess in the outside face; 1 mm floor to the channel, M3 x 30 engages ~2 mm
 FIT = 0.6             # pocket clearance around the servo (0.3 printed too tight; 0.6 chosen from a 0.4/0.5/0.6 fit test)
 # Cable strain-relief block: on these servos it sits at the SHAFT end of the case, low down (the
 # first channel went on the far end, so the servo only went in backwards with its shaft off the
@@ -241,20 +242,23 @@ def pocket(dx=0.0, tab_clear=0.0):
         # servo drops in with it
         box(x0 - PLUG_OUT, x0 + 1, -PLUG_W / 2, PLUG_W / 2, CASE_BOT - FIT, top),
     ]
-    # Tab screws: M3 x 12. Far end: clearance holes into hex nuts slid in from the side (servo +/-y). Shaft end:
-    # self-tapping pilots (see below). With the tab on its ledge the screw reaches TAB_BOT - FIT - 9.5;
-    # the nut sits just above that.
+    # Tab screws. Far end, M3 x 12: clearance holes into hex nuts slid in from the side (servo +/-y). Shaft end:
+    # M3 x 30 through-bolts into nuts recessed in the outside face (see below). With the tab on its ledge the
+    # far-end screw reaches TAB_BOT - FIT - 9.5; the nut sits just above that.
     ledge = TAB_BOT - FIT
     nut_z0 = ledge - 9.2
     for sx in (-1, 1):
         for sy in (-1, 1):
             px, py = TAB_CX + sx * TAB_HOLE_DX / 2, sy * TAB_HOLE_DY / 2
             if sx < 0:
-                # Shaft end: no nut. The cable channel (y = +/-PLUG_W/2, open top to bottom so the strain-relief
-                # block passes) runs between these two holes, and a 5.5 mm nut centred on y = +/-5 always overlaps
-                # it by ~1.3 mm. Sideways slots (first prints, 2026-12-04) and the end-entry slots that replaced them
-                # both left the nut free to slide into the channel and drop. The M3 x 12 self-taps a pilot instead.
-                tools.append(cyl(M3_PILOT / 2, (px, py, nut_z0 - 3), (px, py, ledge + 1)))
+                # Shaft end: the cable channel (y = +/-PLUG_W/2, open top to bottom so the strain-relief block passes)
+                # runs between these two holes, and a 5.5 mm nut centred on y = +/-5 always overlaps it by ~1.3 mm:
+                # sideways slots (2026-12-04) and end-entry slots both let the nut slide into the channel and drop.
+                # So these are through-bolts: M3 x 30 down through the floor into a nut pressed into a hex recess in
+                # the outside face, below the channel floor. No plastic threads, and the nut can't reach the channel.
+                tools.append(cyl(M3_CLEAR / 2, (px, py, -G_IDLER - 1), (px, py, ledge + 1)))
+                tools.append(hex_prism(M3_NUT_AF, -G_IDLER - 1, -G_IDLER + BOLT_NUT_RECESS)
+                             .moved(cq.Location(cq.Vector(px, py, 0))))
             else:
                 tools.append(cyl(M3_CLEAR / 2, (px, py, nut_z0 - 3), (px, py, ledge + 1)))
                 tools.append(hex_prism(M3_NUT_AF, nut_z0, nut_z0 + NUT_SLOT_H)
