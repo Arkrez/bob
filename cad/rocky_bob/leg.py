@@ -241,23 +241,22 @@ def pocket(dx=0.0, tab_clear=0.0):
         # servo drops in with it
         box(x0 - PLUG_OUT, x0 + 1, -PLUG_W / 2, PLUG_W / 2, CASE_BOT - FIT, top),
     ]
-    # Tab screws: M3 x 12 through clearance holes into hex nuts slid in from the side (servo +/-y), so nothing
-    # has to self-tap. With the tab on its ledge the screw reaches TAB_BOT - FIT - 9.5; the nut sits just above that.
+    # Tab screws: M3 x 12. Far end: clearance holes into hex nuts slid in from the side (servo +/-y). Shaft end:
+    # self-tapping pilots (see below). With the tab on its ledge the screw reaches TAB_BOT - FIT - 9.5;
+    # the nut sits just above that.
     ledge = TAB_BOT - FIT
     nut_z0 = ledge - 9.2
     for sx in (-1, 1):
         for sy in (-1, 1):
             px, py = TAB_CX + sx * TAB_HOLE_DX / 2, sy * TAB_HOLE_DY / 2
-            tools.append(cyl(M3_CLEAR / 2, (px, py, nut_z0 - 3), (px, py, ledge + 1)))
             if sx < 0:
-                # Shaft end: the cable channel (y = +/-PLUG_W/2, open to the top) runs between these two holes and
-                # swallowed the inner end of a sideways slot, so the nut slid straight past the hole and fell into
-                # the channel (first prints, 2026-12-04). These slots enter from the shaft-end face instead (along
-                # -x); the nut stops against the far end of its hex, which the channel doesn't reach.
-                tools.append(hex_prism(M3_NUT_AF, nut_z0, nut_z0 + NUT_SLOT_H)
-                             .moved(cq.Location(cq.Vector(px, py, 0))))                      # flats face the slot walls
-                tools.append(box(-80, px, py - M3_NUT_AF / 2, py + M3_NUT_AF / 2, nut_z0, nut_z0 + NUT_SLOT_H))
+                # Shaft end: no nut. The cable channel (y = +/-PLUG_W/2, open top to bottom so the strain-relief
+                # block passes) runs between these two holes, and a 5.5 mm nut centred on y = +/-5 always overlaps
+                # it by ~1.3 mm. Sideways slots (first prints, 2026-12-04) and the end-entry slots that replaced them
+                # both left the nut free to slide into the channel and drop. The M3 x 12 self-taps a pilot instead.
+                tools.append(cyl(M3_PILOT / 2, (px, py, nut_z0 - 3), (px, py, ledge + 1)))
             else:
+                tools.append(cyl(M3_CLEAR / 2, (px, py, nut_z0 - 3), (px, py, ledge + 1)))
                 tools.append(hex_prism(M3_NUT_AF, nut_z0, nut_z0 + NUT_SLOT_H)
                              .moved(cq.Location(cq.Vector(px, py, 0), cq.Vector(0, 0, 1), 30)))   # flats face the slot walls
                 ys = sorted((py, sy * 80))
