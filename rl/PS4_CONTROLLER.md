@@ -74,10 +74,57 @@ scripts/pi_run.sh python3 rl/ps4_teleop.py --scale 0.5
 
 The container sees the pad because `pi_run.sh` passes `/dev` through. Outside the container, run `python3 rl/ps4_teleop.py --test` to see what the pad sends, with no ROS and no robot. If it says it has no permission, add yourself to the `input` group (`sudo usermod -aG input $USER`, then log in again).
 
-**Still missing on the real robot:** two links between ROS and the hardware. Until they exist, the walker has nothing to read and nothing to drive, with or without the controller:
+The walker also needs the IMU node and the servo bridge running. The next section covers them.
 
-1. an IMU node publishing the BNO085 on `/imu`;
-2. a servo bridge that turns `/leg_position_controller/commands` into `P` lines for the Servo 2040, with each servo's direction and trim (like `leg_mirror.py`'s `--signs` and `--offsets`, but for all 12).
+## Bringing up the real robot
+
+Two more programs connect ROS to the hardware:
+
+- **`rl/imu_node.py`**: reads the BNO085 on I2C (Pi pins 3 and 5, bus 1, address 0x4A) and publishes `/imu` at 100 Hz.
+- **`rl/servo2040_bridge.py`**: takes the walker's 12 joint targets and drives the Servo 2040.
+  - Leg to channel: front-right is SERVO 1-3, front-left 4-6, rear-left 7-9, rear-right 10-12.
+  - Pulse: 1500 µs at 0, 1000 µs per 90°.
+  - It also applies each servo's direction and trim, and publishes `/joint_states`.
+  - The first move after start-up runs at 0.8 rad/s, and so does the first after a pause. After that it allows up to 8 rad/s.
+
+Rebuild the image once so it has their libraries (`scripts/pi_setup.sh`). Turn on I2C on the Pi: `sudo raspi-config` > Interface Options > I2C. Stop the slider page, because only one program can use the board at a time: `sudo systemctl stop bob-servo-ui`.
+
+**1. IMU check.** Run `scripts/pi_run.sh python3 rl/imu_node.py --print` and tip the robot by hand:
+
+- level: gravity reads about `0 0 -1`;
+- nose down: gravity x goes positive;
+- left side down: gravity y goes positive;
+- turning left: gyro z goes positive.
+
+If an axis is wrong, the chip is turned on its shelf. Say where its axes point with `--mount` (e.g. `--mount -y,x,z`, explained in the script's header).
+
+**2. Servo directions and trims.** Do this with Bob held up off the ground, or resting on a box under his belly so the feet hang free. At power-up every servo centres, which puts the legs straight out and level.
+
+```bash
+scripts/pi_run.sh python3 rl/servo2040_bridge.py --write-calib servo_calib.json   # in ~/bob on the Pi: a file to fill in
+scripts/pi_run.sh python3 rl/servo2040_bridge.py --calib servo_calib.json          # leave running
+```
+
+In a second window, send poses with `scripts/pi_run.sh ros2 topic pub --once /leg_position_controller/commands std_msgs/msg/Float64MultiArray "{data: [...]}"`. The 12 numbers are in the walker's order: rear-right, rear-left, front-left, front-right, each hip yaw, hip pitch, knee.
+
+- **All zeros:** every leg should be straight out and level. If one sits a little off, enter that joint's error in `trims_deg` (degrees), and restart the bridge.
+- **One joint at 0.3, the rest 0:**
+  - a hip pitch or a knee should swing that part of the leg *down*;
+  - a hip yaw should swing the leg *counter-clockwise* seen from above.
+  - If it goes the other way, set that joint's entry in `signs` to `-1`.
+  - The file's `order` list says which entry is which servo.
+- **The standing pose** (`[0, 0.75, 1.05]` four times): all four feet should be under him, matching the sim.
+
+**3. Walk it**, with Bob still held up first, then on the floor. Use four windows:
+
+```bash
+scripts/pi_run.sh python3 rl/imu_node.py
+scripts/pi_run.sh python3 rl/servo2040_bridge.py --calib servo_calib.json
+scripts/pi_run.sh python3 rl/ros_policy_node.py rl/policies/rocky_walk_ego.npz --open-loop
+scripts/pi_run.sh python3 rl/ps4_teleop.py --scale 0.5
+```
+
+Start the walker with Bob **standing, or held up**. From power-up his legs are straight out and he's on his belly, and the sim says he can't push himself up from there. The bridge moves him into the standing pose slowly, at 0.8 rad/s, which takes about 1.3 s.
 
 ## In the sim
 
