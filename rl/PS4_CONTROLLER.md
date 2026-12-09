@@ -68,7 +68,7 @@ Sync the code and run the walker and the controller side by side (two ssh window
 
 ```bash
 scripts/pi_setup.sh --sync                     # on your computer: copies rl/*.py to the Pi
-scripts/pi_run.sh python3 rl/ros_policy_node.py rl/policies/rocky_walk_ego.npz --open-loop
+scripts/pi_run.sh python3 rl/ros_policy_node.py rl/policies/rocky_walk.npz --open-loop
 scripts/pi_run.sh python3 rl/ps4_teleop.py --scale 0.5
 ```
 
@@ -120,7 +120,7 @@ In a second window, send poses with `scripts/pi_run.sh ros2 topic pub --once /le
 ```bash
 scripts/pi_run.sh python3 rl/imu_node.py
 scripts/pi_run.sh python3 rl/servo2040_bridge.py --calib servo_calib.json
-scripts/pi_run.sh python3 rl/ros_policy_node.py rl/policies/rocky_walk_ego.npz --open-loop
+scripts/pi_run.sh python3 rl/ros_policy_node.py rl/policies/rocky_walk.npz --open-loop
 scripts/pi_run.sh python3 rl/ps4_teleop.py --scale 0.5
 ```
 
@@ -131,7 +131,7 @@ Start the walker with Bob **standing, or held up**. From power-up his legs are s
 The pad connects to your computer, and a relay in the sim container passes its commands into ROS:
 
 ```bash
-scripts/start_sim.sh --policy rl/policies/rocky_walk_ego.npz --detach
+scripts/start_sim.sh --policy rl/policies/rocky_walk.npz --detach
 scripts/sim_ros.sh python3 rl/ps4_teleop.py --relay      # leave it running
 pip install pygame                                        # once
 python3 rl/ps4_teleop.py --udp localhost                  # in another terminal
@@ -145,11 +145,10 @@ On a Mac, pair the pad in System Settings > Bluetooth (hold Share + PS until it 
 .venv/bin/python test_ps4_teleop.py
 ```
 
-The test sends fake pad events (the DS4's own button codes and axis ranges) through a pipe and checks the button logic. Then it drives both walkers in MuJoCo the way `ros_policy_node.py` drives the robot: walk, sit, stand up and walk on, then e-stop mid-stride. Last run:
+The test sends fake pad events (the DS4's own button codes and axis ranges) through a pipe and checks the button logic. Then it drives the walker (`rocky_walk.npz`) in MuJoCo the way `ros_policy_node.py` drives the robot: walk, sit, stand up and walk on, then e-stop mid-stride. Last run:
 
 | walker | walks 4 s | sits to | stands back to | walks on | e-stop |
 | --- | --- | --- | --- | --- | --- |
-| `rocky_walk_ego.npz` (EGO, 5.2 kg) | 0.68 m | 14.4 cm | 18.1 cm | 0.71 m | frozen, 2 cm drift |
 | `rocky_walk.npz` (LiPo) | 1.22 m | 14.5 cm | 18.3 cm | 1.21 m | frozen, 1 cm drift |
 
-He never tilted past 11°.
+He never tilted past 4°.

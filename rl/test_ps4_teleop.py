@@ -5,7 +5,7 @@
 
 1. Pad: fake Linux input events (the DS4's own codes and 0..255 ranges) go through a pipe into EvdevPad,
    and Teleop turns them into walker commands and modes.
-2. Posture: the EGO walker in MuJoCo, driven the way ros_policy_node.py drives the real robot:
+2. Posture: the walker (rocky_walk.npz) in MuJoCo, driven the way ros_policy_node.py drives the real robot:
    walk, sit, stand up and walk again, stop, e-stop. He must not fall, must sit low and come back up.
 """
 
@@ -154,7 +154,6 @@ def main():
     a = p.parse_args()
     test_pad()
     if not a.no_sim:
-        test_posture("policies/rocky_walk_ego.npz", "rocky_bob_ego.xml")
         test_posture("policies/rocky_walk.npz", "rocky_bob.xml")
     print("all OK")
 
