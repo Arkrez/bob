@@ -34,6 +34,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 # forward speed by 10M. The champion's own noise is only 0.0088 and its own round fell apart within a
 # few M steps past 178M, so it is a narrow peak: explore at 0.012, a third of the learning rate, and a
 # 4M-step warmup so the fresh critic's advantages are worth following before the actor moves.
+# strafe_w3 (that) slid the same way, only slower (turn 0.63 -> 0.31 rad/s by 10M). So the actor is now
+# also anchored to the champion on the commands it already does well (train.py anchor_to).
 DEFAULT_ENV = {
     "BOB_STAIRS": "0.6",
     "BOB_BACK": "0.12",
@@ -53,6 +55,8 @@ def main():
     ap.add_argument("--init", default="policies/rocky_walk.npz")
     ap.add_argument("--explore", type=float, default=0.012, help="first chunk: action noise std")
     ap.add_argument("--lr", type=float, default=5e-6)
+    ap.add_argument("--anchor", type=float, default=100.0,
+                    help="weight keeping the actor near --init on commands it already does well (train.py --anchor)")
     ap.add_argument("--warmup", type=float, default=4e6, help="first chunk: steps with the actor frozen while the fresh critic learns")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--env", action="append", default=[], help="extra KEY=VALUE env settings, e.g. BOB_SIDE=0.3")
@@ -65,7 +69,7 @@ def main():
         cfg = json.loads(saved.read_text())
     else:
         cfg = {"reward": args.reward or DEFAULT_REWARD, "env": dict(DEFAULT_ENV, **dict(kv.split("=", 1) for kv in args.env)),
-               "seed": args.seed, "init": args.init, "explore": args.explore, "lr": args.lr, "warmup": args.warmup}
+               "seed": args.seed, "init": args.init, "explore": args.explore, "lr": args.lr, "warmup": args.warmup, "anchor": args.anchor}
         saved.write_text(json.dumps(cfg, indent=2))
     speed = run / "speed.txt"
     rate = float(speed.read_text()) if speed.exists() else args.rate
@@ -76,7 +80,8 @@ def main():
     chunk = len(list(run.glob("chunk_*.log")))
     cmd = [sys.executable, str(HERE / "train.py"), "--name", args.name, "--steps", str(steps),
            "--reward", cfg["reward"], "--seed", str(cfg["seed"] + chunk), "--lr", str(cfg["lr"]),
-           "--penalty-start", "1", "--target-kl", "0.01", "--freeze-obs"]
+           "--penalty-start", "1", "--target-kl", "0.01", "--freeze-obs",
+           "--anchor-npz", str(HERE / cfg["init"]), "--anchor", str(cfg.get("anchor", 0))]
     if latest.exists():
         cmd += ["--resume", str(latest)]
     else:

@@ -131,6 +131,55 @@ def init_from_numpy(model, venv, path, explore):
     venv.obs_rms.count = 1e7   # the actor only works with this scaling: let new samples nudge it, not replace it
 
 
+def anchor_to(model, venv, path, weight):
+    """Keep the actor close to a reference policy (policies/*.npz) wherever the command is one it already
+    does well: standing, forward, running, turning (no sideways and no backward part). Every PPO minibatch
+    adds weight * mean squared difference of the action means on those samples, so the new skill (crab
+    walking, backing up) can be learned without the rest of the gait drifting off. Fine-tunes of the 178M
+    walker lost turning, stairs and speed within ~10M steps without it."""
+    z = np.load(path)
+    n = sum(1 for k in z.files if k.startswith("w"))
+    mods = []
+    for i in range(n):
+        lin = torch.nn.Linear(*z[f"w{i}"].shape[::-1])
+        with torch.no_grad():
+            lin.weight.copy_(torch.as_tensor(z[f"w{i}"]))
+            lin.bias.copy_(torch.as_tensor(z[f"b{i}"]))
+        mods += [lin] + ([torch.nn.ELU()] if i < n - 1 else [])
+    teacher = torch.nn.Sequential(*mods).requires_grad_(False)
+    # the teacher takes inputs scaled with its own stats; the student sees them scaled with venv's (the same
+    # when --freeze-obs and the run started from this npz, but rescale anyway)
+    t_mean, t_std = torch.as_tensor(z["obs_mean"]), torch.sqrt(torch.as_tensor(z["obs_var"]) + 1e-8)
+    clip = float(z["clip_obs"])
+    pol = model.policy
+    last = {}
+    evaluate = pol.evaluate_actions
+
+    def evaluate_actions(obs, actions):
+        last["obs"] = obs
+        return evaluate(obs, actions)
+    pol.evaluate_actions = evaluate_actions
+    step = pol.optimizer.step
+
+    def anchored_step(*a, **kw):
+        obs = last.pop("obs", None)
+        if obs is not None and weight > 0 and pol.action_net.weight.requires_grad:
+            rms = venv.obs_rms
+            raw = obs * torch.sqrt(torch.as_tensor(rms.var, dtype=obs.dtype) + venv.epsilon) + torch.as_tensor(rms.mean, dtype=obs.dtype)
+            cmd = raw[:, 6:9] / torch.tensor([2.0, 2.0, 1.0])
+            keep = (cmd[:, 0] > -0.02) & (cmd[:, 1].abs() < 0.02)
+            if keep.any():
+                o = obs[keep]
+                mean = pol.action_net(pol.mlp_extractor.forward_actor(pol.extract_features(o, pol.pi_features_extractor)))
+                with torch.no_grad():
+                    ref = teacher(torch.clamp((raw[keep] - t_mean) / t_std, -clip, clip).float())
+                loss = weight * torch.mean((mean - ref) ** 2) * keep.float().mean()
+                loss.backward()
+                model.logger.record_mean("train/anchor_loss", float(loss) / weight)
+        return step(*a, **kw)
+    pol.optimizer.step = anchored_step
+
+
 class SaveLatest(BaseCallback):
     def __init__(self, run_dir, every, scorer="progress.py"):
         super().__init__()
@@ -190,6 +239,8 @@ def main():
     p.add_argument("--target-kl", type=float, help="with --resume: stop each update past this KL (e.g. 0.01)")
     p.add_argument("--obs-stats", help="with --resume: policy.npz whose input scaling matches the checkpoint "
                    "(checkpoints made before vecnormalize was saved with them)")
+    p.add_argument("--anchor-npz", help="keep the actor near this policy on commands it already does well (see anchor_to)")
+    p.add_argument("--anchor", type=float, default=0.0, help="weight of --anchor-npz (e.g. 20)")
     p.add_argument("--freeze-obs", action="store_true",
                    help="keep the input scaling fixed (rewards still rescale). A warm-started actor only works with "
                         "the scaling it was trained with, and a new command mix drifts the running stats away from it")
@@ -271,6 +322,8 @@ def main():
             if args.target_kl:
                 model.target_kl = args.target_kl
 
+    if args.anchor_npz and args.anchor > 0:
+        anchor_to(model, venv, args.anchor_npz, args.anchor)
     if args.freeze_obs:
         venv.obs_rms.count = 1e15   # new samples then move the running stats by nothing (and it still pickles)
     if args.no_ledges and args.task == "walk":
