@@ -12,7 +12,8 @@ policy itself, in lockstep with simulation time, so it sees exactly what it saw 
 MuJoCo training: a 50 Hz control step and gait clock in sim seconds, however fast
 Webots runs. It also drives the motors with the MuJoCo servo model from rl/spec.py
 (torque = KP*(target-angle) - KV*speed, clamped to stall) instead of Webots'
-own position controller. Drive it with /cmd_vel (linear.x/y m/s, angular.z rad/s). If the
+own position controller. Drive it with /cmd_vel (linear.x/y m/s, angular.z rad/s), and sit him down,
+stand him up or freeze him with /bob_mode (std_msgs/String: sit, walk, estop; rl/ps4_teleop.py sends both). If the
 policy file changes, the bridge swaps the new one in (checked every 5 s of sim time), so it can
 follow a training run's best snapshot (start_sim.sh --follow-training).
 
@@ -85,8 +86,10 @@ class PolicyDriver:
         sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "rl"))
         import spec
         from policy import NumpyPolicy
+        from posture import Posture
 
         self.np, self.spec, self.NumpyPolicy = np, spec, NumpyPolicy
+        self.posture = Posture(auto_stand=False)   # /bob_mode: sit, estop, walk (rl/posture.py)
         self.path = path
         self.policy = NumpyPolicy(path)
         self.mtime = os.stat(path).st_mtime
@@ -174,6 +177,11 @@ class PolicyDriver:
         self.command = self.np.array([msg.linear.x, msg.linear.y, msg.angular.z])
         self.command_time = now
 
+    def set_mode(self, mode):
+        if self.targets is not None and mode != self.posture.mode:
+            print(f"[bob_webots_bridge] mode: {mode}", flush=True)
+            self.posture.set_mode(mode, self.targets)
+
     def torques(self, q, quat_xyzw, gyro, now):
         np, spec = self.np, self.spec
         q = np.asarray(q)
@@ -190,8 +198,16 @@ class PolicyDriver:
                 self.reload_if_changed()
                 self.load_recover()
             gravity = spec.projected_gravity((w, x, y, z))
-            self.update_mode(gravity, gyro, q)
-            if self.mode == "recover":
+            held = None if self.mode == "recover" or self.targets is None else self.posture.override(command, self.targets)
+            if held is None and self.posture.mode == "walk":
+                self.update_mode(gravity, gyro, q)
+            if self.posture.take_restart():   # back up from sit/estop: walk off from a clean gait start
+                self.stand_from, self.zero_for = None, 0.0
+                self.phase, self.last_action = 0.0, np.zeros(12)
+                obs = spec.observation(gravity, gyro, command, q, self.last_action, self.phase, floor)
+            if held is not None:
+                self.targets = held
+            elif self.mode == "recover":
                 self.targets = self.recovery.step(gravity, np.asarray(gyro), q)
             elif self.should_stand(command):
                 # told to stop: ease into the standing pose and hold it. The walkers keep stepping on a
@@ -486,6 +502,7 @@ class BobBridge(Node):
                 self.get_logger().info(f"navigation mode: {nav_path} walks to the TARGET marker (camera model)")
             else:
                 self.create_subscription(Twist, "cmd_vel", self.cmd_vel_callback, 10)
+            self.create_subscription(String, "bob_mode", lambda m: self.policy.set_mode(m.data), 10)
             self.get_logger().info(
                 f"Bob Webots bridge ready: 12 actuators driven by {policy_path} in lockstep with sim time "
                 f"(policy every {self.policy.decimation} x {self.step_ms} ms), {self.policy.spec.SERVO_NAME} servo model"

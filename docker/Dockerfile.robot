@@ -35,6 +35,10 @@ RUN pip3 install --no-cache-dir "numpy>=1.24,<2" "opencv-contrib-python-headless
         pillow simplejpeg piexif pidng videodev2 av openexr python-prctl jsonschema libarchive-c tqdm \
     && pip3 install --no-cache-dir --no-deps picamera2
 
+# Servo 2040 over USB serial (rl/servo2040_bridge.py) and the BNO085 IMU on I2C (rl/imu_node.py).
+# adafruit-extended-bus opens /dev/i2c-N directly, so Blinka needs no Pi GPIO library for it.
+RUN pip3 install --no-cache-dir pyserial adafruit-blinka adafruit-extended-bus adafruit-circuitpython-bno08x
+
 # Bob runs headless: Picamera2 imports its DRM screen preview at startup, which needs pykms (kms++).
 # This stand-in only satisfies that import; the preview itself is never used.
 RUN printf "class _Names:\n    def __getattr__(self, name):\n        return name\n\n\nPixelFormat = _Names()\n" \
