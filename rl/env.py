@@ -36,12 +36,17 @@ from spec import (CONTROL_DT, GAIT_PERIOD, JOINT_LIMIT, OBS_SIZE, OBS_SIZE_TOF, 
 
 MODEL = pathlib.Path(__file__).resolve().parent / "rocky_bob.xml"
 STREAM_PORT = 9871   # watch.py --live listens here
+# Training-mix knobs for a whole run, set in the environment so every worker process sees them (like BOB_REWARD):
+#   BOB_STAIRS=0.4          share of episodes that start at stairs (default STAIR_PRACTICE)
+#   BOB_BACK=0.15           add a "walk backward" command kind with this share
+#   BOB_SIDE=0.15           add a "crab walk" command kind (pure sidestep, up to BOB_SIDE_MAX m/s) with this share
+#   BOB_PROGRESS_FROM=0.03  pay run_progress from this commanded speed up, not only for run commands
 
 SOFT_JOINT_LIMIT = 0.85 * JOINT_LIMIT   # rad; penalised beyond this
 SOFT_TORQUE = 0.75 * STALL_TORQUE      # N m; penalised above 75 % of stall
 FOOT_CLEARANCE = 0.03                  # m of swing-foot height above the local ground
 EASIER_SHARE = 0.5                     # share of training episodes on terrain easier than the robot's level
-STAIR_PRACTICE = 1.0                   # share of training episodes that start walking at a flight of stairs (was 0.4; all of them since round 47)
+STAIR_PRACTICE = float(os.environ.get("BOB_STAIRS", "1.0"))   # share of training episodes that start walking at a flight of stairs (was 0.4; all of them since round 47)
 # (or, some of the time, at taller steps or a ledge up to 30 cm: terrain.PRACTICE_KINDS)
 TALL_UP, TALL_DOWN = 0.1, 0.05         # tall_level change after getting to the top of tall steps / failing them
 LEDGE_BELLY = (-0.35, 2.6)             # m along his path from a practice ledge's riser: belly contact allowed here
@@ -72,12 +77,25 @@ COMMAND_MIX = [            # (share, vx range, vy range, wz range)
     (0.20, (-0.10, 0.18), (-0.08, 0.08), (-0.4, 0.4)),  # mixed, walking
     (0.20, (0.18, 0.80), (0, 0), (-0.15, 0.15)),       # run: faster stride (spec.gait_period)
 ]
+# BOB_BACK / BOB_SIDE: extra backward and crab-walk kinds (appended, so kinds 2 and 3 keep their special
+# cases), then the shares are renormalised. track_lin alone forgives a shuffle at these small speeds
+# (standing still keeps ~70 % of it at 0.08 m/s), so pair them with BOB_PROGRESS_FROM.
+if os.environ.get("BOB_BACK"):
+    COMMAND_MIX.append((float(os.environ["BOB_BACK"]), (-0.15, -0.05), (0, 0), (-0.2, 0.2)))
+if os.environ.get("BOB_SIDE"):
+    _side = float(os.environ.get("BOB_SIDE_MAX", "0.12"))
+    COMMAND_MIX.append((float(os.environ["BOB_SIDE"]) / 2, (-0.03, 0.03), (0.04, _side), (-0.15, 0.15)))
+    COMMAND_MIX.append((float(os.environ["BOB_SIDE"]) / 2, (-0.03, 0.03), (-_side, -0.04), (-0.15, 0.15)))
+_s = sum(c[0] for c in COMMAND_MIX)
+COMMAND_MIX = [(c[0] / _s,) + tuple(c[1:]) for c in COMMAND_MIX]
 # Trot schedule on the gait clock: diagonal pairs (leg0 back-right + leg2 front-left, leg1 + leg3)
 # alternate; all feet planted when told to stand (Walk These Ways-style contact schedule).
 TROT_PAIR = np.array([0, 1, 0, 1])
 # Speed and turn rate are scored on a ~1-stride moving average: a trot rocks the body every
 # stride, and scoring the instantaneous rates made freezing (perfectly still) look better than walking.
 TRACK_TAU = GAIT_PERIOD
+# run_progress (share of the commanded speed reached, linear) is paid from this commanded speed up
+PROGRESS_FROM = float(os.environ.get("BOB_PROGRESS_FROM", WALK_SPEED))
 REWARD = {
     "track_lin": 3.0, "track_yaw": 3.0, "gait": 1.5,
     # run commands: pays in proportion to how much of the commanded speed is reached, so every
@@ -472,7 +490,7 @@ class RockyBobWalk(gym.Env):
             "track_lin": np.exp(-np.sum((self.command[:2] - self.vel_avg[:2]) ** 2)
                                 / (0.02 + 0.06 * float(self.command[:2] @ self.command[:2]))),
             "run_progress": (float(np.clip((self.vel_avg[:2] @ self.command[:2]) / (asked ** 2), 0.0, 1.0))
-                             if asked > WALK_SPEED else 0.0),
+                             if asked > PROGRESS_FROM else 0.0),
             "track_yaw": np.exp(-(self.command[2] - self.vel_avg[2]) ** 2 / 0.1),
             "lin_z": vel[2] ** 2,
             "ang_xy": np.sum(ang[:2] ** 2),
