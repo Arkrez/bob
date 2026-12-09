@@ -22,22 +22,22 @@ import time
 
 HERE = pathlib.Path(__file__).resolve().parent
 
-# Crab walking and backing up: the champion only shuffles for these. Practise them much more often,
-# and pay for the share of the commanded speed reached at walking speeds too (track_lin alone keeps
-# ~70 % of its reward for standing still when asked for 0.08 m/s). Fewer stair starts so the extra
-# kinds get time, but still 40 % so stairs hold up.
+# Crab walking and backing up: the champion only shuffles for these. Practise them more often, and pay
+# for the share of the commanded speed reached at walking speeds too (track_lin alone keeps ~70 % of its
+# reward for standing still when asked for 0.08 m/s).
+# strafe_w1 (BOB_SIDE 0.25, BOB_BACK 0.2, BOB_STAIRS 0.4, explore 0.04, steady/smooth_ride off, alive 5)
+# learned to crab and back up a little but lost turning by 18M, stairs by 35M and half its forward speed:
+# too much noise, too big a change of rewards and mix, and running input stats that drifted under the
+# warm-started actor. So: the champion's own rewards except run_progress, a gentler mix with stairs and
+# turning kept, little noise, and the input scaling frozen (--freeze-obs).
 DEFAULT_ENV = {
-    "BOB_STAIRS": "0.4",
-    "BOB_BACK": "0.2",
-    "BOB_SIDE": "0.25",
+    "BOB_STAIRS": "0.6",
+    "BOB_BACK": "0.12",
+    "BOB_SIDE": "0.15",
     "BOB_SIDE_MAX": "0.12",
     "BOB_PROGRESS_FROM": "0.03",
 }
-# steady / smooth_ride pay for a still body; in the EGO runs they made every run slowly freeze, so off.
-# Exploration noise is costly: at std 0.04 the champion's torque_limit cost alone goes from ~-1 to ~-100
-# per 20 s episode and the episode total turns negative, which teaches falling early. torque_limit is
-# eased to -2 and alive raised to 5 so staying up still pays (champion + 0.04 noise: about +30).
-DEFAULT_REWARD = "run_progress=5,steady=0,smooth_ride=0,torque_limit=-2,alive=5"
+DEFAULT_REWARD = "run_progress=4,torque_limit=-3,alive=1"
 
 
 def main():
@@ -47,7 +47,7 @@ def main():
     ap.add_argument("--rate", type=float, default=6000, help="steps/s if this machine has no measured speed yet")
     ap.add_argument("--reward", help=f"reward overrides (default {DEFAULT_REWARD})")
     ap.add_argument("--init", default="policies/rocky_walk.npz")
-    ap.add_argument("--explore", type=float, default=0.04, help="first chunk: action noise std")
+    ap.add_argument("--explore", type=float, default=0.025, help="first chunk: action noise std")
     ap.add_argument("--lr", type=float, default=1.5e-5)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--env", action="append", default=[], help="extra KEY=VALUE env settings, e.g. BOB_SIDE=0.3")
@@ -71,7 +71,7 @@ def main():
     chunk = len(list(run.glob("chunk_*.log")))
     cmd = [sys.executable, str(HERE / "train.py"), "--name", args.name, "--steps", str(steps),
            "--reward", cfg["reward"], "--seed", str(cfg["seed"] + chunk), "--lr", str(cfg["lr"]),
-           "--penalty-start", "1", "--target-kl", "0.01"]
+           "--penalty-start", "1", "--target-kl", "0.01", "--freeze-obs"]
     if latest.exists():
         cmd += ["--resume", str(latest)]
     else:

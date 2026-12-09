@@ -190,6 +190,9 @@ def main():
     p.add_argument("--target-kl", type=float, help="with --resume: stop each update past this KL (e.g. 0.01)")
     p.add_argument("--obs-stats", help="with --resume: policy.npz whose input scaling matches the checkpoint "
                    "(checkpoints made before vecnormalize was saved with them)")
+    p.add_argument("--freeze-obs", action="store_true",
+                   help="keep the input scaling fixed (rewards still rescale). A warm-started actor only works with "
+                        "the scaling it was trained with, and a new command mix drifts the running stats away from it")
     p.add_argument("--freeze-norm", action="store_true",
                    help="with --resume: keep the checkpoint's input and reward scaling fixed. The network only "
                         "works with the scaling it was trained with; a running update drifts it out from under it")
@@ -268,6 +271,8 @@ def main():
             if args.target_kl:
                 model.target_kl = args.target_kl
 
+    if args.freeze_obs:
+        venv.obs_rms.count = 1e15   # new samples then move the running stats by nothing (and it still pickles)
     if args.no_ledges and args.task == "walk":
         venv.env_method("set_tall_practice", False)
     if args.terrain_cap is not None and args.task == "walk":
