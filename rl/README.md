@@ -446,6 +446,7 @@ The lidar only sees a slice about 36 cm up, so steps, kerbs and ledges are invis
 
 - **Add an IMU.** The policy needs gravity direction and gyro rates. A BNO085 or MPU-6050 on the Pi's I2C bus works. Publish it on `/imu`.
 - **Run open loop.** The 25 kg PWM servos can't report their angle, so run with `python3 rl/ros_policy_node.py rl/runs/walk/policy.npz --open-loop`. The node then feeds its own last commands back in place of measured angles. Set the servo bridge's joint directions and offsets first, using `/jdirection` and `/joint_offset`.
+- **Drive it with a PS4 controller.** `ps4_teleop.py` sends `/cmd_vel` and sit / stand / e-stop on `/bob_mode`. Pairing with the Pi and the controls are in [PS4_CONTROLLER.md](PS4_CONTROLLER.md). It drives the Webots Bob too.
 - **Expect a gap.** Real servos have backlash, delay and droop. Start with the robot held up off the ground, use small commands, and stay within reach of the power switch.
 
 ## Limits
