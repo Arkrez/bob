@@ -78,7 +78,7 @@
       <site name="lidar" pos="0 0 0.166" size="0.01"/>
       <site name="tof" pos="0.1022 0 0.013" size="0.005"/>
       <camera name="track" mode="trackcom" pos="0.6 -0.9 0.5" xyaxes="0.83 0.56 0 -0.2 0.3 0.93"/>
-      <inertial pos="-0.01051 -0.00087 -0.01320" mass="3.3870" fullinertia="0.0168943 0.0212318 0.0159092 3.37008e-05 0.000415699 9.79774e-05"/>
+      <inertial pos="-0.01049 -0.00087 -0.01320" mass="3.3870" fullinertia="0.0168731 0.0211526 0.0158248 3.36412e-05 0.000413699 9.79774e-05"/>
       <geom class="visual" type="mesh" mesh="rock_base" material="rock_base"/>
       <geom class="visual" type="mesh" mesh="rock_lid" material="rock_lid"/>
       <geom class="visual" type="mesh" mesh="pi5" material="pi5"/>

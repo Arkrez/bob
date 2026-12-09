@@ -85,6 +85,52 @@ class PenaltyRamp(BaseCallback):
         return True
 
 
+class CriticWarmup(BaseCallback):
+    """Hold the actor still for the first `steps` (counted from the start of this run) so a fresh value
+    network can learn what the warm-started actor's walking is worth before its advantages steer it."""
+
+    def __init__(self, steps):
+        super().__init__()
+        self.steps, self.t0, self.frozen = steps, 0, False
+
+    def actor_params(self):
+        pol = self.model.policy
+        return [*pol.mlp_extractor.policy_net.parameters(), *pol.action_net.parameters(), pol.log_std]
+
+    def _on_training_start(self):
+        self.t0 = self.num_timesteps
+        if self.steps > 0:
+            for q in self.actor_params():
+                q.requires_grad_(False)
+            self.frozen = True
+
+    def _on_step(self):
+        if self.frozen and self.num_timesteps - self.t0 >= self.steps:
+            for q in self.actor_params():
+                q.requires_grad_(True)
+            self.frozen = False
+        self.logger.record("curriculum/critic_warmup", float(self.frozen))
+        return True
+
+
+def init_from_numpy(model, venv, path, explore):
+    """Start a new run from a numpy policy export (policies/*.npz): its actor weights and input scaling.
+    The value network starts fresh (pair with --critic-warmup)."""
+    z = np.load(path)
+    pol = model.policy
+    layers = [m for m in pol.mlp_extractor.policy_net if isinstance(m, torch.nn.Linear)] + [pol.action_net]
+    with torch.no_grad():
+        for i, layer in enumerate(layers):
+            w, b = torch.as_tensor(z[f"w{i}"]), torch.as_tensor(z[f"b{i}"])
+            assert layer.weight.shape == w.shape, f"{path}: layer {i} is {tuple(w.shape)}, the network wants {tuple(layer.weight.shape)}"
+            layer.weight.copy_(w)
+            layer.bias.copy_(b)
+        pol.log_std.fill_(float(np.log(explore)))
+    venv.obs_rms.mean = z["obs_mean"].astype(np.float64)
+    venv.obs_rms.var = z["obs_var"].astype(np.float64)
+    venv.obs_rms.count = 1e7   # the actor only works with this scaling: let new samples nudge it, not replace it
+
+
 class SaveLatest(BaseCallback):
     def __init__(self, run_dir, every, scorer="progress.py"):
         super().__init__()
@@ -155,6 +201,9 @@ def main():
                    help='walk only: override reward weights for this run, e.g. "stair_step=3,stair_progress=6"')
     p.add_argument("--no-ledges", action="store_true",
                    help="walk only: stair practice without the tall steps and ledges (ordinary stairs only)")
+    p.add_argument("--init-npz", help="new run, starting from this numpy policy (actor + input scaling; fresh critic)")
+    p.add_argument("--critic-warmup", type=float, default=0,
+                   help="steps at the start of this run with the actor frozen, so the critic catches up (with --init-npz)")
     p.add_argument("--penalty-start", type=float, default=0.25,
                    help="shaping penalties start at this fraction and ramp to full (1 = no ramp)")
     args = p.parse_args()
@@ -211,6 +260,13 @@ def main():
                                activation_fn=torch.nn.ELU, log_std_init=-1.0),
             tensorboard_log=str(HERE / "runs"),
         )
+        if args.init_npz:
+            init_from_numpy(model, venv, args.init_npz, args.explore or 0.25)
+            if args.lr:
+                model.learning_rate = args.lr
+                model._setup_lr_schedule()
+            if args.target_kl:
+                model.target_kl = args.target_kl
 
     if args.no_ledges and args.task == "walk":
         venv.env_method("set_tall_practice", False)
@@ -223,7 +279,7 @@ def main():
         reset_num_timesteps=not args.resume,
         callback=[CheckpointCallback(every * 5, str(run_dir / "checkpoints"), name_prefix="ppo", save_vecnormalize=True),
                   SaveLatest(run_dir, every, scorer="recover_eval.py" if args.task == "recover" else "progress.py"),
-                  TerrainLogger(),
+                  TerrainLogger(), CriticWarmup(args.critic_warmup),
                   PenaltyRamp(start=args.penalty_start, steps=8e6 if args.resume else 10e6),
                   TelemetryCallback(args.name, args.task, {
                       "robots": robots, "batched": bool(args.batched and args.task == "walk"),

@@ -716,7 +716,10 @@ class BobBridge(Node):
             tau = self.policy.torques(positions, self.imu.getQuaternion(), self.gyro.getValues(),
                                       self.robot.getTime())
             for motor, t in zip(self.motors, tau):
-                motor.setTorque(float(t))
+                # clamp to the motor's own limit too: a variant world can model weaker servos (RockyBobEgo:
+                # 6 V, 1.99 N.m) and Webots warns on every step that asks for more
+                cap = motor.getMaxTorque()
+                motor.setTorque(float(np.clip(t, -cap, cap)))
         elif self.have_command:
             for motor, target in zip(self.motors, self.target):
                 motor.setPosition(target)
