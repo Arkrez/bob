@@ -30,6 +30,10 @@ HERE = pathlib.Path(__file__).resolve().parent
 # too much noise, too big a change of rewards and mix, and running input stats that drifted under the
 # warm-started actor. So: the champion's own rewards except run_progress, a gentler mix with stairs and
 # turning kept, little noise, and the input scaling frozen (--freeze-obs).
+# strafe_w2 (that, at noise 0.025, lr 1.5e-5, 1M-step critic warmup) still lost turning, stairs and
+# forward speed by 10M. The champion's own noise is only 0.0088 and its own round fell apart within a
+# few M steps past 178M, so it is a narrow peak: explore at 0.012, a third of the learning rate, and a
+# 4M-step warmup so the fresh critic's advantages are worth following before the actor moves.
 DEFAULT_ENV = {
     "BOB_STAIRS": "0.6",
     "BOB_BACK": "0.12",
@@ -47,8 +51,9 @@ def main():
     ap.add_argument("--rate", type=float, default=6000, help="steps/s if this machine has no measured speed yet")
     ap.add_argument("--reward", help=f"reward overrides (default {DEFAULT_REWARD})")
     ap.add_argument("--init", default="policies/rocky_walk.npz")
-    ap.add_argument("--explore", type=float, default=0.025, help="first chunk: action noise std")
-    ap.add_argument("--lr", type=float, default=1.5e-5)
+    ap.add_argument("--explore", type=float, default=0.012, help="first chunk: action noise std")
+    ap.add_argument("--lr", type=float, default=5e-6)
+    ap.add_argument("--warmup", type=float, default=4e6, help="first chunk: steps with the actor frozen while the fresh critic learns")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--env", action="append", default=[], help="extra KEY=VALUE env settings, e.g. BOB_SIDE=0.3")
     args, rest = ap.parse_known_args()
@@ -60,7 +65,7 @@ def main():
         cfg = json.loads(saved.read_text())
     else:
         cfg = {"reward": args.reward or DEFAULT_REWARD, "env": dict(DEFAULT_ENV, **dict(kv.split("=", 1) for kv in args.env)),
-               "seed": args.seed, "init": args.init, "explore": args.explore, "lr": args.lr}
+               "seed": args.seed, "init": args.init, "explore": args.explore, "lr": args.lr, "warmup": args.warmup}
         saved.write_text(json.dumps(cfg, indent=2))
     speed = run / "speed.txt"
     rate = float(speed.read_text()) if speed.exists() else args.rate
@@ -75,7 +80,7 @@ def main():
     if latest.exists():
         cmd += ["--resume", str(latest)]
     else:
-        cmd += ["--init-npz", str(HERE / cfg["init"]), "--explore", str(cfg["explore"]), "--critic-warmup", "1e6"]
+        cmd += ["--init-npz", str(HERE / cfg["init"]), "--explore", str(cfg["explore"]), "--critic-warmup", str(cfg.get("warmup", 1e6))]
     cmd += rest
     log = run / f"chunk_{chunk:02d}.log"
     print(f"chunk {chunk}: {steps / 1e6:.0f}M steps (~{args.hours} h at {rate:.0f}/s) -> {log}", flush=True)
