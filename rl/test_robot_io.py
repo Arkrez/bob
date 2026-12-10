@@ -10,6 +10,7 @@
 """
 
 import itertools
+import json
 import math
 import pathlib
 import sys
@@ -20,6 +21,7 @@ import numpy as np
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import imu_node as imu  # noqa: E402
 import servo2040_bridge as sb  # noqa: E402
+import servo_map  # noqa: E402
 import spec  # noqa: E402
 
 
@@ -67,26 +69,31 @@ def test_imu():
 
 
 def test_bridge():
-    # channels: leg0 (rear-right) -> SERVO 10-12, leg1 (rear-left) -> 7-9, leg2 (front-left) -> 1-3, leg3 -> 4-6
-    assert sb.CHANNEL == [9, 10, 11, 6, 7, 8, 0, 1, 2, 3, 4, 5]
-    signs, trims = [1.0] * 12, [0.0] * 12
+    m = servo_map.ServoMap()                 # rl/servo_calib.json as committed
+    # policy legs: leg0 rear-right, leg1 rear-left, leg2 front-left, leg3 front-right
+    pin = {name: p for name, p in zip(m.names, m.pins)}
+    pol = [m.names[k] for k in m.policy]
+    assert pol[:3] == ["rear-right yaw", "rear-right hip", "rear-right knee"] and pol[9] == "front-right yaw"
     a = [0.0] * 12
-    a[9] = math.pi / 4                      # leg3 hip yaw +45 deg
-    us = sb.pulses(a, signs, trims)
-    assert us[3] == 2000 and all(u == 1500 for k, u in enumerate(us) if k != 3), us
+    a[9] = math.pi / 4                      # leg3 (front-right) yaw +45 deg
+    us = m.policy_pulses(a)
+    fr = pin["front-right yaw"] - 1
+    assert len(us) == servo_map.PINS and abs(us[fr] - 2000) < 1e-6 and all(u == 1500 for k, u in enumerate(us) if k != fr)
     a[9] = 3.0                              # past the limit: clamped to 81 deg
-    assert abs(sb.pulses(a, signs, trims)[3] - (1500 + 81 * 1000 / 90)) < 0.5
-    signs[9], trims[9] = -1.0, math.radians(3.6)
+    assert abs(m.policy_pulses(a)[fr] - (1500 + 81 * 1000 / 90)) < 0.5
+    k = m.policy[9]
+    m.signs[k], m.trims[k] = -1.0, 3.6
     a[9] = math.radians(10)
-    assert abs(sb.pulses(a, signs, trims)[3] - (1500 - 13.6 * 1000 / 90)) < 1e-6
-    # standing pose pulses, for the record
-    stand = sb.pulses(spec.STAND, [1.0] * 12, [0.0] * 12)
-    assert stand[3:6] == [1500, 1500 + 0.75 * sb.US_PER_RAD, 1500 + 1.05 * sb.US_PER_RAD]
-
+    assert abs(m.policy_pulses(a)[fr] - (1500 - 13.6 * 1000 / 90)) < 1e-6
     d = tempfile.mkdtemp()
-    sb.write_calib(f"{d}/c.json")
-    s2, t2 = sb.load_calib(f"{d}/c.json")
-    assert s2 == [1.0] * 12 and t2 == [0.0] * 12
+    bad = json.loads(servo_map.DEFAULT.read_text())
+    bad["rear-left"]["pins"] = [1, 8, 9]    # pin 1 twice
+    pathlib.Path(f"{d}/c.json").write_text(json.dumps(bad))
+    try:
+        servo_map.ServoMap(f"{d}/c.json")
+        raise AssertionError("duplicate pin accepted")
+    except ValueError:
+        pass
 
     sl = sb.Slew()
     assert sl.step(0.0) is None                        # nothing until a command
@@ -111,7 +118,7 @@ def test_bridge():
     sl.command(jump, t + 5.0)                          # after a pause: gentle again
     p2 = sl.step(t + 5.0)
     assert abs(p2[2] - (p[2] - sb.START_RATE / sb.RATE_HZ)) < 1e-9
-    print(f"servo bridge: channels, pulses, signs/trims, limits, calib file, slew (stand-up {secs:.1f} s)  OK")
+    print(f"servo bridge: pin map, pulses, signs/trims, limits, calib file, slew (stand-up {secs:.1f} s)  OK")
 
 
 if __name__ == "__main__":

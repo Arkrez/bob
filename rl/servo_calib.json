@@ -1,58 +1,7 @@
 {
-  "order": [
-    "0: rear-right hip yaw = SERVO 10",
-    "1: rear-right hip pitch = SERVO 11",
-    "2: rear-right knee = SERVO 12",
-    "3: rear-left hip yaw = SERVO 7",
-    "4: rear-left hip pitch = SERVO 8",
-    "5: rear-left knee = SERVO 9",
-    "6: front-left hip yaw = SERVO 1",
-    "7: front-left hip pitch = SERVO 2",
-    "8: front-left knee = SERVO 3",
-    "9: front-right hip yaw = SERVO 4",
-    "10: front-right hip pitch = SERVO 5",
-    "11: front-right knee = SERVO 6"
-  ],
-  "servos": [
-    10,
-    11,
-    12,
-    7,
-    8,
-    9,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6
-  ],
-  "signs": [
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1
-  ],
-  "trims_deg": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-  ]
+  "_help": "Each leg: yaw, hip, knee. pins = Servo 2040 pin printed on the board; signs = -1 if the servo turns the wrong way; trims_deg = degrees to add so 0 is straight out and level. See rl/servo_map.py.",
+  "front-left":  {"pins": [1, 2, 3],     "signs": [1, 1, 1], "trims_deg": [0, 0, 0]},
+  "front-right": {"pins": [4, 5, 6],    "signs": [1, 1, 1], "trims_deg": [0, 0, 0]},
+  "rear-left":   {"pins": [7, 8, 9],     "signs": [1, 1, 1], "trims_deg": [0, 0, 0]},
+  "rear-right":  {"pins": [10, 11, 12], "signs": [1, 1, 1], "trims_deg": [0, 0, 0]}
 }
