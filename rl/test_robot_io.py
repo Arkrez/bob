@@ -67,21 +67,21 @@ def test_imu():
 
 
 def test_bridge():
-    # channels: leg3 (front-right) -> SERVO 1-3 ... leg0 (rear-right) -> SERVO 10-12
-    assert sb.CHANNEL == [9, 10, 11, 6, 7, 8, 3, 4, 5, 0, 1, 2]
+    # channels: leg0 (rear-right) -> SERVO 10-12, leg1 (rear-left) -> 7-9, leg2 (front-left) -> 1-3, leg3 -> 4-6
+    assert sb.CHANNEL == [9, 10, 11, 6, 7, 8, 0, 1, 2, 3, 4, 5]
     signs, trims = [1.0] * 12, [0.0] * 12
     a = [0.0] * 12
     a[9] = math.pi / 4                      # leg3 hip yaw +45 deg
     us = sb.pulses(a, signs, trims)
-    assert us[0] == 2000 and all(u == 1500 for u in us[1:]), us
+    assert us[3] == 2000 and all(u == 1500 for k, u in enumerate(us) if k != 3), us
     a[9] = 3.0                              # past the limit: clamped to 81 deg
-    assert abs(sb.pulses(a, signs, trims)[0] - (1500 + 81 * 1000 / 90)) < 0.5
+    assert abs(sb.pulses(a, signs, trims)[3] - (1500 + 81 * 1000 / 90)) < 0.5
     signs[9], trims[9] = -1.0, math.radians(3.6)
     a[9] = math.radians(10)
-    assert abs(sb.pulses(a, signs, trims)[0] - (1500 - 13.6 * 1000 / 90)) < 1e-6
+    assert abs(sb.pulses(a, signs, trims)[3] - (1500 - 13.6 * 1000 / 90)) < 1e-6
     # standing pose pulses, for the record
     stand = sb.pulses(spec.STAND, [1.0] * 12, [0.0] * 12)
-    assert stand[:3] == [1500, 1500 + 0.75 * sb.US_PER_RAD, 1500 + 1.05 * sb.US_PER_RAD]
+    assert stand[3:6] == [1500, 1500 + 0.75 * sb.US_PER_RAD, 1500 + 1.05 * sb.US_PER_RAD]
 
     d = tempfile.mkdtemp()
     sb.write_calib(f"{d}/c.json")

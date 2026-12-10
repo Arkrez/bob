@@ -16,11 +16,14 @@ from machine import Pin
 from pimoroni import Analog, AnalogMux
 from servo import Servo, servo2040
 
-N = 12                     # SERVO 1-3 front-right, 4-6 front-left, 7-9 rear-left, 10-12 rear-right (hip yaw, hip pitch, knee)
+N = 12                     # SERVO 1-3 front-left, 4-6 front-right, 7-9 rear-left, 10-12 rear-right (yaw, hip, knee)
+# Physical SERVO header (1-18) for each logical servo. Logical 7's header was dead (0.1 A on the
+# connection check), so its plug moved to header 18 (Dec 2026).
+PINS = [1, 2, 3, 4, 5, 6, 18, 8, 9, 10, 11, 12]
 CENTRE_US = 1500
 PULSE_MIN, PULSE_MAX = 600, 2400
 
-servos = [Servo(servo2040.SERVO_1 + i) for i in range(N)]
+servos = [Servo(servo2040.SERVO_1 + PINS[i] - 1) for i in range(N)]
 for s in servos:
     s.pulse(CENTRE_US)     # also enables the output
 

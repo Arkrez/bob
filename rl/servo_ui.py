@@ -25,9 +25,9 @@ import serial
 
 PORT = "/dev/ttyACM0"
 HTTP_PORT = 8090
-# Servo 2040 channels, three per leg (hip yaw, hip pitch, knee), going round the body from the front-right leg
-# (the first one wired): SERVO 1-3 front-right, 4-6 front-left, 7-9 rear-left, 10-12 rear-right.
-LEGS = ["Front-right", "Front-left", "Rear-left", "Rear-right"]
+# Servo 2040 channels, three per leg (hip yaw, hip pitch, knee), as wired on the assembled robot (checked
+# Dec 2026): SERVO 1-3 front-left, 4-6 front-right, 7-9 rear-left, 10-12 rear-right.
+LEGS = ["Front-left", "Front-right", "Rear-left", "Rear-right"]
 JOINTS = ["hip yaw", "hip pitch", "knee"]
 N = len(LEGS) * len(JOINTS)
 NAMES = [f"Servo {i + 1} · {j}" for i, j in enumerate(JOINTS * len(LEGS))]

@@ -12,8 +12,9 @@ firmware/servo2040/main.py 50 times a second. Publishes /joint_states with the a
 servos can't report theirs), and /servo_status (std_msgs/String, the board's "V=... I=..." line) every 2 s.
 
 Legs to channels. Sim legs: leg0 rear-right, leg1 rear-left, leg2 front-left, leg3 front-right (from the
-leg mounts in rocky_bob.xml). Servo 2040: SERVO 1-3 front-right, 4-6 front-left, 7-9 rear-left, 10-12
-rear-right (firmware/servo2040/main.py), each hip yaw, hip pitch, knee.
+leg mounts in rocky_bob.xml). Servo 2040 as wired on the assembled robot (checked by moving each servo, Dec
+2026): SERVO 1-3 front-left, 4-6 front-right, 7-9 rear-left, 10-12 rear-right, each hip yaw, hip pitch, knee.
+A calibration file's "servos" list (SERVO number per policy joint) overrides this.
 
 Angle to pulse, as leg_mirror.py and servo_ui.py: 0 rad = 1500 us (leg straight out and level), 1000 us per
 90 degrees. Joint angles follow the sim: yaw positive counter-clockwise seen from above, hip pitch and knee
@@ -43,14 +44,17 @@ MAX_RATE = 8.0      # rad/s: the servo's own free speed, so a walking gait isn't
 START_RATE = 0.8    # rad/s for the first move, and after a pause
 RATE_HZ = 50
 STALE = 0.5         # s without a command before it stops writing
-# channel (0-based) for each joint in policy order: leg3 -> SERVO 1-3, leg2 -> 4-6, leg1 -> 7-9, leg0 -> 10-12
-CHANNEL = [3 * (3 - leg) + j for leg in range(4) for j in range(3)]
+# channel (0-based) for each joint in policy order: leg0 (RR) -> SERVO 10-12, leg1 (RL) -> 7-9,
+# leg2 (FL) -> 1-3, leg3 (FR) -> 4-6
+CHANNEL = [3 * first + j for first in (3, 2, 0, 1) for j in range(3)]
 LEG_NAMES = ["rear-right", "rear-left", "front-left", "front-right"]
 JOINT_NAMES = ["hip yaw", "hip pitch", "knee"]
 
 
 def load_calib(path):
-    """{"signs": [12 x +1/-1], "trims_deg": [12 floats]}, both in policy joint order. Missing: all +1 and 0."""
+    """{"signs": [12 x +1/-1], "trims_deg": [12 floats], "servos": [12 SERVO numbers 1-12]}, all in policy
+    joint order. Missing: all +1, 0 and the CHANNEL wiring. A "servos" list replaces CHANNEL (module-wide)."""
+    global CHANNEL
     signs, trims = [1.0] * 12, [0.0] * 12
     if path:
         c = json.loads(pathlib.Path(path).read_text())
@@ -58,13 +62,19 @@ def load_calib(path):
         trims = [float(t) for t in c.get("trims_deg", trims)]
         if len(signs) != 12 or len(trims) != 12 or any(s not in (1.0, -1.0) for s in signs):
             raise ValueError(f"{path}: need 12 signs (+1/-1) and 12 trims_deg")
+        if "servos" in c:
+            ch = [int(n) - 1 for n in c["servos"]]
+            if sorted(ch) != list(range(12)):
+                raise ValueError(f"{path}: servos must be SERVO 1-12, each once")
+            CHANNEL = ch
     return signs, [math.radians(t) for t in trims]
 
 
 def write_calib(path):
     """Write a calibration file to edit by hand, with a note of which servo each entry is."""
     note = [f"{i}: {LEG_NAMES[i // 3]} {JOINT_NAMES[i % 3]} = SERVO {CHANNEL[i] + 1}" for i in range(12)]
-    pathlib.Path(path).write_text(json.dumps({"order": note, "signs": [1] * 12, "trims_deg": [0] * 12}, indent=2) + "\n")
+    pathlib.Path(path).write_text(json.dumps({"order": note, "servos": [c + 1 for c in CHANNEL], "signs": [1] * 12,
+                                              "trims_deg": [0] * 12}, indent=2) + "\n")
 
 
 def pulses(angles, signs, trims):

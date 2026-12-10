@@ -1,0 +1,58 @@
+{
+  "order": [
+    "0: rear-right hip yaw = SERVO 10",
+    "1: rear-right hip pitch = SERVO 11",
+    "2: rear-right knee = SERVO 12",
+    "3: rear-left hip yaw = SERVO 7",
+    "4: rear-left hip pitch = SERVO 8",
+    "5: rear-left knee = SERVO 9",
+    "6: front-left hip yaw = SERVO 1",
+    "7: front-left hip pitch = SERVO 2",
+    "8: front-left knee = SERVO 3",
+    "9: front-right hip yaw = SERVO 4",
+    "10: front-right hip pitch = SERVO 5",
+    "11: front-right knee = SERVO 6"
+  ],
+  "servos": [
+    10,
+    11,
+    12,
+    7,
+    8,
+    9,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "trims_deg": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}
