@@ -1,5 +1,5 @@
 {
-  "_help": "Each leg: yaw, hip, knee. pins = Servo 2040 pin printed on the board; signs = -1 if the servo turns the wrong way; trims_deg = degrees to add so 0 is straight out and level. See rl/servo_map.py.",
+  "_help": "Each leg: yaw, hip, knee. pins = Servo 2040 pin printed on the board; signs = -1 if the servo turns the wrong way; trims_deg = degrees to add so 0 is straight out and level. See rl/servo_map.py. Checked on the assembled robot 2026-12-10: every joint turns the sim way (signs +1) and sits straight and level at 0 (trims 0).",
   "front-left":  {"pins": [1, 2, 3],     "signs": [1, 1, 1], "trims_deg": [0, 0, 0]},
   "front-right": {"pins": [4, 5, 6],    "signs": [1, 1, 1], "trims_deg": [0, 0, 0]},
   "rear-left":   {"pins": [7, 8, 9],     "signs": [1, 1, 1], "trims_deg": [0, 0, 0]},
