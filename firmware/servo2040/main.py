@@ -14,18 +14,40 @@ import sys
 import time
 from machine import Pin
 from pimoroni import Analog, AnalogMux
-from servo import Servo, servo2040
+from servo import ServoCluster, servo2040
 
 N = 12                     # SERVO 1-3 front-left, 4-6 front-right, 7-9 rear-left, 10-12 rear-right (yaw, hip, knee)
 # Physical SERVO header (1-18) for each logical servo. Headers 2 and 7 gave trouble on the assembled robot,
 # so front-left hip pitch is on header 17 and rear-left hip yaw on header 18 (Dec 2026).
 PINS = [1, 17, 3, 4, 5, 6, 18, 8, 9, 10, 11, 12]
+RAW = False                # True: drive all 18 headers in printed order (wiring check with BOB_RAW=1 servo_ui.py)
+if RAW:
+    N, PINS = 18, list(range(1, 19))
 CENTRE_US = 1500
 PULSE_MIN, PULSE_MAX = 600, 2400
 
-servos = [Servo(servo2040.SERVO_1 + PINS[i] - 1) for i in range(N)]
+# One ServoCluster (PIO) for all of them. Not separate Servo objects: the RP2040 has 16 PWM outputs for 18
+# headers, so headers 17 and 18 share hardware PWM with headers 1 and 2 (GPIO 16/17 = GPIO 0/1, slice 0). With
+# Servo objects a servo on 17 or 18 gets header 1's or 2's pulse, and the two fight (twitching).
+cluster = ServoCluster(0, 0, [servo2040.SERVO_1 + p - 1 for p in PINS])
+
+
+class _One:
+    """Servo-like handle on one cluster output (pulse() to read, pulse(us) to set)."""
+
+    def __init__(self, i):
+        self.i = i
+
+    def pulse(self, us=None):
+        if us is None:
+            return cluster.pulse(self.i)
+        cluster.pulse(self.i, us)
+
+
+servos = [_One(i) for i in range(N)]
 for s in servos:
-    s.pulse(CENTRE_US)     # also enables the output
+    s.pulse(CENTRE_US)
+cluster.enable_all()
 
 mux = AnalogMux(servo2040.ADC_ADDR_0, servo2040.ADC_ADDR_1, servo2040.ADC_ADDR_2,
                 muxed_pin=Pin(servo2040.SHARED_ADC))

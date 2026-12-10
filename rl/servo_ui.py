@@ -16,6 +16,7 @@ if it dies or the board isn't plugged in yet). Before using leg_mirror.py or ser
     sudo systemctl stop bob-servo-ui          # start again with: sudo systemctl start bob-servo-ui
 """
 import json
+import os
 import sys
 import threading
 import time
@@ -31,6 +32,10 @@ LEGS = ["Front-left", "Front-right", "Rear-left", "Rear-right"]
 JOINTS = ["hip yaw", "hip pitch", "knee"]
 N = len(LEGS) * len(JOINTS)
 NAMES = [f"Servo {i + 1} · {j}" for i, j in enumerate(JOINTS * len(LEGS))]
+if os.environ.get("BOB_RAW"):   # wiring check: one slider per printed header, with firmware RAW = True
+    LEGS = ["Pins 1-6", "Pins 7-12", "Pins 13-18"]
+    N = 18
+    NAMES = [f"Pin {i + 1}" for i in range(N)]
 LIMIT = 81.0
 US_PER_DEG = 1000 / 90
 HZ = 50
