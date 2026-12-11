@@ -38,7 +38,7 @@ WINDOW = ((37.0, 63.0), (-33.0, 26.0), 6.0)   # web lightening window: x range, 
 
 def yaw_variant(kind):
     v = J.A if kind == "bearing" else J.B
-    return J.Variant(f"yaw_{kind}", horn_t=TOP_T0, horn_r=TOP_R, rib_h=5.0, rib_t=3.5, rib_clear=0.15,
+    return J.Variant(f"yaw_{kind}", horn_t=TOP_T0, horn_r=TOP_R, rib_h=5.5, rib_t=3.0, rib_clear=0.2,
                      idler_in=v.idler_in, idler_out=v.idler_out, idler_r=18.0, kind=kind)
 
 

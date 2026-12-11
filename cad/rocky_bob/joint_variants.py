@@ -59,9 +59,9 @@ class Variant:
     kind: str              # "bearing" or "journal"
 
 
-A = Variant("A_bearing", horn_t=7.0, horn_r=18.0, rib_h=3.0, rib_t=2.5, rib_clear=0.3,
+A = Variant("A_bearing", horn_t=7.0, horn_r=18.0, rib_h=5.5, rib_t=3.0, rib_clear=0.2,
             idler_in=COXA_BOT - 1.0, idler_out=COXA_BOT - 9.0, idler_r=18.0, kind="bearing")
-B = Variant("B_journal", horn_t=8.0, horn_r=19.0, rib_h=5.0, rib_t=3.5, rib_clear=0.15,
+B = Variant("B_journal", horn_t=8.0, horn_r=19.0, rib_h=5.5, rib_t=3.0, rib_clear=0.2,
             idler_in=COXA_BOT - 0.3, idler_out=COXA_BOT - 8.0, idler_r=18.0, kind="journal")
 
 # 625-2RS bearing in variant A
@@ -101,13 +101,16 @@ def coxa():
 def clevis(v, reach):
     def cheek(z0, z1, r):
         return fuse(cyl(r, (0, 0, z0), (0, 0, z1)), box(-reach, 0, -r, r, z0, z1))
-    y0 = L.ARM_W / 2 + v.rib_clear
-    tip = -(L.ARM_L - L.ARM_W / 2)
-    ribs = [box(tip - 1, -4, *sorted((s * y0, s * (y0 + v.rib_t))), L.G_HORN - v.rib_h, L.G_HORN + 0.01)
-            for s in (-1, 1)]
-    if v.rib_h > 3.0:   # variant B: close the U round the arm's tip as well
-        ribs.append(box(tip - v.rib_clear - v.rib_t, tip - v.rib_clear, -(y0 + v.rib_t), y0 + v.rib_t,
-                        L.G_HORN - v.rib_h, L.G_HORN + 0.01))
+    # Arm pocket: a skirt that follows the servo arm's outline (both sides and the round tip) with a tight fit, so
+    # the cheek grips the arm all round instead of relying on the screws. The two arm holes are only 4 mm apart, so
+    # just one M3 head fits; the pocket stops the arm rocking about that one screw. The hub end stays open so the
+    # clamp screw can still be reached.
+    r_in, r_out = L.ARM_W / 2 + v.rib_clear, L.ARM_W / 2 + v.rib_clear + v.rib_t
+    tip = -(L.ARM_L - L.ARM_W)
+    z0, z1 = L.G_HORN - v.rib_h, L.G_HORN + 0.01
+    skirt = cut(fuse(cyl(r_out, (tip, 0, z0), (tip, 0, z1)), box(tip, -4, -r_out, r_out, z0, z1)),
+                cyl(r_in, (tip, 0, z0 - 1), (tip, 0, z1 + 1)), box(tip, 0, -r_in, r_in, z0 - 1, z1 + 1))
+    ribs = [skirt]
     horn = fuse(cheek(L.G_HORN, L.G_HORN + v.horn_t, v.horn_r), *ribs)
     idler = cheek(v.idler_out, v.idler_in, v.idler_r)
     top = L.G_HORN + v.horn_t + 1
