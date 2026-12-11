@@ -101,16 +101,16 @@ def coxa():
 def clevis(v, reach):
     def cheek(z0, z1, r):
         return fuse(cyl(r, (0, 0, z0), (0, 0, z1)), box(-reach, 0, -r, r, z0, z1))
-    # Arm pocket: a skirt that follows the servo arm's outline (both sides and the round tip) with a tight fit, so
-    # the cheek grips the arm all round instead of relying on the screws. The two arm holes are only 4 mm apart, so
-    # just one M3 head fits; the pocket stops the arm rocking about that one screw. The hub end stays open so the
-    # clamp screw can still be reached.
-    r_in, r_out = L.ARM_W / 2 + v.rib_clear, L.ARM_W / 2 + v.rib_clear + v.rib_t
+    # Arm slot: the cheek is filled down to just above the servo case, and the arm sits in a slot cut into that
+    # fill with a tight fit round its sides and round tip. The slot runs straight out past the hub end, so the arm
+    # slides in lengthwise and its clamp screw stays reachable. The two arm holes are only 4 mm apart, so one M3
+    # head fits; the slot stops the arm rocking about it.
+    r_in = L.ARM_W / 2 + v.rib_clear
     tip = -(L.ARM_L - L.ARM_W)
     z0, z1 = L.G_HORN - v.rib_h, L.G_HORN + 0.01
-    skirt = cut(fuse(cyl(r_out, (tip, 0, z0), (tip, 0, z1)), box(tip, -4, -r_out, r_out, z0, z1)),
-                cyl(r_in, (tip, 0, z0 - 1), (tip, 0, z1 + 1)), box(tip, 0, -r_in, r_in, z0 - 1, z1 + 1))
-    ribs = [skirt]
+    fill = cheek(z0, z1, v.horn_r)
+    slot = fuse(cyl(r_in, (tip, 0, z0 - 1), (tip, 0, z1)), box(tip, v.horn_r + 1, -r_in, r_in, z0 - 1, z1))
+    ribs = [cut(fill, slot)]
     horn = fuse(cheek(L.G_HORN, L.G_HORN + v.horn_t, v.horn_r), *ribs)
     idler = cheek(v.idler_out, v.idler_in, v.idler_r)
     top = L.G_HORN + v.horn_t + 1
