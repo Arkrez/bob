@@ -48,7 +48,7 @@ def yaw_variant(kind):
 def hip_pod():
     plate = box(L.HIP_PLATE_X, L.HIP_PLATE_X + 4, *L.HIP_PLATE_Y, *L.HIP_PLATE_Z)
     housing = box(L.TAB_CX - L.TAB_L / 2 - L.WALL, L.TAB_CX + L.TAB_L / 2 + L.WALL,
-                  -L.CASE_W / 2 - L.WALL, L.CASE_W / 2 + L.WALL, J.COXA_BOT, L.TAB_TOP)
+                  -J.HOUSING_HALF_W, J.HOUSING_HALF_W, J.COXA_BOT, L.TAB_TOP)
     mount_holes = [cyl(L.M3_CLEAR / 2, (L.HIP_PLATE_X - 1, y, z), (L.HIP_PLATE_X + 5, y, z)) for y, z in L.HIP_HOLES]
     hip = L.try_fillet(fuse(place(housing, YAW), plate), 2.0, "|Z")
     return cut(hip, *[place(t, YAW) for t in J.coxa_pocket()], *mount_holes)
@@ -65,7 +65,7 @@ def coxa(kind):
     v = yaw_variant(kind)
     top = L.G_HORN + TOP_T1
     housing = box(L.TAB_CX - L.TAB_L / 2 - L.WALL, L.TAB_CX + L.TAB_L / 2 + L.WALL,
-                  -L.CASE_W / 2 - L.WALL, L.CASE_W / 2 + L.WALL, J.COXA_BOT, L.TAB_TOP)
+                  -J.HOUSING_HALF_W, J.HOUSING_HALF_W, J.COXA_BOT, L.TAB_TOP)
     c = fuse(box(30, 70, J.COXA_BOT, 16, v.idler_out, top), place(housing, PITCH, (L.L1, 0, 0)))
     c = L.try_fillet(c, 3.0, "|Y")
     clear = cyl(26, (0, 0, v.idler_in), (0, 0, L.G_HORN))

@@ -43,6 +43,11 @@ M5_NUT_H = 4.3
 M5_NUT_Z = (COXA_BOT + 1.7, COXA_BOT + 1.7 + M5_NUT_H)   # side-entry slot, out through the housing's -y side wall
 M5_BLIND_TOP = -23.5                    # bolt hole stops 1.9 mm under the servo
 FEMUR_R_CLEAR = 27.0
+# 2026-12-15: the first glove coxas printed with the servo pocket too tight across the case (HD2522MG). The
+# pocket gets W_EXTRA more room each side across the servo (0.6 -> 1.0 mm fit), and the housing walls grow by the
+# same amount so they stay 3 mm thick.
+W_EXTRA = 0.4
+HOUSING_HALF_W = L.CASE_W / 2 + L.WALL + W_EXTRA
 
 
 @dataclass
@@ -74,6 +79,11 @@ def coxa_pocket():
     """leg.pocket() without the M3 idler pivot, and with the shaft-end nut recesses turned into hex tunnels
     up from the new, lower floor face to the same nut height as before."""
     tools = L.pocket()[:-2]                       # drop the M3 pivot hole and its nut pocket
+    # wider across the servo: case and tab sections, same heights as leg.pocket()
+    w = L.CASE_W / 2 + L.FIT + W_EXTRA
+    x0, x1 = -L.SHAFT_FROM_END - L.FIT, L.CASE_L - L.SHAFT_FROM_END + L.FIT
+    tools += [box(x0, x1, -w, w, L.CASE_BOT - L.FIT, L.G_HORN + 20),
+              box(L.TAB_CX - L.TAB_L / 2 - L.FIT, L.TAB_CX + L.TAB_L / 2 + L.FIT, -w, w, L.TAB_BOT - L.FIT, L.G_HORN + 20)]
     old_bot = -L.G_IDLER
     for sy in (-1, 1):
         px, py = L.TAB_CX - L.TAB_HOLE_DX / 2, sy * L.TAB_HOLE_DY / 2
@@ -89,7 +99,7 @@ def coxa_pocket():
 
 def coxa():
     housing = box(L.TAB_CX - L.TAB_L / 2 - L.WALL, L.TAB_CX + L.TAB_L / 2 + L.WALL,
-                  -L.CASE_W / 2 - L.WALL, L.CASE_W / 2 + L.WALL, COXA_BOT, L.TAB_TOP)
+                  -HOUSING_HALF_W, HOUSING_HALF_W, COXA_BOT, L.TAB_TOP)
     c = fuse(box(30, 70, COXA_BOT, 16, -L.G_IDLER - L.GAP - L.CHEEK_T, L.G_HORN + L.CHEEK_T),
              place(housing, PITCH, (L.L1, 0, 0)))
     c = L.try_fillet(c, 3.0, "|Y")
