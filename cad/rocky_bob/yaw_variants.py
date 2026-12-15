@@ -39,7 +39,19 @@ CBORE_R, CBORE_FLOOR = 3.3, 6.0   # arm screw counterbore, plastic left under th
 WINDOW = ((37.0, 63.0), (-33.0, 26.0), 6.0)   # web lightening window: x range, z range, corner radius
 
 
+# Old (stock) hip pod: its floor ends at -G_IDLER with the M3 pivot nut trapped under the servo, so there is no M5
+# to clamp a 625 bearing to. The "oldpod" coxa puts its bottom cheek back at the stock height and runs on a 4 mm
+# shoulder screw with an M3 thread (shoulder 8 mm, thread ~4 mm): the shoulder seats hard on the pod floor, the thread
+# goes into the old trapped nut, and the cheek turns on the 4 mm ground shoulder with no slop.
+OLD_SHOULDER_L = 8.0
+
+
 def yaw_variant(kind):
+    if kind == "oldpod":
+        inner = -L.G_IDLER - 0.3
+        return J.Variant("yaw_oldpod", horn_t=TOP_T0, horn_r=TOP_R, rib_h=GLOVE_DEPTH, rib_t=3.0,
+                         rib_clear=GLOVE_FIT, idler_in=inner, idler_out=-L.G_IDLER - OLD_SHOULDER_L, idler_r=18.0,
+                         kind="journal", bore_r=2.1)
     v = J.A if kind == "bearing" else J.B
     return J.Variant(f"yaw_{kind}", horn_t=TOP_T0, horn_r=TOP_R, rib_h=GLOVE_DEPTH, rib_t=3.0, rib_clear=GLOVE_FIT,
                      idler_in=v.idler_in, idler_out=v.idler_out, idler_r=18.0, kind=kind)
@@ -66,7 +78,7 @@ def coxa(kind):
     top = L.G_HORN + TOP_T1
     housing = box(L.TAB_CX - L.TAB_L / 2 - L.WALL, L.TAB_CX + L.TAB_L / 2 + L.WALL,
                   -J.HOUSING_HALF_W, J.HOUSING_HALF_W, J.COXA_BOT, L.TAB_TOP)
-    c = fuse(box(30, 70, J.COXA_BOT, 16, v.idler_out, top), place(housing, PITCH, (L.L1, 0, 0)))
+    c = fuse(box(30, 70, J.COXA_BOT, 16, min(v.idler_out, J.COXA_BOT), top), place(housing, PITCH, (L.L1, 0, 0)))
     c = L.try_fillet(c, 3.0, "|Y")
     clear = cyl(26, (0, 0, v.idler_in), (0, 0, L.G_HORN))
     c = fuse(cut(c, clear), place(J.clevis(v, 70), YAW), top_wedge())
@@ -74,13 +86,13 @@ def coxa(kind):
     for d in L.ARM_HOLES:
         holes += [cyl(L.M3_CLEAR / 2, (d, 0, L.G_HORN - 1), (d, 0, top + 1)),
                   cyl(CBORE_R, (d, 0, L.G_HORN + CBORE_FLOOR), (d, 0, top + 1))]
-    c = cut(c, *holes, place(J.arm_relief(v), YAW),
-            cyl(L.ARM_W / 2 + v.rib_clear, (0, 0, L.G_HORN - L.ARM_T - 0.5), (0, 0, L.G_HORN)))   # arm hub
+    c = cut(c, *holes, place(J.arm_relief(v), YAW))
     c = cut(c, *[place(t, PITCH, (L.L1, 0, 0)) for t in J.coxa_pocket()])
     if WINDOW:
         # lightening window straight through the web (vertical as printed, so no supports): the FEA shows the web
         # core carries little, the top and bottom flanges and the side walls take the bending
         (x0, x1), (z0, z1), r = WINDOW
+        z0 = min(v.idler_out, J.COXA_BOT) + 10.0     # keep a 10 mm bottom flange
         win = (cq.Workplane("XZ", origin=(0, 30, 0)).center((x0 + x1) / 2, (z0 + z1) / 2)
                .rect(x1 - x0, z1 - z0).extrude(80).edges("|Y").fillet(r).val())
         c = cut(c, win)
@@ -101,7 +113,7 @@ def hip_pod_print_pose(shape):
 if __name__ == "__main__":
     out = J.HERE / "variants"
     hp = hip_pod()
-    for kind in ("bearing", "journal"):
+    for kind in ("bearing", "journal", "oldpod"):
         d = out / f"yaw_{kind}"
         d.mkdir(parents=True, exist_ok=True)
         c = coxa(kind)

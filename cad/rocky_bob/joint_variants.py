@@ -50,6 +50,43 @@ W_EXTRA = 0.4
 HOUSING_HALF_W = L.CASE_W / 2 + L.WALL + W_EXTRA
 
 
+# Real servo arm (25T aluminium clamp arm on the HD2522MG), from Devon's photos with a tape measure, 2026-12-15:
+# round clamp hub ~15 mm across, a clamp screw across the hub behind the shaft whose head sticks out one side, and a
+# ~7 mm wide arm with a round tip centred on the outer threaded hole (24 mm out). Holes at 20 and 24 mm are unchanged.
+HUB_D = 15.0
+ARM_TIP_W = 7.0
+NECK_X = 11.0          # where the hub's fillet has run out into the straight arm
+SCREW_RELIEF_HALF = 11.0   # half-width of the open hub end, so the clamp-screw head clears on either side
+
+
+def arm_outline(c, z0, z1):
+    """Solid matching the arm (servo frame, arm along -x) grown by clearance c, from z0 to z1. The hub end is open
+    straight out past the hub (x > -2) and wide enough for the clamp-screw head."""
+    tip_x = -L.ARM_HOLES[1]
+    hw = ARM_TIP_W / 2 + c
+    hub = cyl(HUB_D / 2 + c, (0, 0, z0), (0, 0, z1))
+    arm = fuse(cyl(hw, (tip_x, 0, z0), (tip_x, 0, z1)), box(tip_x, -NECK_X + 0.01, -hw, hw, z0, z1))
+    neck = (cq.Workplane("XY", origin=(0, 0, z0))
+            .polyline([(-NECK_X, -hw), (-2.0, -(HUB_D / 2 + c)), (-2.0, HUB_D / 2 + c), (-NECK_X, hw)]).close()
+            .extrude(z1 - z0).val())
+    back = box(-2.0, 60, -SCREW_RELIEF_HALF, SCREW_RELIEF_HALF, z0, z1)
+    return fuse(hub, arm, neck, back)
+
+
+def real_horn():
+    """The arm itself, for fit checks and renders (servo frame). Thickness from leg.ARM_T; the clamp screw is left out."""
+    z0, z1 = L.G_HORN - L.ARM_T, L.G_HORN
+    tip_x = -L.ARM_HOLES[1]
+    hw = ARM_TIP_W / 2
+    neck = (cq.Workplane("XY", origin=(0, 0, z0))
+            .polyline([(-NECK_X, -hw), (-2.0, -HUB_D / 2 + 0.3), (-2.0, HUB_D / 2 - 0.3), (-NECK_X, hw)]).close()
+            .extrude(z1 - z0).val())
+    h = fuse(cyl(HUB_D / 2, (0, 0, z0), (0, 0, z1)), cyl(hw, (tip_x, 0, z0), (tip_x, 0, z1)),
+             box(tip_x, -NECK_X + 0.01, -hw, hw, z0, z1), neck)
+    return cut(h, cyl(2.5, (0, 0, z0 - 1), (0, 0, z1 + 1)),
+               *[cyl(1.25, (-d, 0, z0 - 1), (-d, 0, z1 + 1)) for d in L.ARM_HOLES])
+
+
 @dataclass
 class Variant:
     name: str
@@ -62,6 +99,7 @@ class Variant:
     idler_out: float       # servo z of its outer face (the femur's print bed face)
     idler_r: float
     kind: str              # "bearing" or "journal"
+    bore_r: float = 3.1    # journal bore radius (6 mm shoulder bolt)
 
 
 A = Variant("A_bearing", horn_t=7.0, horn_r=18.0, rib_h=5.5, rib_t=3.0, rib_clear=0.2,
@@ -111,16 +149,12 @@ def coxa():
 def clevis(v, reach):
     def cheek(z0, z1, r):
         return fuse(cyl(r, (0, 0, z0), (0, 0, z1)), box(-reach, 0, -r, r, z0, z1))
-    # Arm slot: the cheek is filled down to just above the servo case, and the arm sits in a slot cut into that
-    # fill with a tight fit round its sides and round tip. The slot runs straight out past the hub end, so the arm
-    # slides in lengthwise and its clamp screw stays reachable. The two arm holes are only 4 mm apart, so one M3
-    # head fits; the slot stops the arm rocking about it.
-    r_in = L.ARM_W / 2 + v.rib_clear
-    tip = -(L.ARM_L - L.ARM_W)
+    # Arm glove: the cheek is filled down to just above the servo case, and the real arm outline (hub, filleted
+    # neck, 7 mm arm, round tip) is cut out of that fill with a tight fit, so the arm can't rattle. The hub end is
+    # open and wide, so the clamp-screw head clears and the clamp screw stays reachable. The two arm holes are only
+    # 4 mm apart, so one M3 head fits (outer hole).
     z0, z1 = L.G_HORN - v.rib_h, L.G_HORN + 0.01
-    fill = cheek(z0, z1, v.horn_r)
-    slot = fuse(cyl(r_in, (tip, 0, z0 - 1), (tip, 0, z1)), box(tip, v.horn_r + 1, -r_in, r_in, z0 - 1, z1))
-    ribs = [cut(fill, slot)]
+    ribs = [cut(cheek(z0, z1, v.horn_r), arm_outline(v.rib_clear, z0 - 1, z1))]
     horn = fuse(cheek(L.G_HORN, L.G_HORN + v.horn_t, v.horn_r), *ribs)
     idler = cheek(v.idler_out, v.idler_in, v.idler_r)
     top = L.G_HORN + v.horn_t + 1
@@ -130,14 +164,13 @@ def clevis(v, reach):
         holes += [cyl(BRG_SEAT / 2, (0, 0, v.idler_in - BRG_W), (0, 0, v.idler_in + 1)),   # bearing, from inside
                   cyl(LIP_ID / 2, (0, 0, v.idler_out - 1), (0, 0, v.idler_in - BRG_W + 0.01))]
     else:
-        holes += [cyl(3.1, (0, 0, v.idler_out - 1), (0, 0, v.idler_in + 1))]              # 6 mm shoulder
+        holes += [cyl(v.bore_r, (0, 0, v.idler_out - 1), (0, 0, v.idler_in + 1))]         # shoulder bolt bore
     return cut(fuse(horn, idler), *holes)
 
 
 def arm_relief(v):
-    r, z0 = L.ARM_W / 2 + v.rib_clear, L.G_HORN - L.ARM_T - 0.5
-    tip = -(L.ARM_L - L.ARM_W)
-    return fuse(cyl(r, (tip, 0, z0), (tip, 0, L.G_HORN)), box(tip, 0, -r, r, z0, L.G_HORN))
+    """Room for the arm inside the child link (same outline as the glove), so nothing but the glove touches it."""
+    return arm_outline(v.rib_clear, L.G_HORN - L.ARM_T - 0.5, L.G_HORN)
 
 
 def femur(v):
