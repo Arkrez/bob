@@ -66,3 +66,14 @@ The coxa also has the hip-pitch changes (thick floor with M5 nut), so it pairs w
   stress across the layers.
 - Supports are idealised, and stresses right at screw holes and contact faces are left out.
 - Use the numbers to compare designs, not as an exact safety factor.
+
+## 2026-12-15: glove-fit arm slot (bearing coxa chosen)
+
+The yaw arm slot is now as deep as the arm is thick (6 mm), so the whole arm sits inside the top cheek with a
+0.15 mm fit round its sides and round tip. It stays open at the hub end, so you can still reach the clamp screw.
+Assembly: put the arm in the slot and fit one M3 × 12 (outer hole) into the arm's thread, then push the coxa and
+arm down onto the spline together and tighten the clamp.
+
+The stress test is unchanged (2.1 / 6.4 MPa walk / fall), because it already modelled the arm as fully held.
+What the glove adds is no rocking about the single screw. `coxa_bearing_x2_plate.stl` puts two coxas on one bed
+(147 × 172 mm).
