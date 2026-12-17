@@ -48,6 +48,9 @@ FEMUR_R_CLEAR = 27.0
 # same amount so they stay 3 mm thick.
 W_EXTRA = 0.4
 HOUSING_HALF_W = L.CASE_W / 2 + L.WALL + W_EXTRA
+# 2026-12-16 test print: the servo's mounting ears caught at the pocket mouth. The ear slot is 1 mm longer
+# (0.5 mm more past each ear end).
+TAB_EXTRA = 0.5
 
 
 # Real servo arm (25T aluminium clamp arm on the HD2522MG), from Devon's photos with a tape measure, 2026-12-15:
@@ -116,12 +119,13 @@ LIP_ID = 12.0
 def coxa_pocket():
     """leg.pocket() without the M3 idler pivot, and with the shaft-end nut recesses turned into hex tunnels
     up from the new, lower floor face to the same nut height as before."""
-    tools = L.pocket()[:-2]                       # drop the M3 pivot hole and its nut pocket
+    tools = L.pocket(tab_clear=TAB_EXTRA)[:-2]    # drop the M3 pivot hole and its nut pocket
     # wider across the servo: case and tab sections, same heights as leg.pocket()
     w = L.CASE_W / 2 + L.FIT + W_EXTRA
     x0, x1 = -L.SHAFT_FROM_END - L.FIT, L.CASE_L - L.SHAFT_FROM_END + L.FIT
     tools += [box(x0, x1, -w, w, L.CASE_BOT - L.FIT, L.G_HORN + 20),
-              box(L.TAB_CX - L.TAB_L / 2 - L.FIT, L.TAB_CX + L.TAB_L / 2 + L.FIT, -w, w, L.TAB_BOT - L.FIT, L.G_HORN + 20)]
+              box(L.TAB_CX - L.TAB_L / 2 - L.FIT - TAB_EXTRA, L.TAB_CX + L.TAB_L / 2 + L.FIT + TAB_EXTRA, -w, w,
+                  L.TAB_BOT - L.FIT, L.G_HORN + 20)]
     old_bot = -L.G_IDLER
     for sy in (-1, 1):
         px, py = L.TAB_CX - L.TAB_HOLE_DX / 2, sy * L.TAB_HOLE_DY / 2

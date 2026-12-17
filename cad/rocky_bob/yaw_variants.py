@@ -34,7 +34,7 @@ TOP_T0, TOP_T1 = 9.0, 15.0        # top cheek thickness at the axis / at the web
 TOP_R = 20.0
 # Glove fit for the yaw servo arm: the slot is as deep as the arm is thick, so the whole arm sits inside the cheek,
 # and 0.15 mm round its sides and tip. Check ARM_W / ARM_L / ARM_T in leg.py against your arm with calipers.
-GLOVE_DEPTH, GLOVE_FIT = L.ARM_T, 0.15
+GLOVE_DEPTH, GLOVE_FIT = L.ARM_T, 0.4   # 0.15 had to be forced on the 2026-12-16 test print: 0.5 mm wider overall
 CBORE_R, CBORE_FLOOR = 3.3, 6.0   # arm screw counterbore, plastic left under the head
 WINDOW = ((37.0, 63.0), (-33.0, 26.0), 6.0)   # web lightening window: x range, z range, corner radius
 
