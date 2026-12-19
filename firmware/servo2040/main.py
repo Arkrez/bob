@@ -1,26 +1,26 @@
-# Servo 2040 firmware for Bob (Pimoroni MicroPython): pulses in over USB serial, servos out.
+# Servo 2040 firmware for Bob (Pimoroni MicroPython): pulse widths in over USB serial, servos out.
 #
-# On power-up every servo in use (SERVO 1..N) goes to its centre pulse (1500 us = joint angle 0: leg straight
-# out and level) and holds there until commands arrive. Commands, one per line:
-#   P <us1> <us2> ... <usK>   set SERVO 1..K to these pulse widths (us), clamped to PULSE_MIN..PULSE_MAX
-#   ?                         reply "bob-servo2040 <N> V=<servo rail volts> I=<amps>"
-#   D                         connection check: nudge each servo ~3.6 deg and back, one at a time, and reply
-#                             "D <a1> ... <aN>", the extra current (A) each one drew. A servo that is plugged in and
-#                             powered draws a clear spike (tens of mA or more); an empty channel draws nothing.
-# A servo keeps its last pulse when commands stop: it never goes limp on its own.
-# Flash: mpremote cp firmware/servo2040/main.py :main.py   (then reset the board)
+# It knows nothing about legs: it drives the board's servo pins 1-16, numbered as printed. Which joint is on
+# which pin lives in rl/servo_calib.json on the Pi. Commands, one per line:
+#   P <us1> <us2> ... <usK>   set pins 1..K to these pulse widths (us), clamped to 600..2400; K up to 16
+#   ?                         reply "bob-servo2040 V=<servo rail volts> I=<amps>"
+# At power-up every pin goes to 1500 us (joint angle 0) and holds there. A pin keeps its last pulse when commands
+# stop: a servo never goes limp on its own.
+#
+# Don't use pins 17 and 18: the chip has 16 hardware PWM outputs, and 17/18 share theirs with pins 1/2, so a
+# servo there copies (and fights) the one on pin 1 or 2.
+# Flash: mpremote cp firmware/servo2040/main.py :main.py + reset
 import select
 import sys
-import time
 from machine import Pin
 from pimoroni import Analog, AnalogMux
 from servo import Servo, servo2040
 
-N = 12                     # SERVO 1-3 front-right, 4-6 front-left, 7-9 rear-left, 10-12 rear-right (hip yaw, hip pitch, knee)
+PINS = 16
 CENTRE_US = 1500
 PULSE_MIN, PULSE_MAX = 600, 2400
 
-servos = [Servo(servo2040.SERVO_1 + i) for i in range(N)]
+servos = [Servo(servo2040.SERVO_1 + i) for i in range(PINS)]
 for s in servos:
     s.pulse(CENTRE_US)     # also enables the output
 
@@ -34,30 +34,10 @@ def status():
     mux.select(servo2040.VOLTAGE_SENSE_ADDR)
     v = volts.read_voltage()
     mux.select(servo2040.CURRENT_SENSE_ADDR)
-    return "bob-servo2040 %d V=%.2f I=%.2f" % (N, v, amps.read_current())
+    return "bob-servo2040 V=%.2f I=%.2f" % (v, amps.read_current())
 
 
-def current(n=1):
-    mux.select(servo2040.CURRENT_SENSE_ADDR)
-    return sum(amps.read_current() for _ in range(n)) / n
-
-
-def detect(nudge=40, settle_ms=200):
-    out = []
-    for s in servos:
-        p = s.pulse()
-        base = current(8)
-        s.pulse(p + nudge if p + nudge <= PULSE_MAX else p - nudge)
-        t0, peak = time.ticks_ms(), base
-        while time.ticks_diff(time.ticks_ms(), t0) < settle_ms:
-            peak = max(peak, current())
-        s.pulse(p)
-        time.sleep_ms(settle_ms)
-        out.append(peak - base)
-    return "D " + " ".join("%.3f" % a for a in out)
-
-
-print("SERVO 1-%d held at %d us; send 'P us1 us2 ...'" % (N, CENTRE_US))
+print("pins 1-%d held at %d us; send 'P us1 us2 ...'" % (PINS, CENTRE_US))
 poll = select.poll()
 poll.register(sys.stdin, select.POLLIN)
 while True:
@@ -72,7 +52,5 @@ while True:
                 s.pulse(min(PULSE_MAX, max(PULSE_MIN, int(float(us)))))
         elif line[0] == "?":
             print(status())
-        elif line[0] == "D":
-            print(detect())
     except Exception as e:   # a garbled line must never stop the loop
         print("ERR", e)

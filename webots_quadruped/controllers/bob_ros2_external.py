@@ -33,6 +33,7 @@ a leg-by-leg tidy-up into the standing pose) and back to walking when it's done;
 /flip (std_msgs/Float64, roll in degrees, 0 = 180) to turn him over and watch.
 """
 
+import json
 import math
 import os
 import pathlib
@@ -72,9 +73,11 @@ TARGET_DEF = os.environ.get("BOB_TARGET", "TARGET")
 KNOWS_GOAL = os.environ.get("BOB_KNOWS_GOAL") == "1"
 # Hardware mirror (start_sim.sh --mirror HOST[:PORT]): this robot's leg BOB_MIRROR_LEG joint angles (J1, J3, J4,
 # radians, from the joint sensors) go out over UDP at ~50 Hz of wall time as "seq q1 q3 q4", for rl/leg_mirror.py
-# on the Pi to play on the real leg. Leg 3 is the front right.
+# on the Pi to play on the real leg. Leg 3 is the front right. BOB_MIRROR_LEG=all: all 12 joints as JSON
+# {"seq": n, "q": [12 rad, policy order]} (default port 9871), for rl/real_mirror.py to play on the whole robot.
 MIRROR = os.environ.get("BOB_MIRROR", "").strip()
-MIRROR_LEG = int(os.environ.get("BOB_MIRROR_LEG", "3"))
+MIRROR_ALL = os.environ.get("BOB_MIRROR_LEG", "3").strip() == "all"
+MIRROR_LEG = 0 if MIRROR_ALL else int(os.environ.get("BOB_MIRROR_LEG", "3"))
 MIRROR_PERIOD = 0.02
 
 
@@ -419,9 +422,9 @@ class BobBridge(Node):
         self.mirror_to, self.mirror_seq, self.mirror_last = None, 0, 0.0
         if MIRROR:
             host, _, port = MIRROR.partition(":")
-            self.mirror_to = (host, int(port or 9870))
+            self.mirror_to = (host, int(port or (9871 if MIRROR_ALL else 9870)))
             self.mirror_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-            self.get_logger().info(f"Mirroring leg {MIRROR_LEG} to {self.mirror_to[0]}:{self.mirror_to[1]} (UDP)")
+            self.get_logger().info(f"Mirroring {'all 12 joints' if MIRROR_ALL else f'leg {MIRROR_LEG}'} to {self.mirror_to[0]}:{self.mirror_to[1]} (UDP)")
         # Simulation time, for anything that must not depend on how fast Webots happens to run.
         self.clock_publisher = self.create_publisher(Clock, "clock", 10)
 
@@ -689,8 +692,12 @@ class BobBridge(Node):
             self.mirror_last = time.monotonic()
             self.mirror_seq += 1
             q = positions[3 * MIRROR_LEG:3 * MIRROR_LEG + 3]
+            if MIRROR_ALL:
+                msg = json.dumps({"seq": self.mirror_seq, "q": [round(float(x), 4) for x in positions]})
+            else:
+                msg = f"{self.mirror_seq} {q[0]:.4f} {q[1]:.4f} {q[2]:.4f}"
             try:
-                self.mirror_sock.sendto(f"{self.mirror_seq} {q[0]:.4f} {q[1]:.4f} {q[2]:.4f}".encode(), self.mirror_to)
+                self.mirror_sock.sendto(msg.encode(), self.mirror_to)
             except OSError:
                 pass   # Pi unreachable for a moment: the next packet tries again
         if self.policy is not None:
