@@ -21,7 +21,8 @@ NAV_OBS_FLOOR = NAV_OBS_LIDAR + FLOOR_ZONES
 
 # Obstacle pool for training in MuJoCo (make_mjcf.py builds them as movable bodies, nav_env.py lays
 # them out each episode): box half-sizes (x, y, z), m. All reach above the lidar's scan plane.
-OBSTACLES = [(1.0, 0.03, 0.30)] * 3 + [(0.5, 0.03, 0.30)] * 3 + [(0.15, 0.15, 0.25)] * 5 + [(0.30, 0.20, 0.25)] * 3
+OBSTACLES = [(1.0, 0.03, 0.30)] * 3 + [(0.5, 0.03, 0.30)] * 3 + [(0.15, 0.15, 0.25)] * 5 + [(0.30, 0.20, 0.25)] * 3 \
+    + [(1.5, 0.03, 0.30)] * 2   # long 3 m walls, so targets end up properly hidden and he has to go round
 
 
 def goal_in_body(goal_xy, base_xy, quat):

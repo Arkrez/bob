@@ -316,6 +316,9 @@ python3 rl/ros_policy_node.py rl/policies/rocky_walk.npz --open-loop --nav scrip
 
 ## Training speed
 
+Every training run is now logged to `telemetry/` (machine, config, wall time, steps/s). To estimate training
+time on another machine, run `telemetry.py bench` and then `telemetry.py estimate`; see [TELEMETRY.md](TELEMETRY.md).
+
 Measured on an M2 Max (8 performance and 4 efficiency cores):
 
 | | steps per second |
@@ -325,12 +328,23 @@ Measured on an M2 Max (8 performance and 4 efficiency cores):
 | full PPO training, 12 processes, 2 ms (walk_steady) | 6,900 |
 | full PPO training, 12 workers × 4 robots, 4 ms | 7,300–7,900 |
 
+Measured again in November 2026, with the floor sensor on and another app using some of the CPU, so
+compare these with each other rather than with the rows above:
+
+| full PPO training, 500k steps | 48 robots | 96 robots | 144 robots |
+| --- | --- | --- | --- |
+| `vec.py` worker processes (8 workers) | 6,262 | 7,620 | |
+| `--batched`, everything in one process | 5,263 | 5,924 | |
+| `--batched` (6 processes × 2 physics threads) | 7,885 | 11,239 | 12,286 |
+
 **What changed:**
 - **4 ms physics step** (`spec.PHYSICS_DT`): the walker performs the same as at 2 ms, physics cost halves, and it now matches Webots.
 - **Vectorised rewards:** contacts, terrain heights and body rotation are each computed once per step, with array operations instead of Python loops.
 - **Batched workers** (`vec.py`): each worker process steps 4 robots and sends one message, instead of one robot per process.
+- **Floor sensor rays** (`tof.HeightfieldRays`): cast against the terrain's own height grid instead of through MuJoCo, using MuJoCo's two triangles per cell, so the surface is identical. That made one robot ~30% faster (MuJoCo's ray test was ~20% of a step). Readings differ by over 1 cm in 0.12% of zones (rays grazing a step's corner), and `keep_best.py` scores the walker the same either way. Anything else within the sensor's 4 m range (the navigator's walls, boxes and post) still goes through MuJoCo.
+- **`train.py --batched`** (`batch_env.py`): each process holds a batch of robots, steps their physics on a thread pool (MuJoCo releases Python's lock while it steps) and computes every reward, contact and observation for the whole batch at once with numpy. Each robot keeps its own `RockyBobWalk` for resets, randomisation, terrain and the curriculum. `test_batch_env.py` steps every robot beside a copy of `RockyBobWalk` and checks each reward term matches exactly (it did, over 9,000 robot-steps with resets and 28 falls). Sensor noise comes from one shared generator instead of each robot's, so observations match apart from the noise.
 
-**What limits it now:** the single main process that gathers every result and runs PPO. Adding workers stops helping after about 8, and the Webots demo plus Docker take about 2 cores when they're running. Close Webots while training. PyTorch on the Apple GPU is slower than the CPU for networks this small.
+**What limits it now:** with `vec.py`, every control step waits for the slowest worker, and on the M2 Max some land on the efficiency cores (8 workers beat 12). A single `--batched` process is limited by its own Python work on one core, which is why it needs several processes. More robots per step spread that fixed cost further: 96 or 144 robots keep the same ~24.6k samples per update, in shorter stretches per robot (256 or 170 steps instead of 512). The Webots demo plus Docker take about 2 cores when they're running, so close Webots while training. PyTorch on the Apple GPU is slower than the CPU for networks this small.
 
 **For a much bigger speed-up,** the simulation has to stop going through Python every step. Options:
 - **MuJoCo Playground / MJX:** MuJoCo in JAX on an NVIDIA GPU. Thousands of robots run in parallel, typically 100× or more faster. This means porting the env and rewards to JAX; the MJCF model can be reused as is. It's best on a Linux machine or cloud GPU, because JAX on Apple Silicon is experimental.
@@ -413,9 +427,9 @@ A 2D lidar only sees what crosses its scan plane, about 36 cm off the floor. In 
 
 ## Floor sensor (stairs)
 
-The lidar only sees a slice about 36 cm up, so steps, kerbs and ledges are invisible to it. A **SparkFun Qwiic ToF Imager, VL53L5CX** ([SEN-18642 on Amazon](https://www.amazon.com/SparkFun-VL53L5CX-Multizone-Measurements-Recognition-Laser-Assisted/dp/B09M97318D)) in the nose looks at the floor instead. It reads an 8 × 8 grid of distances over about 45° × 45°, up to 4 m, at 15 Hz. It sits behind a small window in a chamfer under the mustache, tilted 24° down, covering the floor from about 0.3 m to 3 m ahead (`cad/rocky_bob/body.py`: `TOF_*`).
+The lidar only sees a slice about 36 cm up, so steps, kerbs and ledges are invisible to it. A **SparkFun Qwiic Mini ToF Imager, VL53L5CX** ([SEN-19013 on Amazon](https://www.amazon.com/dp/B09YWSLVV9)) in the nose looks at the floor instead. It reads an 8 × 8 grid of distances over about 45° × 45°, up to 4 m, at 15 Hz. It sits behind a small window in a chamfer under the mustache, tilted 24° down, covering the floor from about 0.3 m to 3 m ahead (`cad/rocky_bob/body.py`: `TOF_*`).
 
-**Wiring:** it runs at 3.3 V on the Pi 5's I²C (address 0x29), through a Qwiic-to-Pi cable (e.g. SparkFun PRT-14425). Pimoroni's `vl53l5cx-python` works with it.
+**Wiring:** it runs at 3.3 V on the Pi 5's I²C (address 0x29), through the Qwiic-to-female-jumper cable from the Qwiic kit in `cad/rocky_bob/PARTS.md`. Pimoroni's `vl53l5cx-python` works with it.
 
 `tof.py` turns the 64 distances into the floor height where each zone lands, relative to the floor he's standing on, using the IMU's gravity to undo body tilt. Flat floor reads ~0, a 4 cm step +0.04, a drop −0.04. MuJoCo casts the 64 rays from a `tof` site. Webots has an 8 × 8 `RangeFinder` at the same spot. Webots reports depth along the sensor's axis, so `tof.from_depth` converts it to true distances. In Webots the bridge publishes `/tof/heights`.
 
@@ -430,8 +444,9 @@ The lidar only sees a slice about 36 cm up, so steps, kerbs and ledges are invis
 
 ## Moving to the real robot
 
-- **Add an IMU.** The policy needs gravity direction and gyro rates. A BNO085 or MPU-6050 on the Pi's I2C bus works. Publish it on `/imu`.
-- **Run open loop.** The 25 kg PWM servos can't report their angle, so run with `python3 rl/ros_policy_node.py rl/runs/walk/policy.npz --open-loop`. The node then feeds its own last commands back in place of measured angles. Set the servo bridge's joint directions and offsets first, using `/jdirection` and `/joint_offset`.
+- **IMU and servos:** `imu_node.py` publishes the BNO085 on `/imu`. `servo2040_bridge.py` drives the 12 servos from the walker's joint targets. Bring-up steps, including setting each servo's direction and trim, are in [PS4_CONTROLLER.md](PS4_CONTROLLER.md#bringing-up-the-real-robot).
+- **Run open loop.** The 25 kg PWM servos can't report their angle, so run with `python3 rl/ros_policy_node.py rl/runs/walk/policy.npz --open-loop`. The node then feeds its own last commands back in place of measured angles. Set each servo's direction and trim in the bridge's calibration file first.
+- **Drive it with a PS4 controller.** `ps4_teleop.py` sends `/cmd_vel` and sit / stand / e-stop on `/bob_mode`. Pairing with the Pi and the controls are in [PS4_CONTROLLER.md](PS4_CONTROLLER.md). It drives the Webots Bob too.
 - **Expect a gap.** Real servos have backlash, delay and droop. Start with the robot held up off the ground, use small commands, and stay within reach of the power switch.
 
 ## Limits

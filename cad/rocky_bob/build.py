@@ -7,6 +7,7 @@
 Run:  python build.py      (needs `pip install cadquery`)
 """
 
+import shutil
 import math
 import pathlib
 import sys
@@ -69,14 +70,15 @@ def props(items):
 
 
 def leg_link_props(leg_parts, lk):
-    return props([(s, leg.PRINT_DENSITY if printed else None, None if printed else leg.SERVO_MASS)
+    return props([(s, leg.PRINT_DENSITY if printed else None, None if printed else leg.SERVO_MASS + leg.SERVO_HARDWARE)
                   for name, (l, s, _, printed) in leg_parts.items() if l == lk and not name.startswith("horn")])
 
 
 def body_props(body_parts):
     return props([(s, body.PRINT_DENSITY if kind == "printed" else None,
                    None if kind == "printed" else body.ELECTRONICS_MASS[name])
-                  for name, (s, _, kind) in body_parts.items()])
+                  for name, (s, _, kind) in body_parts.items()] +
+                 [(body.box(*b), None, kg) for kg, b in body.ESTIMATED_MASS.values()])
 
 
 # ================================================================ collision primitives (m, link frame)
@@ -410,6 +412,17 @@ def main():
         cq.exporters.export(shape.scale(0.001), str(HERE / f"sim/meshes/{name}.stl"),
                             tolerance=0.0002, angularTolerance=0.3)
 
+    # The coxa to print is the stronger hip-yaw coxa for the stock hip pod (yaw_variants.py, "oldpod"): leg.py's
+    # coxa still drives the sim meshes and the assembly, but stl/ and step/ get the current printable one.
+    for ext in ("stl", "step"):
+        src = HERE / f"variants/yaw_oldpod/coxa.{ext}"
+        if src.exists():
+            shutil.copyfile(src, HERE / f"{ext}/coxa.{ext}")
+    cq.exporters.export(body.switch_gauge(), str(HERE / "stl/switch_gauge.stl"), tolerance=0.05, angularTolerance=0.1)
+    # the base in four pieces that fit the A1 mini (body.base_pieces): print these, not rock_base.stl
+    for name, shape in body.base_pieces(body_parts["rock_base"][0]).items():
+        cq.exporters.export(shape, str(HERE / f"stl/rock_base_{name}.stl"), tolerance=0.05, angularTolerance=0.1)
+        cq.exporters.export(shape, str(HERE / f"step/rock_base_{name}.step"))
     assembly(body_parts, leg_parts, (0, 0, 0)).export(str(HERE / "step/rocky_bob_assembly.step"))
     assembly(body_parts, leg_parts, STANDING).export(str(HERE / "step/rocky_bob_standing.step"))
 

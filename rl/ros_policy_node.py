@@ -14,6 +14,9 @@ With --nav rl/policies/rocky_nav.npz it walks to the camera target instead of fo
 /cmd_vel: camera_target_node.py publishes /target detections (PointStamped, base_link), and the
 navigator turns the latest one (plus whether it's visible and how old it is, as in training)
 into walker commands every 0.2 s. It stops when the target is within reach.
+
+/bob_mode (std_msgs/String: walk, sit or estop; sent by ps4_teleop.py) sits him down, stands him
+back up, or freezes him (posture.py). On a zero command he eases into the standing pose and holds it.
 """
 
 import argparse
@@ -26,12 +29,13 @@ import rclpy
 from geometry_msgs.msg import PointStamped, Twist
 from rclpy.node import Node
 from sensor_msgs.msg import Imu, JointState
-from std_msgs.msg import Float64MultiArray
+from std_msgs.msg import Float64MultiArray, String
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import camera  # noqa: E402
 import nav_spec  # noqa: E402
 from policy import NumpyPolicy  # noqa: E402
+from posture import Posture  # noqa: E402
 from spec import (CONTROL_DT, JOINT_NAMES, STAND, action_to_targets,  # noqa: E402
                   advance_phase, observation, projected_gravity)
 
@@ -57,6 +61,7 @@ class PolicyNode(Node):
         self.targets = STAND.copy()
         self.t0 = None
         self.phase = 0.0          # gait clock, advanced at the command's stride rhythm
+        self.posture = Posture()  # sit / estop from /bob_mode, and standing still on a zero command
 
         self.create_subscription(Imu, "/imu", self.on_imu, 10)
         self.create_subscription(JointState, "/joint_states", self.on_joints, 10)
@@ -65,6 +70,7 @@ class PolicyNode(Node):
             self.create_timer(nav_spec.NAV_DT, self.navigate)
         else:
             self.create_subscription(Twist, "/cmd_vel", self.on_cmd, 10)
+        self.create_subscription(String, "/bob_mode", self.on_mode, 10)
         self.pub = self.create_publisher(Float64MultiArray, "/leg_position_controller/commands", 10)
         self.create_timer(CONTROL_DT, self.tick)
         self.get_logger().info(f"walking policy loaded from {policy_path}; waiting for /imu and /joint_states")
@@ -83,6 +89,11 @@ class PolicyNode(Node):
     def on_cmd(self, msg):
         self.command = np.array([msg.linear.x, msg.linear.y, msg.angular.z])
         self.command_time = time.monotonic()
+
+    def on_mode(self, msg):
+        if msg.data != self.posture.mode:
+            self.get_logger().info(f"mode: {msg.data}")
+        self.posture.set_mode(msg.data, self.targets)
 
     def on_target(self, msg):
         self.target = np.array([msg.point.x, msg.point.y])
@@ -116,6 +127,13 @@ class PolicyNode(Node):
             self.get_logger().info("sensors live: policy running (send /cmd_vel to walk)")
         command = self.command if time.monotonic() - self.command_time < COMMAND_TIMEOUT else np.zeros(3)
         joints = self.targets if self.open_loop else self.joints
+        held = self.posture.override(command, self.targets)
+        if held is not None:   # sitting, frozen, or standing still: the walker waits
+            self.targets = held
+            self.pub.publish(Float64MultiArray(data=[float(v) for v in self.targets]))
+            return
+        if self.posture.take_restart():
+            self.phase, self.last_action = 0.0, np.zeros(12)
         obs = observation(self.gravity, self.gyro, command, joints, self.last_action, self.phase)
         self.phase = advance_phase(self.phase, command)
         action = self.policy(obs)

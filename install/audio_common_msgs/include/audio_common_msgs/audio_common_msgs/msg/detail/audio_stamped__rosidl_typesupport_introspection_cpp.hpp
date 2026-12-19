@@ -1,1 +1,0 @@
-/workspace/build/audio_common_msgs/rosidl_typesupport_introspection_cpp/audio_common_msgs/msg/detail/audio_stamped__rosidl_typesupport_introspection_cpp.hpp

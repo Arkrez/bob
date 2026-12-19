@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#444" stroke-width="1.6"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="760" fill="#ffffff"/>
+
+  <!-- ===== Panel 1: servo + arm, top view ===== -->
+  <text x="300" y="44" font-size="24" font-weight="bold" text-anchor="middle" fill="#222">1. Mount the arm (servo seen from above)</text>
+
+  <!-- the link (cheek) outline, dashed -->
+  <rect x="40" y="235" width="300" height="190" rx="18" fill="#e9f6f1" stroke="#1D9E75" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="80" y="262" font-size="17" fill="#0F6E56">← link</text>
+
+  <!-- servo tabs and body -->
+  <rect x="210" y="292" width="40" height="76" rx="4" fill="#5f5e5a"/>
+  <rect x="450" y="292" width="40" height="76" rx="4" fill="#5f5e5a"/>
+  <circle cx="226" cy="312" r="6" fill="#fff"/><circle cx="226" cy="348" r="6" fill="#fff"/>
+  <circle cx="474" cy="312" r="6" fill="#fff"/><circle cx="474" cy="348" r="6" fill="#fff"/>
+  <rect x="250" y="280" width="200" height="100" rx="6" fill="#444441"/>
+  <text x="400" y="336" font-size="16" fill="#ffffff" text-anchor="middle">servo</text>
+
+  <!-- cord: strain-relief block at the shaft end, low on the case (hidden under the arm) -->
+  <rect x="230" y="312" width="22" height="36" rx="3" fill="#2b2b2b" stroke="#000" stroke-dasharray="4 3"/>
+  <path d="M232 322 H222 V195" fill="none" stroke="#7a4a1e" stroke-width="3"/>
+  <path d="M232 330 H226 V195" fill="none" stroke="#c0392b" stroke-width="3"/>
+  <path d="M232 338 H230 V195" fill="none" stroke="#e67e22" stroke-width="3"/>
+  <text x="240" y="200" font-size="15" fill="#7a4a1e">cord: shaft end,</text>
+  <text x="240" y="218" font-size="15" fill="#7a4a1e">low on the case</text>
+  <!-- ribs either side of the arm -->
+  <rect x="157" y="279" width="123" height="12" rx="2" fill="#1D9E75"/>
+  <rect x="157" y="369" width="123" height="12" rx="2" fill="#1D9E75"/>
+
+  <!-- clamp arm: hub circle + tapered beam + tip -->
+  <path d="M300 292.5 L180 310 A20 20 0 0 0 180 350 L300 367.5 A37.5 37.5 0 0 0 300 292.5 Z" fill="#1f3a93" opacity="0.92"/>
+  <circle cx="300" cy="330" r="15" fill="#c9c9c9" stroke="#222" stroke-width="1.5"/>
+  <g stroke="#222" stroke-width="1">
+    <line x1="300" y1="317" x2="300" y2="343"/><line x1="287" y1="330" x2="313" y2="330"/>
+  </g>
+  <circle cx="200" cy="330" r="7.5" fill="#ffffff" stroke="#222"/>
+  <circle cx="180" cy="330" r="7.5" fill="#ffffff" stroke="#222"/>
+
+  <!-- callouts -->
+  <line x1="310" y1="318" x2="380" y2="210" stroke="#444" stroke-width="1"/>
+  <text x="370" y="180" font-size="16" fill="#222">25T spline</text>
+  <text x="370" y="200" font-size="16" fill="#222">(servo centred, powered)</text>
+  <line x1="260" y1="345" x2="330" y2="472" stroke="#444" stroke-width="1"/>
+  <text x="300" y="490" font-size="16" fill="#1f3a93">clamp arm: push onto spline</text>
+  <text x="300" y="510" font-size="16" fill="#1f3a93">pointing along the link,</text>
+  <text x="300" y="530" font-size="16" fill="#1f3a93">slide up, tighten clamp</text>
+  <line x1="185" y1="338" x2="150" y2="472" stroke="#444" stroke-width="1"/>
+  <text x="60" y="490" font-size="16" fill="#222">2 × M3×10 through the</text>
+  <text x="60" y="510" font-size="16" fill="#222">cheek into these holes</text>
+  <line x1="200" y1="279" x2="150" y2="205" stroke="#444" stroke-width="1"/>
+  <text x="60" y="198" font-size="16" fill="#0F6E56">ribs hold the arm</text>
+
+  <text x="40" y="590" font-size="17" fill="#222">The arm only fits one way: between the ribs, along the link.</text>
+  <text x="40" y="614" font-size="17" fill="#222">So the link angle is set by which spline tooth you push it onto.</text>
+  <text x="40" y="638" font-size="17" fill="#222">Pick the tooth that gets the link closest to the pose on the right.</text>
+  <text x="40" y="662" font-size="17" fill="#222">Teeth are 14.4° apart, so up to ~7° off is normal: note it for trim.</text>
+
+  <line x1="620" y1="30" x2="620" y2="730" stroke="#ddd" stroke-width="2"/>
+
+  <!-- ===== Panel 2: centre pose ===== -->
+  <text x="910" y="44" font-size="24" font-weight="bold" text-anchor="middle" fill="#222">2. Where the leg points at centre</text>
+
+  <!-- top view -->
+  <text x="910" y="84" font-size="17" text-anchor="middle" fill="#555">top view (hip yaw)</text>
+  <rect x="850" y="140" width="120" height="120" rx="10" fill="#f1efe8" stroke="#888" stroke-width="1.5"/>
+  <text x="910" y="128" font-size="15" text-anchor="middle" fill="#555">front</text>
+  <line x1="910" y1="235" x2="910" y2="170" stroke="#444" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="850" y1="140" x2="805" y2="95" stroke="#aaa" stroke-width="7" stroke-linecap="round"/>
+  <line x1="850" y1="260" x2="805" y2="305" stroke="#aaa" stroke-width="7" stroke-linecap="round"/>
+  <line x1="970" y1="260" x2="1015" y2="305" stroke="#aaa" stroke-width="7" stroke-linecap="round"/>
+  <line x1="970" y1="140" x2="1020" y2="90" stroke="#1D9E75" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="970" cy="140" r="9" fill="#1D9E75"/>
+  <text x="1030" y="125" font-size="15" fill="#0F6E56">coxa straight out</text>
+  <text x="1030" y="144" font-size="15" fill="#0F6E56">along the diagonal</text>
+
+  <!-- side view -->
+  <text x="910" y="370" font-size="17" text-anchor="middle" fill="#555">side view (hip pitch + knee)</text>
+  <line x1="650" y1="620" x2="1170" y2="620" stroke="#999" stroke-width="1.5"/>
+  <text x="1170" y="640" font-size="13" text-anchor="end" fill="#999">ground</text>
+  <rect x="650" y="430" width="110" height="70" rx="8" fill="#f1efe8" stroke="#888" stroke-width="1.5"/>
+  <text x="705" y="471" font-size="15" text-anchor="middle" fill="#555">body</text>
+  <!-- standing pose, dashed -->
+  <line x1="840" y1="465" x2="906" y2="510" stroke="#aaa" stroke-width="3" stroke-dasharray="8 6" stroke-linecap="round"/>
+  <line x1="906" y1="510" x2="870" y2="616" stroke="#aaa" stroke-width="3" stroke-dasharray="8 6" stroke-linecap="round"/>
+  <text x="935" y="575" font-size="15" fill="#888">standing pose: the</text>
+  <text x="935" y="594" font-size="15" fill="#888">controller does this later</text>
+  <!-- centre pose -->
+  <line x1="760" y1="465" x2="1140" y2="465" stroke="#1D9E75" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="760" cy="465" r="10" fill="#0F6E56"/>
+  <circle cx="840" cy="465" r="10" fill="#0F6E56"/>
+  <circle cx="920" cy="465" r="10" fill="#0F6E56"/>
+  <text x="800" y="445" font-size="15" text-anchor="middle" fill="#0F6E56">coxa</text>
+  <text x="880" y="445" font-size="15" text-anchor="middle" fill="#0F6E56">femur</text>
+  <text x="1030" y="445" font-size="15" text-anchor="middle" fill="#0F6E56">tibia</text>
+  <text x="910" y="680" font-size="17" text-anchor="middle" fill="#0F6E56">Servos centred = whole leg straight out and level, like a plank.</text>
+  <text x="910" y="704" font-size="17" text-anchor="middle" fill="#0F6E56">Not hanging down, not pointing up.</text>
+</svg>

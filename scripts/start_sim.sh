@@ -2,7 +2,6 @@
 # Start the Bob simulation: Webots on this Mac + ROS 2 (controller and bridge) in Docker.
 #
 #   scripts/start_sim.sh                 Rocky-Bob world, follow logs (Ctrl-C stops the container)
-#   scripts/start_sim.sh --world cad     the older CAD-derived Bob world
 #   scripts/start_sim.sh --world chase   chase mode: a second Bob (Bob2) for the chase demo (press 7)
 #   scripts/start_sim.sh --detach        start everything and return
 #   scripts/start_sim.sh --demo          also run the joint-motion smoke test
@@ -14,6 +13,10 @@
 #   scripts/start_sim.sh --nav scripted --follow-training rl/runs/walk_turn2
 #                                        walk with that run's best snapshot so far (rl/keep_best.py), swapping
 #                                        in each new best live while it trains
+#   scripts/start_sim.sh --mirror 10.0.0.97   also stream the front-right leg's joint angles to the Pi, where
+#                                        rl/leg_mirror.py plays them on the real leg (port 9870 unless HOST:PORT)
+#   scripts/start_sim.sh --mirror-all 10.0.0.97   stream all 12 joint angles to the Pi, where rl/real_mirror.py
+#                                        plays them on the whole robot (port 9871)
 #   scripts/start_sim.sh --rebuild       rebuild the Docker image first
 # The lidar viewer (rl/scan_viewer.py) always starts too: http://localhost:8765
 #   scripts/start_sim.sh --stop          stop the container (quit Webots yourself)
@@ -27,7 +30,7 @@ WEBOTS_APP="${WEBOTS_APP:-/Applications/Webots.app}"
 WEBOTS_PORT=1234
 LOG_DIR="${TMPDIR:-/tmp}/bob-sim"
 
-world=rocky detach=0 demo=0 rebuild=0 policy="" nav=""
+world=rocky detach=0 demo=0 rebuild=0 policy="" nav="" mirror="" mirror_leg=3
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --world) world="$2"; shift 2 ;;
@@ -36,9 +39,11 @@ while [[ $# -gt 0 ]]; do
         --policy) policy="$2"; shift 2 ;;
         --follow-training) policy="${2%/}/best.npz"; shift 2 ;;
         --nav) nav="$2"; shift 2 ;;
+        --mirror) mirror="$2"; shift 2 ;;
+        --mirror-all) mirror="$2"; mirror_leg=all; shift 2 ;;
         --rebuild) rebuild=1; shift ;;
         --stop) "${COMPOSE[@]}" down; echo "Container stopped. Quit Webots from its window."; exit 0 ;;
-        -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
         *) echo "Unknown option: $1 (see --help)" >&2; exit 2 ;;
     esac
 done
@@ -46,9 +51,8 @@ done
 case "$world" in
     rocky) world_file="$REPO/cad/rocky_bob/sim/worlds/rocky_bob.wbt" ;;
     chase) world_file="$REPO/cad/rocky_bob/sim/worlds/rocky_bob_chase.wbt"; [[ -z "$nav" ]] && nav=planner ;;
-    cad) world_file="$REPO/webots_quadruped/worlds/bob.wbt" ;;
     *.wbt) world_file="$(cd "$(dirname "$world")" && pwd)/$(basename "$world")" ;;
-    *) echo "--world must be rocky, chase, cad or a path to a .wbt file" >&2; exit 2 ;;
+    *) echo "--world must be rocky, chase or a path to a .wbt file" >&2; exit 2 ;;
 esac
 [[ -f "$world_file" ]] || { echo "World not found: $world_file" >&2; exit 1; }
 [[ -d "$WEBOTS_APP" ]] || { echo "Webots not found at $WEBOTS_APP. Install R2025a from https://cyberbotics.com or set WEBOTS_APP." >&2; exit 1; }
@@ -82,7 +86,7 @@ in_container() {   # repo path -> path inside the container
     echo "/workspace/${f#"$REPO"/}"
 }
 [[ -n "$nav" && -z "$policy" ]] && policy="$REPO/rl/policies/rocky_walk.npz"
-export BOB_POLICY="" BOB_NAV="" BOB2=""
+export BOB_POLICY="" BOB_NAV="" BOB2="" BOB_MIRROR="$mirror" BOB_MIRROR_LEG="$mirror_leg"
 # a second robot in the world (the chase demo's runner) gets its own bridge, if it can walk too
 grep -q 'name "Bob2"' "$world_file" && [[ -n "$nav" ]] && BOB2=1
 [[ -n "$policy" ]] && BOB_POLICY="$(in_container "$policy")"

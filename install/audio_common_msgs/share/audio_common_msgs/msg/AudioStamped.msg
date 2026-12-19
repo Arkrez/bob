@@ -1,1 +1,0 @@
-/workspace/audio_common/audio_common_msgs/msg/AudioStamped.msg

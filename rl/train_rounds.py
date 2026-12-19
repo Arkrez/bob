@@ -36,6 +36,8 @@ import subprocess
 import sys
 import time
 
+import telemetry
+
 HERE = pathlib.Path(__file__).resolve().parent
 RUNS = HERE / "runs"
 STATE_DIR = RUNS / "rounds"
@@ -47,6 +49,8 @@ HISTORY = 10
 PY = sys.executable
 
 WALK_STEPS = 10e6
+# batch_env.py: ~1.5x faster than vec.py workers at the same robot count (rl/README.md, Training speed)
+WALK_TRAIN_ARGS = ["--batched", "--robots", "96"]
 WALK_LR, WALK_KL = 3e-5, 0.005  # 1e-4 learned the floor sensor in 1M steps, then collapsed; keep it gentle
 RESET_AFTER = 4         # rounds without a new champion before training restarts from the champion
 NAV_EVERY = 2
@@ -144,7 +148,8 @@ def walker_round(state, k):
     with open(RUNS / f"{name}_train.log", "w") as out:
         train = subprocess.Popen([PY, "train.py", "--name", name, "--resume", str(run / "start.zip"),
                                   "--steps", str(WALK_STEPS), "--lr", str(WALK_LR), "--target-kl", str(WALK_KL),
-                                  "--penalty-start", "1.0", "--seed", str(k)], cwd=HERE, stdout=out, stderr=subprocess.STDOUT)
+                                  "--penalty-start", "1.0", "--seed", str(k), *WALK_TRAIN_ARGS],
+                                 cwd=HERE, stdout=out, stderr=subprocess.STDOUT)
     time.sleep(5)
     with open(RUNS / f"{name}_best.log", "w") as out:
         watch = subprocess.Popen([PY, "keep_best.py", str(run), "--baseline", champ["npz"]], cwd=HERE,
@@ -347,6 +352,16 @@ def take_lock():
     return f
 
 
+def timed_round(fn, state, k, task, key, prefix):
+    """Run one round and record its wall time and outcome in telemetry/rounds.jsonl."""
+    before = (state.get(key) or {}).get("from")
+    t0, started = time.time(), telemetry._now()
+    fn(state, k)
+    after = (state.get(key) or {}).get("from")
+    telemetry.record_round(task, f"{prefix}{k:04d}", started, time.time() - t0,
+                           "new champion" if after != before else "no improvement")
+
+
 def main():
     import argparse
     p = argparse.ArgumentParser()
@@ -380,13 +395,13 @@ def main():
         k = state["round"]
         try:
             if "walker" in tasks:
-                walker_round(state, k)
+                timed_round(walker_round, state, k, "walk", "walker", "round_w")
                 save_state(state)
             if "nav" in tasks and state["nav"] is not None and k % NAV_EVERY == 0 and not STOP.exists():
-                nav_round(state, k)
+                timed_round(nav_round, state, k, "nav", "nav", "round_n")
                 save_state(state)
             if "recover" in tasks and state.get("recover") is not None and k % RECOVER_EVERY == 0 and not STOP.exists():
-                recover_round(state, k)
+                timed_round(recover_round, state, k, "recover", "recover", "round_r")
                 save_state(state)
         except Exception as e:   # keep going: a bad round must not end the session
             log(f"round {k} failed: {e!r}")

@@ -1,1 +1,0 @@
-/workspace/build/audio_common_msgs/rosidl_typesupport_fastrtps_cpp/audio_common_msgs/msg/detail/audio__rosidl_typesupport_fastrtps_cpp.hpp

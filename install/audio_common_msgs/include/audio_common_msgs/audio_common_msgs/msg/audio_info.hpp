@@ -1,1 +1,0 @@
-/workspace/build/audio_common_msgs/rosidl_generator_cpp/audio_common_msgs/msg/audio_info.hpp

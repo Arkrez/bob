@@ -2,7 +2,33 @@
 
 Bob is a general-purpose autonomous robot: one **central identity** (his skills, memory and way of getting things done) that can be loaded into different robot bodies to complete tasks. **Rocky-Bob** is the first body, a four-legged walker. This repository holds that body, its simulators and the learned skills that drive it, built on ROS 2 Humble, MuJoCo and Webots.
 
-![Rocky-Bob in MuJoCo](docs/images/mujoco_standing.png)
+[![Support Bob on Patreon](https://img.shields.io/badge/Patreon-Support%20Bob-F96854?logo=patreon&logoColor=white)](https://www.patreon.com/c/DevonBuilds)
+
+![Rocky-Bob walking in MuJoCo](docs/images/walk.gif)
+
+**Follow the build on Patreon: [patreon.com/c/DevonBuilds](https://www.patreon.com/c/DevonBuilds).** Build logs, renders, sim clips and the
+printable files as they change.
+
+## Where he is now (December 2026)
+
+- **The real robot is built.** All the parts have arrived, the shell and legs are printed and all
+  12 servos are wired to the Servo 2040 and calibrated on the robot (pin map and signs in `rl/servo_calib.json`,
+  servo test page `rl/servo_ui.py`). The rear-left hip-yaw servo died and a replacement is on order.
+- **First moves on the real legs:** `rl/sim_to_real.py` walks Bob in MuJoCo on a computer and plays the sim's
+  joint targets on the real servos live (`rl/real_mirror.py` on the Pi), and the Webots bridge can do the same
+  (`--mirror-all`). The full on-robot stack (IMU node, servo bridge, walker and PS4 pad) starts with one command,
+  `scripts/pi_walk.sh`. A learned policy hasn't walked him on the floor yet.
+- **PS4 controller:** walk, run, turn, sit and e-stop from a DualShock 4, in the sim and on the robot
+  ([`rl/PS4_CONTROLLER.md`](rl/PS4_CONTROLLER.md)).
+- **Stronger hip-yaw joint:** a small finite-element stress test (`cad/rocky_bob/fea/`) found the stock coxa
+  cracking point (15 MPa every step, 45 MPa in a fall). Coxa v2 drops that to about 2 / 6 MPa and fits the
+  original hip pod; it is now the coxa in `cad/rocky_bob/stl/`. Two stronger hip-pitch (knee-side) options are
+  designed and waiting for a pick ([`cad/rocky_bob/variants/`](cad/rocky_bob/variants/README.md)).
+- **Strafing and walking backward:** a new walker (`rl/policies/strafe_w5_140M.npz`) beats the default on every
+  movement test (backward 138%, crab left/right 137% / 103% of command). It's being compared before it becomes the
+  default.
+- **Power:** a 3S 2200 mAh LiPo in the shell. Running him off an EGO 56 V tool pack is on hold
+  ([`cad/rocky_bob/docs/EGO_POWER.md`](cad/rocky_bob/docs/EGO_POWER.md)).
 
 ## Rocky-Bob
 
@@ -13,18 +39,42 @@ A low-poly boulder on four 3-joint legs, styled after Rocky from *Project Hail M
 | Brain | Raspberry Pi 5 |
 | Servo driver | Pimoroni Servo 2040 |
 | Joints | 12 HobbyPark 25 kg coreless servos (3 per leg) |
-| Eyes | Raspberry Pi Camera Module 3 (nose), RPLIDAR C1 360° lidar (top), SparkFun VL53L5CX 8x8 ToF floor sensor (nose, tilted down) |
-| Still to add | An IMU (e.g. BNO085; the sim already assumes one) and foot contact sensors (FSR 402s). The servos don't report their angle, so the walker will need to run open-loop or get feedback servos. |
+| Sensors | Camera, lidar, floor ToF imager, IMU, four foot force sensors; see [Sensors](#sensors) |
 
-![Printed parts](docs/images/cad_parts.png)
+## Sensors
 
-The CAD is in `cad/rocky_bob/` (CadQuery, `build.py` regenerates the STL/STEP files, the URDF and the Webots robot). See `cad/rocky_bob/README.md`.
+Everything Bob can sense on the real robot. All of it has arrived (`cad/rocky_bob/PARTS.md`).
+
+| Sensor | Part | Where | Connects to | What uses it | In the sim |
+| --- | --- | --- | --- | --- | --- |
+| Camera | Raspberry Pi Camera Module 3 | Nose, behind a flat window, 70 mm up | Pi 5 camera port (22-to-15 pin cable) | Finding targets (`rl/camera_target_node.py`), motorcycle spotting (`vision/`) | MuJoCo camera model (`rl/camera.py`), Webots camera |
+| Lidar | Slamtec RPLIDAR C1, 360° | Top of the lid ("top hat"), scan plane ~36 cm off the floor when standing | Pi 5 USB, through its USB adapter | Navigator obstacle avoidance and safety layer | MuJoCo `lidar` site, Webots `Lidar` |
+| Floor depth | SparkFun Qwiic Mini ToF Imager, VL53L5CX, 8 × 8 zones | Chamfer under the nose, tilted 24° down | Pi 5 I²C (Qwiic cable) | Planner step and ledge detection; one experimental walker | MuJoCo 64 rays (`rl/tof.py`), Webots `RangeFinder` |
+| IMU | BNO085, 9-axis (gyro, accelerometer, magnetometer) | Shelf on the divider beside the Servo 2040 | Pi 5 I²C | Walking policy balance (gravity direction and gyro); undoing body tilt for the floor sensor | MuJoCo `imu` site: orientation, gyro, accelerometer |
+| Foot force | FSR402, one under each TPU foot (4) | Feet | Servo 2040 sensor headers, each through a 10 kΩ divider | Nothing yet | Webots `legN_foot` touch sensors only; not in MuJoCo or any policy |
+| Servo power | Servo 2040's built-in current and voltage monitoring | Servo 2040 | Built in | Nothing yet | Not simulated |
+
+**What he can't sense:**
+
+- **Joint angles.** The 25 kg PWM servos take a target angle but never report where they are. The sim's walking policy reads all 12 joint angles anyway, so on the real robot `rl/ros_policy_node.py --open-loop` feeds back its own last commands instead. Getting real angles means feedback servos or a sensor per joint.
+- **Battery level.** The LiPo voltage alarm only beeps; nothing reports it to the Pi.
+
+## Printed parts
+
+![Printed parts](docs/images/parts_sheet.jpg)
+
+The CAD is in `cad/rocky_bob/` (CadQuery: `build.py` regenerates the STL/STEP files, the URDF and the Webots robot).
+The printable files are in [`cad/rocky_bob/stl/`](cad/rocky_bob/stl): the four `rock_base_*` pieces, `rock_lid` and
+`mustache` once each, and `hip_pod`, `coxa` (v2), `femur`, `tibia` and `foot` (TPU) four times each. Screws never
+thread into plastic: every bolt goes into a nut or a heat-set insert. See
+[`cad/rocky_bob/README.md`](cad/rocky_bob/README.md) and the parts list, [`PARTS.md`](cad/rocky_bob/PARTS.md).
+`cad/rocky_bob/render_studio.py` redraws the part renders.
 
 ### What he can do (in simulation)
 
 - **Walk, turn and run** with a learned walking policy: about 0.3 m/s, turning on the spot at about 0.8 rad/s.
 - **Climb stairs** of 2-5 cm (88% of the stair test). He's training on 6-10 cm steps and 12-30 cm ledges, but can't do those yet.
-- **Get back up** after falling on his back or side (88% of falls), gently on the lidar.
+- **Get back up** after falling on his back or side (83% of falls), gently on the lidar.
 - **Navigate** to a target he spots with his camera, round walls and boxes with the lidar, searching when it's out of sight.
 - **Chase mode**: a second Bob collects prizes while the first hunts him.
 
@@ -34,9 +84,20 @@ The CAD is in `cad/rocky_bob/` (CadQuery, `build.py` regenerates the STL/STEP fi
 
 The skills are trained with reinforcement learning (PPO) in MuJoCo, on rough terrain, stairs and ledges like this:
 
-![MuJoCo training terrain](docs/images/mujoco_terrain.png)
+| Rough training terrain | A flight of 4 cm stairs |
+| --- | --- |
+| ![MuJoCo rough terrain](docs/images/mujoco_rough.jpg) | ![MuJoCo stairs](docs/images/mujoco_stairs.jpg) |
 
-How the training works, the policies and their scores are in [`rl/README.md`](rl/README.md). Nothing has run on the real robot yet.
+How the training works and the scores are in [`rl/README.md`](rl/README.md); the policies in use are listed in
+[`rl/policies/README.md`](rl/policies/README.md). `rl/patreon_shots.py` and `rl/cinematic.py` render the MuJoCo
+stills and clips.
+
+## Bob's vision
+
+Recognition belongs to Bob rather than to one body, so it lives in [`vision/`](vision/README.md): any
+body with a camera hands it frames. So far he spots **motorcycles** and guesses their **brand**,
+including how likely each one is to be a **Kawasaki** (right about 3 times in 4 so far). Finding the chain
+and sprockets comes next, trained on photos of real bikes.
 
 ## Quick start: simulation
 
@@ -54,14 +115,13 @@ Other options:
 
 - `--world chase` opens chase mode (a second Bob), then press **7**.
 - `--policy rl/policies/rocky_walk.npz` runs just the walker: drive it with `/cmd_vel`.
-- `--world cad` loads the older CAD-derived Bob model.
 - `--stop` shuts the container down.
 
 ROS commands run inside the container with `scripts/sim_ros.sh`, for example `scripts/sim_ros.sh ros2 topic echo /nav/status`. To train more on this machine: `scripts/train_more.sh --hours 3` (`--status` to check, `--stop` to finish early).
 
 The Docker setup lives in `docker/`. The colcon build is kept in a Docker volume, so the repo's `build/` and `install/` folders are left alone.
 
-Images: `rl/render_images.py` redraws the CAD and MuJoCo pictures. The Webots ones come from the bridge's `/screenshot` topic (`path;eye x,y,z;look-at x,y,z`).
+Images: `cad/rocky_bob/render_studio.py` redraws the part renders and `rl/patreon_shots.py` the MuJoCo stills and clips. The Webots ones come from the bridge's `/screenshot` topic (`path;eye x,y,z;look-at x,y,z`).
 
 ## Running on Windows
 
@@ -88,128 +148,20 @@ Then use the PowerShell twins of the Mac scripts (run each with `powershell -Exe
 
 On a fresh clone, training starts from the walkers in `rl/policies/`. The training state (`rl/runs/`, champions and checkpoints) stays on the machine that made it.
 
-## The older CAD model
+## Repository map
 
-The sections below are about the first Bob CAD model (`webots_quadruped/`, `src/`), from before Rocky-Bob. Its ROS 2 controller drives the motors by joint angle; Rocky-Bob's learned policies use the bridge in `webots_quadruped/controllers/bob_ros2_external.py` directly.
+| Folder | What's in it |
+| --- | --- |
+| `cad/rocky_bob/` | CadQuery CAD, printable STL/STEP, parts list, FEA stress test, joint variants, print queue for the printers |
+| `rl/` | MuJoCo environment, training, policies, the ROS policy node, PS4 teleop, IMU node, Servo 2040 bridge, sim-to-real mirror |
+| `firmware/servo2040/` | MicroPython for the Servo 2040 (12 servos, pins 1–12 as printed on the board) |
+| `scripts/` | Start the sim (Mac/Linux and Windows), demos, training, and Pi setup / walking |
+| `docker/` | The ROS 2 Humble sim container |
+| `webots_quadruped/controllers/` | The Webots ↔ ROS 2 bridge that runs the policies in Webots |
+| `src/` | ROS 2 packages the sim container builds (`quadruped_control` and `bob_description`) |
+| `vision/` | Bob's recognition skills (camera) |
 
-### Files
+## Support the project
 
-- `webots_quadruped/protos/Bob.proto`: Webots PROTO; the model references `../meshes/*.stl` relative to the PROTO.
-- `webots_quadruped/meshes/`: 17 meshes for the current Bob chassis and four legs.
-- `webots_quadruped/worlds/bob.wbt`: world that instantiates `Bob` (not an older robot definition).
-- `src/bob_description/urdf/robot.xacro`: maintainable ROS 2 description with reusable leg macro.
-- `src/bob_description/urdf/robot.urdf`: expanded URDF, usable without Xacro processing.
-- `src/bob_description/meshes/`: same mesh blobs packaged for `package://bob_description/meshes/...` lookup.
-
-#### Webots
-
-Open `webots_quadruped/worlds/bob.wbt` in Webots. The `Bob.proto` file uses an external controller (`<extern>`), which must be connected for motor control. Webots resolves the STL mesh URLs relative to `webots_quadruped/protos/Bob.proto`.
-
-#### ROS 2
-
-From the repository root inside a ROS 2 Humble environment:
-
-```bash
-source /opt/ros/humble/setup.bash
-colcon build --symlink-install --packages-select bob_description
-source install/setup.bash
-ros2 pkg prefix bob_description
-xacro src/bob_description/urdf/robot.xacro > /tmp/bob.urdf
-```
-
-The existing locomotion and servo bridge code remains under `src/quadruped_control/` for compatibility with existing commands. **Its older leg ordering/joint nomenclature and IK axes are not yet validated against the new 12-joint CAD model.** Do not command the physical robot using these new model coordinates until they have been checked.
-
-#### Important CAD assumptions
-
-Joint anchors are approximated from STEP geometry; hip joint axes are Z and the two downstream axes are Y. Limits are placeholder ±90 degrees; masses, collision geometry, and motor torques are provisional. The CAD rest pose may not be a standing pose. Confirm motion, collisions, inertia and hardware servo mapping before locomotion tests.
-
-### ROS 2 -> Webots direct motor bridge (Bob CAD)
-
-The existing ROS 2 controller publishes twelve angles (radians) on
-`/leg_position_controller/commands`, with joint order `J1,J3,J4` for
-each leg index 0–3. The Webots external bridge subscribes to this topic
-and applies positions to twelve `RotationalMotor` devices.
-Motor positions are published to `/joint_states`.
-
-The Webots and URDF joint names are `joint1_leg0`, `joint3_leg0`,
-`joint4_leg0` through leg 3.
-
-#### On a Mac with Webots GUI and ROS 2 Humble in Docker
-
-1. Open `webots_quadruped/worlds/bob.wbt` in Webots and run the simulation.
-2. In the ROS 2 container, mount the Bob repo to `/workspace`.
-   Ensure `rclpy`, `sensor_msgs`, `std_msgs`, Webots Python controller
-   runtime, `orocos-kdl`, `cv_bridge` and `xacro` are available.
-3. Build:
-
-   ```bash
-   source /opt/ros/humble/setup.bash
-   cd /workspace
-   colcon build --symlink-install --packages-select bob_description quadruped_control --cmake-args -DBUILD_TESTING=OFF
-   source install/setup.bash
-   ```
-
-4. Launch the ROS controller, explicitly disabling physical servo writes:
-
-   ```bash
-   ros2 run quadruped_control quadruped --ros-args -p enable_servo_bridge:=false
-   ```
-
-5. In another ROS 2 terminal (inside Docker), start the Webots external
-   controller via the installed `webots-controller` launcher:
-
-   ```bash
-   webots-controller --protocol=tcp --ip-address=host.docker.internal --port=1234 --robot-name=Bob /workspace/webots_quadruped/controllers/bob_ros2_external.py
-   ```
-
-   Check `which webots-controller` first. Webots controller runtime and a
-   Python interpreter able to import both `controller` and `rclpy` are
-   required inside the container. If necessary, enable remote controller
-   connections in Webots Preferences > Network.
-
-6. Confirm connection and move one joint:
-
-   ```bash
-   ros2 topic info /leg_position_controller/commands
-   ros2 topic echo /joint_states
-   ros2 topic pub --once /set_angles std_msgs/msg/String "{data: '0,0,10,0'}"
-   ```
-
-   `/leg_position_controller/commands` should show at least one subscriber
-   and `/joint_states` should report twelve positions. You may also send
-   a 12-radian array directly:
-
-   ```bash
-   ros2 topic pub --once /leg_position_controller/commands std_msgs/msg/Float64MultiArray "{data: [0,0.2,0, 0,0,0, 0,0,0, 0,0,0]}"
-   ```
-
-7. After verifying individual joints move, run the small-amplitude
-   **motion smoke test** (not a stable gait):
-
-   ```bash
-   python3 /workspace/webots_quadruped/scripts/joint_motion_demo.py
-   ```
-
-#### Calibration and safety
-
-The previous API remains: `/set_angles` expects
-`leg,J1,J3,J4` in degrees and `/ik_target` uses inches in the body
-frame. The IK chain now uses STEP-derived hip/pivot positions and Y-axis
-downstream rotation, but its **foot tip length is still estimated**.
-Verify signs, end-effector offsets, gait, inertia and collision contact
-before any walking tests. The physical servo bridge is off in the
-simulation command above; do not run the demo on physical hardware.
-
-The CAD leg geometry positions are not yet independently matched to the
-old logical labels (FL/FR/BL/BR), so confirm leg indexing by moving
-one joint at a time. The external bridge deliberately bypasses
-`controller_manager` / `ros2_control` while keeping the existing
-position-command topic.
-
-#### Troubleshooting
-
-If the controller reports no subscriber on
-`/leg_position_controller/commands`, the Webots external bridge is not
-connected. Confirm `--robot-name=Bob`, the Webots TCP port, Docker host
-reachability, and that the controller's Python can import `rclpy` and
-`controller`.
+Bob is a one-person project. If you'd like to see him walk off the bench, you can back him on
+[Patreon](https://www.patreon.com/c/DevonBuilds).
