@@ -1,13 +1,13 @@
 ---
 description: Start the Bob simulation (Webots on the Mac + ROS 2 in Docker)
-argument-hint: "[rocky|cad] [--demo] [--rebuild]"
+argument-hint: "[rocky|chase] [--demo] [--rebuild]"
 allowed-tools: Bash(scripts/start_sim.sh:*), Bash(scripts/sim_ros.sh:*), Bash(docker logs:*), Bash(docker compose:*)
 ---
 
 Start Bob's simulation from the repo root.
 
 1. Build the option list from `$ARGUMENTS`:
-   - A bare `rocky` or `cad` becomes `--world rocky` or `--world cad`.
+   - A bare `rocky` or `chase` becomes `--world rocky` or `--world chase`.
    - Pass any other flags through as they are.
    - Always add `--detach`.
 

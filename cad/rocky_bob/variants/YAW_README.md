@@ -1,5 +1,11 @@
 # Stronger hip-yaw joint (hip pod → coxa), designed against a stress test
 
+> **Current part (2026-12-17):** Bob keeps the stock hip pod (already printed) and uses the stronger
+> **`yaw_oldpod/coxa.stl`** ("coxa v2"), which `build.py` also copies to `stl/coxa.stl`. It runs on a 4 mm shoulder
+> screw with an M3 thread into the stock pod's trapped nut, has the glove-fit servo-arm slot (0.4 mm fit after the
+> 2026-12-16 test print) and the 1 mm longer ear slot. The redesigned hip pod with the 625 bearing or 6 mm journal
+> (below) was not used, so its files were removed; `python yaw_variants.py bearing journal` regenerates them.
+
 `fea/` holds a small finite-element stress test (gmsh + scikit-fem, quadratic tets, PLA E = 3.5 GPa). It
 matched a hand-calculated cantilever to within 1 % on deflection. Its stress readings are element averages, so they
 run about 10 % low at a surface. `fea/yaw_test.py` loads the hip-yaw joint the way the leg does, and
@@ -52,7 +58,7 @@ Result: the coxa's peak stress is 7× lower (15 → 2 MPa walking, 45 → 6 MPa 
 The coxa also has the hip-pitch changes (thick floor with M5 nut), so it pairs with femur A or B from
 `README.md`. **It replaces `coxa_A_or_B.stl`.** Hip-yaw ±85° was checked with no collisions.
 
-## Files (`variants/yaw_bearing/`, `variants/yaw_journal/`)
+## Files for the redesigned pod (not in the repo any more; regenerate with `yaw_variants.py bearing journal`)
 
 - `hip_pod.stl`: same in both. Prints standing on its plate, as before.
 - `coxa.stl`: prints thick-floor side down. The web window is vertical, so it needs no supports.

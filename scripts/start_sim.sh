@@ -2,7 +2,6 @@
 # Start the Bob simulation: Webots on this Mac + ROS 2 (controller and bridge) in Docker.
 #
 #   scripts/start_sim.sh                 Rocky-Bob world, follow logs (Ctrl-C stops the container)
-#   scripts/start_sim.sh --world cad     the older CAD-derived Bob world
 #   scripts/start_sim.sh --world chase   chase mode: a second Bob (Bob2) for the chase demo (press 7)
 #   scripts/start_sim.sh --detach        start everything and return
 #   scripts/start_sim.sh --demo          also run the joint-motion smoke test
@@ -52,9 +51,8 @@ done
 case "$world" in
     rocky) world_file="$REPO/cad/rocky_bob/sim/worlds/rocky_bob.wbt" ;;
     chase) world_file="$REPO/cad/rocky_bob/sim/worlds/rocky_bob_chase.wbt"; [[ -z "$nav" ]] && nav=planner ;;
-    cad) world_file="$REPO/webots_quadruped/worlds/bob.wbt" ;;
     *.wbt) world_file="$(cd "$(dirname "$world")" && pwd)/$(basename "$world")" ;;
-    *) echo "--world must be rocky, chase, cad or a path to a .wbt file" >&2; exit 2 ;;
+    *) echo "--world must be rocky, chase or a path to a .wbt file" >&2; exit 2 ;;
 esac
 [[ -f "$world_file" ]] || { echo "World not found: $world_file" >&2; exit 1; }
 [[ -d "$WEBOTS_APP" ]] || { echo "Webots not found at $WEBOTS_APP. Install R2025a from https://cyberbotics.com or set WEBOTS_APP." >&2; exit 1; }

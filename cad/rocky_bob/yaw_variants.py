@@ -113,11 +113,15 @@ def hip_pod_print_pose(shape):
 if __name__ == "__main__":
     out = J.HERE / "variants"
     hp = hip_pod()
-    for kind in ("bearing", "journal", "oldpod"):
+    # Only "oldpod" is kept in the repo (Devon kept the stock hip pod, 2026-12-15). Pass bearing / journal on the
+    # command line to regenerate the redesigned pod and those coxas for comparison.
+    import sys
+    for kind in sys.argv[1:] or ("oldpod",):
         d = out / f"yaw_{kind}"
         d.mkdir(parents=True, exist_ok=True)
         c = coxa(kind)
-        for nm, s, pose in (("coxa", c, coxa_print_pose), ("hip_pod", hp, hip_pod_print_pose)):
+        parts = (("coxa", c, coxa_print_pose),) if kind == "oldpod" else (("coxa", c, coxa_print_pose), ("hip_pod", hp, hip_pod_print_pose))
+        for nm, s, pose in parts:
             assert s.isValid(), (kind, nm)
             cq.exporters.export(pose(s), str(d / f"{nm}.stl"), tolerance=0.02, angularTolerance=0.1)
             cq.exporters.export(s, str(d / f"{nm}.step"))

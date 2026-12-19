@@ -14,3 +14,5 @@ cad/rocky_bob/gcode/**/*.gcode
 cad/rocky_bob/gcode/a1mini/status.json
 cad/rocky_bob/gcode/a1mini/queue/
 cad/rocky_bob/gcode/printer_serial.txt
+rl/media/
+cad/rocky_bob/media/

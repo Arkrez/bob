@@ -4,7 +4,7 @@
 #   scripts\start_sim.ps1 -Nav planner        walk to the orange target (drag it in Webots), round walls
 #   scripts\start_sim.ps1 -Nav scripted       the simpler scripted navigator
 #   scripts\start_sim.ps1 -Policy rl\policies\rocky_walk.npz     walk with a policy, drive it with /cmd_vel
-#   scripts\start_sim.ps1 -World open         the empty arena (speed tests); -World cad: the old CAD Bob
+#   scripts\start_sim.ps1 -World open         the empty arena (speed tests)
 #   scripts\start_sim.ps1 -Rebuild            rebuild the Docker image first
 #   scripts\start_sim.ps1 -Stop               stop the container (and Webots)
 # The lidar viewer runs too: http://localhost:8765
@@ -23,7 +23,6 @@ if ($Stop) {
 $WorldFile = switch ($World) {
     "rocky" { "$Repo\cad\rocky_bob\sim\worlds\rocky_bob.wbt" }
     "open"  { "$Repo\cad\rocky_bob\sim\worlds\rocky_bob_open.wbt" }
-    "cad"   { "$Repo\webots_quadruped\worlds\bob.wbt" }
     default { (Resolve-Path $World).Path }
 }
 if (-not (Test-Path $WebotsExe)) { throw "Webots not found at $Webots. Run scripts\setup_windows.ps1 or set WEBOTS_HOME." }

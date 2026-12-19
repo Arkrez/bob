@@ -17,7 +17,7 @@ python build.py
 | --- | --- |
 | `step/rocky_bob_assembly.step` | Open in Fusion 360. The whole robot in the zero pose, coloured, with dummy servos, boards and PSU. |
 | `step/rocky_bob_standing.step` | The same robot in a standing pose. |
-| `step/<part>.step`, `stl/<part>.stl` | Printed parts. Print `rock_base` and `rock_lid` once each. Print `hip_pod`, `coxa`, `femur`, `tibia` and `foot` four times each. |
+| `step/<part>.step`, `stl/<part>.stl` | Printed parts. Print the four `rock_base_*` pieces (they fit a 180 mm bed; `rock_base` is the one-piece version), `rock_lid` and `mustache` once each. Print `hip_pod`, `coxa`, `femur`, `tibia` and `foot` (TPU) four times each. `coxa` is the stronger hip-yaw coxa v2 from `variants/yaw_oldpod/` (see `variants/YAW_README.md`). |
 | `sim/rocky_bob.urdf` | The full robot: `base_link`, then `leg0`–`leg3`, with joints `joint1/3/4_legN`. Inertials are computed from the CAD. |
 | `sim/protos/RockyBob.proto`, `sim/worlds/rocky_bob.wbt` | Webots version. It uses an `<extern>` controller, the robot is named `Bob`, and the motor names match `controllers/bob_ros2_external.py`. Each foot has a `legN_foot` touch sensor. |
 

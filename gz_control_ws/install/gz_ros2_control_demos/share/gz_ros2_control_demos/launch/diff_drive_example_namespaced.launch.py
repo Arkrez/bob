@@ -1,1 +1,0 @@
-/workspace/gz_control_ws/src/gz_ros2_control/gz_ros2_control_demos/launch/diff_drive_example_namespaced.launch.py

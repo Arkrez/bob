@@ -7,6 +7,7 @@
 Run:  python build.py      (needs `pip install cadquery`)
 """
 
+import shutil
 import math
 import pathlib
 import sys
@@ -411,6 +412,12 @@ def main():
         cq.exporters.export(shape.scale(0.001), str(HERE / f"sim/meshes/{name}.stl"),
                             tolerance=0.0002, angularTolerance=0.3)
 
+    # The coxa to print is the stronger hip-yaw coxa for the stock hip pod (yaw_variants.py, "oldpod"): leg.py's
+    # coxa still drives the sim meshes and the assembly, but stl/ and step/ get the current printable one.
+    for ext in ("stl", "step"):
+        src = HERE / f"variants/yaw_oldpod/coxa.{ext}"
+        if src.exists():
+            shutil.copyfile(src, HERE / f"{ext}/coxa.{ext}")
     cq.exporters.export(body.switch_gauge(), str(HERE / "stl/switch_gauge.stl"), tolerance=0.05, angularTolerance=0.1)
     # the base in four pieces that fit the A1 mini (body.base_pieces): print these, not rock_base.stl
     for name, shape in body.base_pieces(body_parts["rock_base"][0]).items():
