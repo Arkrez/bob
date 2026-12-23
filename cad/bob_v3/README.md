@@ -31,6 +31,8 @@ Six legs that stay on the ground, two claw arms, 24 RobStride actuators, one EGO
 
 ## Stress tests
 
+![Stress in a fall](docs/stress.png)
+
 `stress.py`, linear FEA on the CAD solids. Walking is 310 N up plus 60 N each way on one foot (1.4 × the worst three-feet-down load). A fall is 850 N up plus 150 N each way, 1.7 × the whole robot on one foot.
 
 | Part | Walking, MPa | Fall, MPa | Limit (walking / fall) |

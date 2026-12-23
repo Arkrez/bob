@@ -47,18 +47,22 @@ def _links(q, limb, tip, n=7):
 
 
 def _front_legs():
-    q, _ = kin.ik(kin.HOME[:2] + [0.08, 0, 0], np.arange(2), M.LT)
-    return np.concatenate([_links(q[k:k + 1], k, M.LT)[0] for k in (0, 1)])
+    """Front legs standing, and at the front and inner ends of their stride."""
+    out = []
+    for dx, dy in ((.08, 0), (.20, 0), (.14, -.08)):
+        q, _ = kin.ik(kin.HOME[:2] + np.array([[dx, dy, 0], [dx, -dy, 0]]), np.arange(2), M.LT)
+        out += [_links(q[k:k + 1], k, M.LT)[0] for k in (0, 1)]
+    return np.concatenate(out)
 
 
 def arms_clear(tool, q):
-    """The arms keep their centre lines 115 mm from each other and 120 mm from the front legs, and the elbows stay off the grass."""
+    """The arms keep their centre lines 115 mm from each other and 100 mm from the front legs anywhere in their stride, and the elbows stay off the grass."""
     L, R = _links(q[:, :3], 6, M.LA - .05), _links(q[:, 3:], 7, M.LA - .05)
     legs = _front_legs()
     gap = lambda A, B: np.linalg.norm(A[:, :, None] - B[:, None], axis=-1).min((1, 2))
     ok = gap(L, R) > .115
     for A in (L, R):
-        ok &= (gap(A, np.broadcast_to(legs, (len(q),) + legs.shape)) > .12) & (A[..., 2].min(1) + hips(tool) > .085)
+        ok &= (gap(A, np.broadcast_to(legs, (len(q),) + legs.shape)) > .10) & (A[..., 2].min(1) + hips(tool) > .085)
     return ok
 
 
