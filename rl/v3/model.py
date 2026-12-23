@@ -31,9 +31,9 @@ JHI = np.array([0.9, 1.75, -0.25])
 JLO_ARM = np.array([-0.9, -0.9, -2.7])
 JHI_ARM = np.array([0.9, 2.2, 2.7])
 # position gains the motors run onboard (N·m/rad, N·m·s/rad), per joint in actuator order (24): legs, then arms
-KP = np.array([250.0, 800.0, 500.0] * 6 + [600.0, 1000.0, 700.0] * 2)
-KV = np.array([8.0, 24.0, 14.0] * 6 + [14.0, 26.0, 16.0] * 2)
-MOTORS = [(P.ARM_YAW if n[0] == "A" else P.YAW, P.PITCH, P.KNEE) for n in LIMBS]
+KP = np.array([250.0, 1000.0, 500.0] * 6 + [600.0, 1000.0, 700.0] * 2)
+KV = np.array([8.0, 30.0, 14.0] * 6 + [14.0, 26.0, 16.0] * 2)
+MOTORS = [(P.ARM_YAW, P.ARM_PITCH, P.KNEE) if n[0] == "A" else (P.YAW, P.PITCH, P.KNEE) for n in LIMBS]
 PEAK = np.array([a.peak for m in MOTORS for a in m], float)            # per joint, in actuator order (24)
 RATED = np.array([a.rated for m in MOTORS for a in m], float)
 RGBA = {"metal": ".72 .74 .77 1", "motor": ".13 .13 .15 1", "rail": ".55 .57 .6 1", "shell": ".86 .30 .16 1", "eye": ".95 .95 .92 1",
@@ -98,7 +98,7 @@ def mower_xml(x, z):
 def limb_xml(i, d, visual, extra):
     n = LIMBS[i]
     arm = n[0] == "A"
-    end = "fore" if arm else "tibia"
+    end, pre = ("fore", "arm_") if arm else ("tibia", "")
     lo, hi = (JLO_ARM, JHI_ARM) if arm else (JLO, JHI)
 
     def meshes(b):
@@ -114,9 +114,9 @@ def limb_xml(i, d, visual, extra):
            f'<geom name="foot_{n}" type="sphere" pos="{LT} {Y_TUBE:.5f} 0" size="{FOOT_R}" mass="0" contype="2" conaffinity="1" '
            f'friction="0.9 .02 .001" group="{1 if not visual else 3}"/>')
     hull = 'contype="0" conaffinity="0" group="3" mass="0"'
-    return (f'<body name="{n}_coxa" pos="{x} {y} 0" euler="0 0 {AZ[i]:.6f}">{_inertial(d["bodies"]["coxa"])}{joint(0, "0 0 1")}{meshes("coxa")}'
+    return (f'<body name="{n}_coxa" pos="{x} {y} 0" euler="0 0 {AZ[i]:.6f}">{_inertial(d["bodies"][pre + "coxa"])}{joint(0, "0 0 1")}{meshes(pre + "coxa")}'
             f'<geom name="{n}_c" type="capsule" fromto="0 0 0 {LC} 0 0" size="0.045" {hull}/>'
-            f'<body name="{n}_femur" pos="{LC} 0 0">{_inertial(d["bodies"]["femur"])}{joint(1, "0 -1 0")}{meshes("femur")}'
+            f'<body name="{n}_femur" pos="{LC} 0 0">{_inertial(d["bodies"][pre + "femur"])}{joint(1, "0 -1 0")}{meshes(pre + "femur")}'
             f'<geom name="{n}_f" type="capsule" fromto="0 0 0 {LF} 0 0" size="0.042" {hull}/>'
             f'<body name="{n}_{end}" pos="{LF} 0 0">{_inertial(d["bodies"][end])}{joint(2, "0 -1 0")}{meshes(end)}'
             f'<geom name="{n}_t" type="capsule" fromto="0.06 {Y_TUBE:.4f} 0 {(LA if arm else LT) - .02} {Y_TUBE:.4f} 0" size="{.03 if arm else .018}" {hull}/>'

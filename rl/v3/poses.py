@@ -52,13 +52,13 @@ def _front_legs():
 
 
 def arms_clear(tool, q):
-    """The arms stay 90 mm (centre lines) from each other and the front legs, and the elbows stay off the grass."""
+    """The arms keep their centre lines 115 mm from each other and 120 mm from the front legs, and the elbows stay off the grass."""
     L, R = _links(q[:, :3], 6, M.LA - .05), _links(q[:, 3:], 7, M.LA - .05)
     legs = _front_legs()
     gap = lambda A, B: np.linalg.norm(A[:, :, None] - B[:, None], axis=-1).min((1, 2))
-    ok = gap(L, R) > .09
+    ok = gap(L, R) > .115
     for A in (L, R):
-        ok &= (gap(A, np.broadcast_to(legs, (len(q),) + legs.shape)) > .10) & (A[..., 2].min(1) + hips(tool) > .085)
+        ok &= (gap(A, np.broadcast_to(legs, (len(q),) + legs.shape)) > .12) & (A[..., 2].min(1) + hips(tool) > .085)
     return ok
 
 
@@ -90,7 +90,7 @@ def check(tool, pose, up):
         tip = elbow + M.LA * np.cos(a[:, 1] + a[:, 2])
         tau.append(np.abs(9.81 * (sh * t["mass"] * tip + 1.08 * (0.6 * elbow) + 1.08 * (elbow + 0.5 * (tip - elbow)))))
     tau = np.max(tau, 0)
-    return q, ok & (tau < (1.5 if tool == "polesaw" else 0.95) * P.PITCH.rated), tau
+    return q, ok & (tau < (1.5 if tool == "polesaw" else 0.95) * P.ARM_PITCH.rated), tau
 
 
 def path_ok(tool, a, b, up):

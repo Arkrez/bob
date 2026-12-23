@@ -21,9 +21,9 @@ ALU = dict(E=68900.0, nu=0.33)          # 6061-T6: yield 276 MPa, 97 MPa endures
 PETG = dict(E=2000.0, nu=0.38)          # printed PETG-CF, 25 MPa across layers is a cautious limit
 FOOT = np.array([P.STAND_R, K.Y_TUBE, -P.STAND_H + P.FOOT_R])   # in the coxa frame, standing
 
-# foot force (radial, sideways, up) in N, robot plus the heaviest hand tool = 46 kg
-WALK = {"walk": (60, 60, 300)}                        # worst tripod foot (sizing.py) x 1.4, on a slope or pushing the mower
-FALL = {"fall": (150, 150, 800)}                      # stumble: 1.7 x the whole robot on one foot
+# foot force (radial, sideways, up) in N, robot plus the heaviest hand tool = 50 kg
+WALK = {"walk": (60, 60, 310)}                        # worst tripod foot (sizing.py) x 1.4, on a slope or pushing the mower
+FALL = {"fall": (150, 150, 850)}                      # stumble: 1.7 x the whole robot on one foot
 CASES = {**WALK, **FALL}
 
 
@@ -51,7 +51,7 @@ def coxa():
     fixed = {"top bearing": ring((z1 + 1.2, z1 + 8.5), (0, 0, 0), "z", 19.7, 20.3),
              "output bolts": ring(None, (0, 0, 0), "z", 9, 20, at=z1 + 5 + P.DECK + 1),
              "bottom bearing": ring((-z1 - 14.4, -z1 - 7.3), (0, 0, 0), "z", 9.7, 10.3)}
-    face = ring(None, (P.L_COXA, 0, 0), "y", 38, 53, at=K.Y_COXA[1])
+    face = ring(None, (P.L_COXA, 0, 0), "y", 45, 60, at=K.Y_COXA[1])
     return s, ALU, 5.0, fixed, {n: [(face, F, (0, 0, 0), FOOT)] for n, F in CASES.items()}
 
 

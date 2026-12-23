@@ -30,7 +30,7 @@ VTOOL = (-.25, .30, .25, .4)
 LEAN = {"none": 0.02, "mower": 0.0}                                          # feet shifted forward under a front load (m)
 MOW = np.array([M.MOWER_GRIP[0] + [0, 0, 0]])
 OBS = 3 + 3 + 3 + 3 + 2 + 24 + 24 + 24 + 6 + 6 + 3 + 3 + 6
-W = dict(lin=2.0, yaw=0.8, head=1.6, alive=0.4, level=-3.0, height=-12.0, lin_z=-0.8, ang=-0.06, over=-0.25, torque=-0.05,
+W = dict(lin=3.0, yaw=0.8, head=1.6, alive=0.4, level=-3.0, height=-12.0, lin_z=-0.8, ang=-0.06, over=-0.25, torque=-0.3,
          rate=-0.012, act=-0.006, slip=-0.5, sched=0.4, jerk_head=-0.02)
 FALL = -4.0
 
@@ -195,7 +195,7 @@ class CrabEnv(VecEnv):
     @property
     def arm_rest(self):
         if not hasattr(self, "_rest"):
-            tuck = np.array([-.25, 1.1, 1.0, .25, 1.1, 1.0])                              # claws folded up in front, crab-style
+            tuck = np.array([.45, 1.1, 1.0, -.10, 1.1, 1.0])                              # claws folded up in front, crab-style
             g = np.array([[M.MOWER_GRIP[k][0] * -1, M.MOWER_GRIP[k][1], M.MOWER_GRIP[k][2] + M.WHEEL_R - M.STAND_H] for k in (0, 1)])
             q = [min((kin.ik(g[k], 6 + k, M.LA, up) for up in (True, False)), key=lambda a: (a[1] > 1e-6, np.abs(a[0]).sum()))[0] for k in (0, 1)]
             self._rest = np.where(self.mower[:, None], np.concatenate(q), tuck)
@@ -372,7 +372,7 @@ class CrabEnv(VecEnv):
         hv = (self.head - self.last_head) / DT
         self.last_head = self.head.copy()
         e2 = ((self.cmd[:, :2] - self.vf[:, :2]) ** 2).sum(1)
-        T = dict(lin=np.exp(-e2 / .008), yaw=np.exp(-(self.cmd[:, 2] - self.vf[:, 2]) ** 2 / .03),
+        T = dict(lin=np.exp(-e2 / .004), yaw=np.exp(-(self.cmd[:, 2] - self.vf[:, 2]) ** 2 / .03),
                  head=np.where(self.held, .5 * np.exp(-(err / .03) ** 2) + .5 * np.exp(-(err / .12) ** 2), .7), alive=np.ones(len(a)),
                  level=(self.R[:, 2, :2] ** 2).sum(1), height=(self.h - self.hs) ** 2, lin_z=v[:, 2] ** 2, ang=(w[:, :2] ** 2).sum(1),
                  over=(np.maximum(np.abs(tau) / RATED - 1, 0) ** 2).sum(1), torque=((tau / RATED) ** 2).mean(1),

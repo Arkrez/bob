@@ -2,7 +2,7 @@
 
 Limb frame (coxa): yaw axis = z, limb points along +x, pitch axis = the line x = L_COXA, z = 0 (along y).
 Stack along the pitch axis, from -y to +y:
-    idle plate | gap | coxa plate | RS03 | gap | drive plate          (hip end)
+    idle plate | gap | coxa plate | RS04 (arms: RS03) | gap | drive plate          (hip end)
     idle plate | gap | knuckle | gap | RS06 (bolted to the drive plate) (knee end)
 so both ends of the femur are held on both sides, and the yaw axis runs in two bearings in the two decks.
 Bob V1 broke at the hip yaw joint; here no yaw bending load goes through the motor.
@@ -18,8 +18,8 @@ STACK = M + 2 + P.PLATE_COXA + P.PITCH.depth + 1.5 + M
 Y0 = -STACK / 2                                   # outer face of the idle plate
 Y_IDLE = (Y0, Y0 + M)
 Y_COXA = (Y0 + M + 2, Y0 + M + 2 + P.PLATE_COXA)
-Y_RS03 = (Y_COXA[1], Y_COXA[1] + P.PITCH.depth)
-Y_DRIVE = (Y_RS03[1] + 1.5, Y_RS03[1] + 1.5 + M)
+Y_PITCH = (Y_COXA[1], Y_COXA[1] + P.PITCH.depth)
+Y_DRIVE = (Y_PITCH[1] + 1.5, Y_PITCH[1] + 1.5 + M)
 Y_RS06 = (Y_DRIVE[0] - P.KNEE.depth, Y_DRIVE[0])
 Y_KNUCKLE = (Y_IDLE[1] + 2, Y_RS06[0] - 1.5)
 Y_TUBE = (Y_KNUCKLE[0] + Y_KNUCKLE[1]) / 2
@@ -64,9 +64,13 @@ def link_outline(w, x1, r1, x2, r2):
 LUG_Z = (P.GAP / 2 - 16, P.GAP / 2 - 6)      # top lug; the bottom one mirrors it
 
 
-def coxa_plate():
-    """7 mm 6061. The RS03's back bolts to it; a stub boss carries the femur's idle-side bearing."""
-    a = P.PITCH
+def pitch_motor(arm):
+    return P.ARM_PITCH if arm else P.PITCH
+
+
+def coxa_plate(arm=False):
+    """7 mm 6061. The pitch motor's back bolts to it; a stub boss carries the femur's idle-side bearing."""
+    a = pitch_motor(arm)
     p = slab(lambda w: w.moveTo(-22, -LUG_Z[1]).lineTo(-22, LUG_Z[1]).lineTo(P.L_COXA - 20, LUG_Z[1])
              .lineTo(P.L_COXA - 20, -LUG_Z[1]).close(), Y_COXA)
     p = p.union(cyl(P.L_COXA, 0, a.od / 2, Y_COXA))
@@ -92,7 +96,7 @@ def coxa_lug(top=True, arm=False):
         b = b.union(cq.Workplane("XY", origin=(0, 0, z1)).circle(BEARING_TOP[0] / 2 + 2).extrude(1)
                     .faces(">Z").workplane().circle(BEARING_TOP[0] / 2).extrude(5 + P.DECK))
         b = b.cut(w.polarArray(a.out_bcd / 2, 0, 360, a.out_n).circle(FIT[a.out_screw] / 2).extrude(30))
-        b = b.cut(w.circle(8).extrude(30))
+        b = b.cut(w.circle(6).extrude(30))
         return b
     b = b.union(cq.Workplane("XY", origin=(0, 0, z1)).circle(BEARING_YAW[0] / 2 + 3).extrude(7)
                 .faces(">Z").workplane().circle(BEARING_YAW[0] / 2).extrude(BEARING_YAW[2] + 0.5))
@@ -100,25 +104,26 @@ def coxa_lug(top=True, arm=False):
     return b.mirror("XY")
 
 
-def coxa():
+def coxa(arm=False):
     """The three milled pieces as one body (they are bolted and dowelled together)."""
-    return coxa_plate().union(coxa_lug(True)).union(coxa_lug(False))
+    return coxa_plate(arm).union(coxa_lug(True, arm)).union(coxa_lug(False))
 
 
 SPACERS = ((112, 21), (112, -21))
 
 
-def femur(side):
+def femur(side, arm=False):
     """4 mm 6061 link plate, hip axis at the origin, knee at (L_FEMUR, 0). side: 'drive' or 'idle'."""
+    a = pitch_motor(arm)
     y = Y_DRIVE if side == "drive" else Y_IDLE
     if side == "drive":
-        r1, r2 = P.PITCH.out_bcd / 2 + 11, P.KNEE.od / 2
+        r1, r2 = P.PITCH.out_bcd / 2 + 13, P.KNEE.od / 2
     else:
         r1, r2 = BEARING_BIG[1] / 2 + 9, BEARING_BIG[1] / 2 + 9
     p = slab(lambda w: link_outline(w, 0, r1, P.L_FEMUR, r2), y)
     if side == "drive":
-        p = p.cut(bolts(0, 0, P.PITCH.out_bcd, P.PITCH.out_n, P.PITCH.out_screw, y))
-        p = p.cut(cyl(0, 0, 9, y))
+        p = p.cut(bolts(0, 0, a.out_bcd, a.out_n, a.out_screw, y))
+        p = p.cut(cyl(0, 0, 8, y))
         p = p.cut(bolts(P.L_FEMUR, 0, P.KNEE.case_bcd, P.KNEE.case_n, P.KNEE.case_screw, y, pi / 8))
         p = p.cut(cyl(P.L_FEMUR, 0, 22, y))
     else:
@@ -141,7 +146,7 @@ def femur_spacer():
 def knuckle():
     """Tibia knuckle, 6061. Knee axis at the origin, tibia along +x. Split clamp on the 30 mm tube, two M5."""
     a = P.KNEE
-    r = a.out_bcd / 2 + 9
+    r = 28
     p = cyl(0, 0, r, Y_KNUCKLE)
     p = p.union(slab(lambda w: w.moveTo(0, -r).lineTo(CLAMP_R[0] + 6, -23).lineTo(CLAMP_R[0] + 6, 23).lineTo(0, r).close(), Y_KNUCKLE))
     c = (cq.Workplane("YZ", origin=(CLAMP_R[0], Y_TUBE, 0)).rect(40, 46).extrude(CLAMP_R[1] - CLAMP_R[0]).edges("|X").fillet(6))

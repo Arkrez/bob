@@ -104,7 +104,7 @@ def report():
         n = max(top, key=top.get)
         rms = max(sq.values()) ** 0.5
         print(f"  {gait}: worst foot {top[n]:.0f} N ({n}); pitch joint {top[n] * r_pitch:.1f} N·m peak, {rms * r_pitch:.1f} rms "
-              f"(RS03 {P.PITCH.rated}/{P.PITCH.peak})")
+              f"({P.PITCH.name} {P.PITCH.rated}/{P.PITCH.peak})")
     push = P.TOOLS["mower"]["force"]
     Mw, _ = com(None, True)
     print(f"\nmower push {push:.0f} N: needs grip mu {push / (Mw * G):.2f}; yaw torque "
@@ -117,7 +117,7 @@ def report():
     for reach, tag in ((0.20, "claw close in"), (0.32, "claw further out")):
         w = t["mass"] * G / 2 + couple
         print(f"pole saw, {t['force']:.0f} N at the bar, {tag}: claw {w:.0f} N, shoulder {w * reach + ARM * G * 0.18:.0f} N·m "
-              f"(RS03 {P.PITCH.rated}/{P.PITCH.peak})")
+              f"(RS03 {P.ARM_PITCH.rated}/{P.ARM_PITCH.peak})")
     t = P.TOOLS["trimmer"]
     f = t["force"] * (t["length"] - t["grips"][0]) / (t["grips"][1] - t["grips"][0])
     print(f"trimmer, {t['force']:.0f} N sideways at the string: {f:.0f} N sideways on the front claw, arm yaw {f * 0.4:.0f} N·m "
@@ -127,8 +127,8 @@ def report():
 
 def cost():
     """Actuators at list price, plus ESTIMATES for the rest."""
-    n = {P.YAW: 6, P.ARM_YAW: 2}
-    for a, k in ((P.PITCH, 8), (P.KNEE, 8)):
+    n = {}
+    for a, k in ((P.YAW, 6), (P.PITCH, 6), (P.KNEE, 8), (P.ARM_YAW, 2), (P.ARM_PITCH, 2)):
         n[a] = n.get(a, 0) + k
     print("\nactuators")
     tot = 0
@@ -144,7 +144,7 @@ def cost():
     print(f"  total about ${tot + sum(rest.values()):,.0f} without shipping, tax, EGO packs or tools")
     big = {k: v["size"] for k, v in _m["parts"].items()}
     print("\nmilled parts against the Carvera's 360 x 240 x 140 mm")
-    for k in ("coxa_plate", "coxa_lug_top", "coxa_lug_bottom", "femur_drive", "femur_idle", "knuckle", "claw_block", "deck_top_front",
+    for k in ("coxa_plate", "coxa_plate_arm", "coxa_lug_top", "coxa_lug_bottom", "femur_drive", "femur_drive_arm", "femur_idle", "knuckle", "claw_block", "deck_top_front",
               "deck_top_rear", "deck_bottom_front", "deck_bottom_rear", "splice"):
         s = sorted(big[k], reverse=True)
         print(f"  {k:18s} {' x '.join(str(v) for v in s):24s} {'fits' if s[0] <= 360 and s[1] <= 240 and s[2] <= 140 else 'TOO BIG'}")

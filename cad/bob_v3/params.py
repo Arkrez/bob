@@ -17,7 +17,7 @@ class Actuator:
     depth: float     # mm
     price: float     # USD list
     armature: float  # kg·m^2, reflected rotor inertia (ESTIMATE)
-    # Bolt circles are ESTIMATES until the maker's drawing or a real unit is measured. See README "Before you cut metal".
+    # Bolt circles come from a reseller's page: check them on a real unit. See README "Before you cut metal".
     out_bcd: float
     out_n: int
     out_screw: float
@@ -26,14 +26,15 @@ class Actuator:
     case_screw: float
 
 
-# Torque, speed, mass and envelope: RobStride datasheets / store pages read 2026-12-23 (README, Sources).
-# RS02 envelope and no-load speed were not on a page I could open: estimates.
-RS02 = Actuator("RobStride 02", 17, 6, 42, 0.405, 78.5, 45.5, 145, 0.004, 30, 6, 4, 70, 6, 3)
-RS06 = Actuator("RobStride 06", 36, 11, 50, 0.621, 88, 49, 239, 0.012, 38, 8, 4, 79, 8, 4)
-RS03 = Actuator("RobStride 03", 60, 20, 20.9, 0.880, 106, 56, 250, 0.020, 46, 8, 5, 96, 8, 4)
+# Torque, speed, mass, envelope and bolt circles: store pages and manuals read 2026-12-23 (README, Sources).
+# The RS06 bolt circles were not listed anywhere I could open: ESTIMATES. Reflected rotor inertias are ESTIMATES too.
+RS02 = Actuator("RobStride 02", 17, 6, 42.9, 0.405, 78.5, 45.5, 145, 0.004, 24, 9, 3, 73, 6, 4)
+RS06 = Actuator("RobStride 06", 36, 11, 50, 0.621, 88, 49, 239, 0.012, 32, 9, 4, 81, 8, 4)
+RS03 = Actuator("RobStride 03", 60, 20, 20.9, 0.880, 106, 56, 250, 0.020, 30.35, 9, 4, 98, 8, 4)
+RS04 = Actuator("RobStride 04", 120, 40, 20.9, 1.420, 120, 56, 319, 0.040, 35.86, 9, 5, 106, 10, 4)
 
-YAW, PITCH, KNEE = RS02, RS03, RS06
-ARM_YAW = RS06          # a sideways push on the end of a long tool overloads an RS02 (sizing.py)
+YAW, PITCH, KNEE = RS02, RS04, RS06      # legs. An RS03 at the pitch joint ran over its continuous rating (rl/v3/eval.py)
+ARM_YAW, ARM_PITCH = RS06, RS03          # arms. A sideways push on the end of a long tool overloads an RS02 (sizing.py)
 
 # limb module
 L_COXA = 100.0      # yaw axis -> pitch axis

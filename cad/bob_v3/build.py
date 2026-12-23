@@ -41,16 +41,19 @@ def box(mass, size, at):
 def limb_bodies():
     """name -> [(shape, density, colour)] in that body's own frame."""
     motor_c, metal, plastic, tyre = "motor", "metal", "shell", "rubber"
-    coxa = [(K.coxa(), AL, metal), (*cylinder_y(P.L_COXA, 0, P.PITCH, K.Y_RS03), motor_c),
-            (*box(0.06, (20, 20, 90), (0, 0, 0)), None)]                 # yaw shaft bolt, bearing, screws
-    femur = [(K.femur("drive"), AL, metal), (K.femur("idle"), AL, metal), (K.femur_spacer(), AL, metal),
-             (K.femur_spacer().translate((0, 0, -2 * K.SPACERS[0][1])), AL, metal),
-             (*cylinder_y(P.L_FEMUR, 0, P.KNEE, K.Y_RS06), motor_c), (*box(0.09, (200, 60, 20), (110, 0, 0)), None)]
+    def coxa(arm):
+        return [(K.coxa(arm), AL, metal), (*cylinder_y(P.L_COXA, 0, K.pitch_motor(arm), K.Y_PITCH), motor_c),
+                (*box(0.06, (20, 20, 90), (0, 0, 0)), None)]                 # yaw shaft bolt, bearing, screws
+
+    def femur(arm):
+        return [(K.femur("drive", arm), AL, metal), (K.femur("idle"), AL, metal), (K.femur_spacer(), AL, metal),
+                (K.femur_spacer().translate((0, 0, -2 * K.SPACERS[0][1])), AL, metal),
+                (*cylinder_y(P.L_FEMUR, 0, P.KNEE, K.Y_RS06), motor_c), (*box(0.09, (200, 60, 20), (110, 0, 0)), None)]
     tibia = [(K.knuckle(), AL, metal), (K.tube(P.L_TIBIA - 12), AL, metal), (K.foot(), TPU * 0.7, tyre)]
     fore = [(K.knuckle(), AL, metal), (K.tube(K.CLAW_X), AL, metal), (K.claw_block(), AL, metal),
             (K.claw_jaw(True), PETG * 0.8, plastic), (K.claw_jaw(False), PETG * 0.8, plastic),
             (*box(0.12, (45, 24, 40), (K.CLAW_X - 40, K.Y_TUBE - 32, 0)), "motor")]     # HD2522MG closer + toggle
-    return {"coxa": coxa, "femur": femur, "tibia": tibia, "fore": fore}
+    return {"coxa": coxa(False), "femur": femur(False), "tibia": tibia, "arm_coxa": coxa(True), "arm_femur": femur(True), "fore": fore}
 
 
 def base_body():
@@ -100,8 +103,8 @@ def mass_of(items):
 def main():
     for d in ("step", "stl", "sim_mesh"):
         (HERE / d).mkdir(exist_ok=True)
-    made = {"coxa_plate": K.coxa_plate(), "coxa_lug_top": K.coxa_lug(True), "coxa_lug_top_arm": K.coxa_lug(True, arm=True), "coxa_lug_bottom": K.coxa_lug(False),
-            "femur_drive": K.femur("drive"), "femur_idle": K.femur("idle"), "knuckle": K.knuckle(), "claw_block": K.claw_block(),
+    made = {"coxa_plate": K.coxa_plate(), "coxa_plate_arm": K.coxa_plate(True), "coxa_lug_top": K.coxa_lug(True), "coxa_lug_top_arm": K.coxa_lug(True, arm=True), "coxa_lug_bottom": K.coxa_lug(False),
+            "femur_drive": K.femur("drive"), "femur_drive_arm": K.femur("drive", True), "femur_idle": K.femur("idle"), "knuckle": K.knuckle(), "claw_block": K.claw_block(),
             "deck_top_front": K.deck("top", "front"), "deck_top_rear": K.deck("top", "rear"),
             "deck_bottom_front": K.deck("bottom", "front"), "deck_bottom_rear": K.deck("bottom", "rear"), "splice": K.splice(),
             "foot": K.foot(), "claw_jaw_moving": K.claw_jaw(True), "claw_jaw_fixed": K.claw_jaw(False), "tool_ball": K.tool_ball(),
@@ -128,7 +131,7 @@ def main():
             comp.scale(0.001).exportStl(str(HERE / "sim_mesh" / f), 0.0004, 0.5)
             out["bodies"][n]["meshes"].append([f, c])
     b = {n: v["mass"] for n, v in out["bodies"].items()}
-    leg, arm = b["coxa"] + b["femur"] + b["tibia"], b["coxa"] + b["femur"] + b["fore"]
+    leg, arm = b["coxa"] + b["femur"] + b["tibia"], b["arm_coxa"] + b["arm_femur"] + b["fore"]
     out["leg"], out["arm"], out["total"] = leg, arm, b["base"] + 6 * leg + 2 * arm
     (HERE / "mass.json").write_text(json.dumps(out, indent=1))
     print({k: round(v, 3) for k, v in b.items()}, f"leg {leg:.2f} arm {arm:.2f} total {out['total']:.1f} kg")
@@ -143,7 +146,8 @@ def main():
         p, k = (up, -90 - up) if end == "tibia" else (20, 60)
         L1 = L0 * cq.Location(cq.Vector(P.L_COXA, 0, 0), cq.Vector(0, -1, 0), p)
         L2 = L1 * cq.Location(cq.Vector(P.L_FEMUR, 0, 0), cq.Vector(0, -1, 0), k)
-        for n, L in (("coxa", L0), ("femur", L1), (end, L2)):
+        pre = "arm_" if end == "fore" else ""
+        for n, L in ((pre + "coxa", L0), (pre + "femur", L1), (end, L2)):
             for s, _, c in bodies[n]:
                 if c:
                     asm.add(s, loc=L)
