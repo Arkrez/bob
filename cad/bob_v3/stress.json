@@ -1,0 +1,240 @@
+{
+ "coxa": {
+  "mass_kg": 0.481,
+  "elements": 49477,
+  "walk": {
+   "peak_mpa": 36.8,
+   "max_mpa": 76.2,
+   "at": [
+    -1,
+    -9,
+    -52
+   ],
+   "next_mpa": [
+    45.9,
+    38.5,
+    38.4
+   ],
+   "deflection_mm": 0.47
+  },
+  "fall": {
+   "peak_mpa": 94.6,
+   "max_mpa": 200.9,
+   "at": [
+    -1,
+    -9,
+    -52
+   ],
+   "next_mpa": [
+    116.9,
+    97.8,
+    96.7
+   ],
+   "deflection_mm": 1.18
+  }
+ },
+ "femur": {
+  "mass_kg": 0.362,
+  "elements": 29451,
+  "walk": {
+   "peak_mpa": 32.8,
+   "max_mpa": 43.1,
+   "at": [
+    117,
+    32,
+    -23
+   ],
+   "next_mpa": [
+    39.1,
+    37.6,
+    35.9
+   ],
+   "deflection_mm": 0.89
+  },
+  "fall": {
+   "peak_mpa": 78.9,
+   "max_mpa": 108.2,
+   "at": [
+    117,
+    32,
+    -23
+   ],
+   "next_mpa": [
+    95.9,
+    91.1,
+    89.2
+   ],
+   "deflection_mm": 2.42
+  }
+ },
+ "knuckle": {
+  "mass_kg": 0.289,
+  "elements": 30430,
+  "walk": {
+   "peak_mpa": 39.8,
+   "max_mpa": 54.9,
+   "at": [
+    57,
+    -24,
+    17
+   ],
+   "next_mpa": [
+    52.4,
+    45.3,
+    31.0
+   ],
+   "deflection_mm": 0.09
+  },
+  "fall": {
+   "peak_mpa": 100.6,
+   "max_mpa": 143.3,
+   "at": [
+    57,
+    -24,
+    17
+   ],
+   "next_mpa": [
+    135.8,
+    116.9,
+    79.8
+   ],
+   "deflection_mm": 0.24
+  }
+ },
+ "deck_top": {
+  "mass_kg": 0.437,
+  "elements": 40221,
+  "walk": {
+   "peak_mpa": 24.8,
+   "max_mpa": 36.6,
+   "at": [
+    -213,
+    103,
+    0
+   ],
+   "next_mpa": [
+    25.2,
+    24.8,
+    23.2
+   ],
+   "deflection_mm": 0.26
+  },
+  "fall": {
+   "peak_mpa": 68.5,
+   "max_mpa": 100.9,
+   "at": [
+    -213,
+    103,
+    0
+   ],
+   "next_mpa": [
+    69.4,
+    68.5,
+    63.8
+   ],
+   "deflection_mm": 0.72
+  }
+ },
+ "deck_bottom": {
+  "mass_kg": 0.434,
+  "elements": 25120,
+  "walk": {
+   "peak_mpa": 12.6,
+   "max_mpa": 22.3,
+   "at": [
+    -224,
+    100,
+    3
+   ],
+   "next_mpa": [
+    16.4,
+    13.1,
+    11.7
+   ],
+   "deflection_mm": 0.12
+  },
+  "fall": {
+   "peak_mpa": 34.6,
+   "max_mpa": 61.0,
+   "at": [
+    -224,
+    100,
+    3
+   ],
+   "next_mpa": [
+    44.7,
+    36.0,
+    32.1
+   ],
+   "deflection_mm": 0.32
+  }
+ },
+ "claw_block": {
+  "mass_kg": 0.262,
+  "elements": 16955,
+  "work": {
+   "peak_mpa": 5.3,
+   "max_mpa": 6.7,
+   "at": [
+    255,
+    -42,
+    -18
+   ],
+   "next_mpa": [
+    6.5,
+    6.0,
+    5.7
+   ],
+   "deflection_mm": 0.01
+  },
+  "fall": {
+   "peak_mpa": 14.5,
+   "max_mpa": 18.3,
+   "at": [
+    255,
+    -42,
+    -18
+   ],
+   "next_mpa": [
+    17.5,
+    16.5,
+    15.5
+   ],
+   "deflection_mm": 0.02
+  }
+ },
+ "claw_jaw": {
+  "mass_kg": 0.17,
+  "elements": 24963,
+  "work": {
+   "peak_mpa": 1.8,
+   "max_mpa": 3.0,
+   "at": [
+    286,
+    7,
+    16
+   ],
+   "next_mpa": [
+    2.4,
+    1.6,
+    1.6
+   ],
+   "deflection_mm": 0.3
+  },
+  "fall": {
+   "peak_mpa": 5.0,
+   "max_mpa": 8.2,
+   "at": [
+    286,
+    7,
+    16
+   ],
+   "next_mpa": [
+    6.5,
+    4.2,
+    4.1
+   ],
+   "deflection_mm": 0.78
+  }
+ }
+}
