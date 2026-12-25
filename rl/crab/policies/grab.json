@@ -1,13 +1,13 @@
 {
  "stone 12 mm, 20 g, aim off by 2 mm": {
-  "picked": 48,
-  "first_go": 48,
+  "picked": 47,
+  "first_go": 46,
   "tries": 48,
   "out_of_reach": 0
  },
  "stone 12 mm, 50 g, aim off by 2 mm": {
-  "picked": 48,
-  "first_go": 47,
+  "picked": 46,
+  "first_go": 45,
   "tries": 48,
   "out_of_reach": 0
  },
@@ -18,56 +18,56 @@
   "out_of_reach": 0
  },
  "stone 20 mm, 50 g, aim off by 2 mm": {
-  "picked": 47,
-  "first_go": 46,
-  "tries": 48,
-  "out_of_reach": 0
- },
- "ball 12 mm, 20 g, aim off by 2 mm": {
   "picked": 48,
   "first_go": 48,
   "tries": 48,
   "out_of_reach": 0
  },
+ "ball 12 mm, 20 g, aim off by 2 mm": {
+  "picked": 46,
+  "first_go": 46,
+  "tries": 48,
+  "out_of_reach": 0
+ },
  "ball 12 mm, 50 g, aim off by 2 mm": {
-  "picked": 47,
-  "first_go": 47,
+  "picked": 42,
+  "first_go": 42,
   "tries": 48,
   "out_of_reach": 0
  },
  "ball 20 mm, 20 g, aim off by 2 mm": {
-  "picked": 44,
-  "first_go": 43,
+  "picked": 48,
+  "first_go": 48,
   "tries": 48,
   "out_of_reach": 0
  },
  "ball 20 mm, 50 g, aim off by 2 mm": {
-  "picked": 44,
-  "first_go": 44,
+  "picked": 48,
+  "first_go": 48,
   "tries": 48,
   "out_of_reach": 0
  },
  "stick 12 mm, 20 g, aim off by 2 mm": {
-  "picked": 47,
-  "first_go": 47,
+  "picked": 48,
+  "first_go": 48,
   "tries": 48,
   "out_of_reach": 0
  },
  "stick 12 mm, 50 g, aim off by 2 mm": {
-  "picked": 45,
-  "first_go": 45,
+  "picked": 48,
+  "first_go": 48,
   "tries": 48,
   "out_of_reach": 0
  },
  "stick 20 mm, 20 g, aim off by 2 mm": {
-  "picked": 38,
-  "first_go": 38,
+  "picked": 46,
+  "first_go": 46,
   "tries": 48,
   "out_of_reach": 0
  },
  "stick 20 mm, 50 g, aim off by 2 mm": {
-  "picked": 26,
-  "first_go": 26,
+  "picked": 33,
+  "first_go": 33,
   "tries": 48,
   "out_of_reach": 0
  },
@@ -79,13 +79,13 @@
  },
  "stone 20 mm, 120 g, aim off by 2 mm": {
   "picked": 47,
-  "first_go": 45,
+  "first_go": 47,
   "tries": 48,
   "out_of_reach": 0
  },
  "stone 20 mm, 160 g, aim off by 2 mm": {
-  "picked": 45,
-  "first_go": 43,
+  "picked": 47,
+  "first_go": 45,
   "tries": 48,
   "out_of_reach": 0
  },
@@ -102,9 +102,9 @@
   "out_of_reach": 0
  },
  "stone 20 mm, 30 g, aim off by 6 mm": {
-  "picked": 43,
-  "first_go": 40,
+  "picked": 46,
+  "first_go": 41,
   "tries": 48,
-  "out_of_reach": 1
+  "out_of_reach": 0
  }
 }

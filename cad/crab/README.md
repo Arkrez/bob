@@ -2,7 +2,7 @@
 
 A small four-legged crab for garden beds. The shell is 6 in (152 mm) across. "6x6 inches" was read as the **body**; with
 its legs in a walking stance the feet span about 12.7 in (320 mm). It has two powered arms with claws that pick things
-up. The computer model weighs 1.70 kg.
+up. The computer model weighs 1.71 kg.
 
 The live, editable design is the 3D Builds page <https://claude.ai/artifact/RRro4AxNGgFf9wYt8MaTry> (private to Devon).
 `project/` is a copy of its source and `stl/` holds the printed parts, already turned the way they should sit on the bed.
@@ -10,13 +10,15 @@ Walking simulation and training: [`rl/crab`](../../rl/crab/README.md).
 
 An earlier version had googly eyes on stalks. Devon asked for them to go; that version is in commit 3adccf4.
 The version with fixed, decorative claws is in 0a8ad99.
-**The six-legged version with the same arms is in 724545d**, for bringing the middle legs back. Only the belly deck, top deck
-and shell differ; every leg and arm part is the same.
+**The six-legged version with the same arms is in 724545d**, for bringing the middle legs back. The leg parts
+are the same; the belly deck, top deck, shell and arms differ.
+**The version whose claws bent up and down at the elbow is in 278c193.** The elbows now fold sideways, so the claws lie flat and
+curl in toward each other like a real crab's. The belly deck, upper arms and claw palms changed for that.
 
 ## Print list
 
 Everything fits a 180 mm bed. The biggest part is the shell at 167 x 153 x 85 mm. The longest is the belly deck at 176 mm, a tight fit on
-a 180 mm bed. Roughly 520 g of PETG in all.
+a 180 mm bed. Roughly 535 g of PETG in all, plus supports. The upper arms and claw palms need them.
 
 | File | Copies | Material |
 |---|---|---|
@@ -52,7 +54,7 @@ A wireless pad that delivers about 10 W needs roughly 5 to 7 hours for a full ch
 
 ## Arms
 
-Each arm has four servos: turn, lift, elbow and claw. It reaches about 11 cm from the shoulder and opens wide enough for
+Each arm has four servos: turn, lift, elbow and claw. The elbow folds sideways. The arm reaches about 12 cm from the shoulder and opens wide enough for
 things up to about 20 mm (0.8 in). The moving finger leans in 14 degrees, so the tips shut first and hook round what they
 hold. The soft pads have a lip at the tip and raised sides for the same reason.
 
@@ -70,11 +72,13 @@ The four M3 holes between the arms can still hold a small garden tool. No tool h
 - **Measure the arm servos too.** Their case, ears and horn sizes come from shop listings.
 - **Measure a real servo first.** The gap between the two horns (40 mm, `horn_span`) is a guess, and so are the camera's
   hole spacing and the board outlines. Print one hip and one thigh and try them on a servo before printing four.
-- Strength was estimated for two cases only. An arm shoulder with 5 N down and 3 N sideways at the claw tip has about 3.6x
-  margin. The hip, when 1.9 kg of robot lands on one foot at 1.7 g with a sideways drag, has about 2.6x margin for a typical print, but a poor print could break at about that load. The claws,
-  thigh, shin and screws were not tested.
-- An arm can bump a front leg or the other arm if both are sent to the wrong place. Each joint was swept on its own and
-  found clear, but combinations were not.
+- Strength was estimated for two cases only. An arm shoulder with 5 N down and 3 N sideways at the claw tip has about 3.4x
+  margin. The hip, when 1.9 kg of robot lands on one foot at 1.7 g with a sideways drag, has about 2.6x margin for a typical print, but a poor print could break at about that load. The upper
+  arm, claws, thigh, shin and screws were not tested.
+- An arm can bump a front leg or the other arm if both are sent to the wrong place. The claws
+  can hit each other in many poses, so the control code must keep them apart: swing an arm out before folding its elbow in. In the
+  simulated walk the arms stay at least 4.6 mm from the legs and each other, and in 16 simulated grabs at least 2.9 mm. Other
+  poses were not checked.
 - 12 stalled leg servos could ask for about 32 A, and the arms add more. Use a protected pack and a fuse, and cap servo torque in software.
 - The charging coil sits near the lithium pack. Do not leave it charging unattended until its temperature has been checked.
 - It is not waterproof and the legs can pinch.

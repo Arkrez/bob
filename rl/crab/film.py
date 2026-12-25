@@ -61,7 +61,7 @@ def grab(out):
         c.run(.7)
 
     c.run(.8)
-    go(STONES[0][0] - .173, 0)
+    go(STONES[0][0] - M.SHOULDER[0] - G.SWEET[0], 0)
     for i, n in enumerate("rl"):
         ok = G.pick(c, n, c.d.body(f"stone{i}").xpos[:2], .02)
         print(n, "reached", ok, "held", np.linalg.norm(c.d.body(f"stone{i}").xpos - c.d.site(f"grip_{n}").xpos).round(3))

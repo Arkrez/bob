@@ -25,22 +25,28 @@ GRIP = .070                               # elbow to the part of the pads that h
 SPEED = np.radians([150, 120, 150, 200])       # how fast the arm's targets move, rad/s
 DT = .02
 MID, OPEN = .011, np.radians(58)
-NEAR, FAR = .066, .082                     # how far ahead of the shoulder a thing may lie; the crab steps closer first if it is further
+SWEET, SHIFT, CROUCH = (.102, 0.), .020, .012 # where a thing should lie from the shoulder; how far the body may shift to put it there; how far it squats
+SPREAD = (.018, .018)                      # how far off that spot, forward and sideways, things lie in the tests; the crab steps closer first if it is further
 
 
-def arm_ik(p, down=np.radians(50)):
-    """Point (3,) from the shoulder's turning axis, y outward -> turn, raise, elbow. The claw slopes down by `down`, or as near that as the arm allows."""
-    turn = np.arctan2(p[1], p[0])
-    r, z = np.hypot(p[0], p[1]), p[2] - M.LIFT_H
-    for tilt in sorted(np.arange(-1.6, 1.84, .02), key=lambda t: abs(t - down)):
-        u, w = r - GRIP * np.cos(tilt), z + GRIP * np.sin(tilt)
-        gap = np.hypot(u, w) - M.UPPER
-        if abs(gap) < .0016:
-            a = np.arctan2(w, u)
-            q = np.array([turn, a, -tilt - a])
-            if np.all(q >= M.ARM_LO[:3]) and np.all(q <= M.ARM_HI[:3]):
-                return q
-    return None
+BEND = np.radians(np.arange(-105, 40.1, .5))
+
+
+def arm_ik(p, side=0.):
+    """Point (3,) from the shoulder's turning axis, y outward -> turn, raise, elbow, so that it lies `side` metres from the fixed finger. The claw folds inward, like a crab's."""
+    X = M.UPPER + GRIP * np.cos(BEND) - side * np.sin(BEND)                 # along and across the raised arm
+    Y = GRIP * np.sin(BEND) + side * np.cos(BEND)
+    z = p[2] - M.LIFT_H
+    h = np.hypot(X, M.RISE)
+    up = np.arcsin(np.clip(z / h, -1, 1)) - np.arctan2(M.RISE, X)
+    out = X * np.cos(up) - M.RISE * np.sin(up)
+    turn = np.arctan2(p[1], p[0]) - np.arctan2(Y, out)
+    miss = np.abs(np.hypot(out, Y) - np.hypot(p[0], p[1])) + (abs(z) > h) + np.where((up < M.ARM_LO[1]) | (up > M.ARM_HI[1]) | (turn < M.ARM_LO[0]) | (turn > M.ARM_HI[0]), 1, 0)
+    k = np.flatnonzero(miss < .0012)
+    if not len(k):
+        return None
+    k = k[np.argmin(np.abs(BEND[k] - np.radians(-10)) + 100 * miss[k])]     # the straighter of two choices keeps the claw level
+    return np.array([turn[k], up[k], BEND[k]])
 
 
 class Crab:
@@ -55,6 +61,7 @@ class Crab:
         self.arm = {n: M.CARRY.copy() for n in M.ARMS}
         self.goal = {n: M.CARRY.copy() for n in M.ARMS}
         self.phase, self.cmd, self.want, self.lean, self.height = np.zeros(1), np.zeros((1, 3)), np.zeros(3), 0., 0.
+        self.shift, self.want_shift = np.zeros(3), np.zeros(3)                  # the body moved over still feet: forward, left, down
         self.peak = np.zeros(4)
         d = self.d
         root = self.m.joint("yaw_LF").qposadr[0]
@@ -82,7 +89,9 @@ class Crab:
         # crouch and bow by moving the feet the other way
         c, s = np.cos(self.lean), np.sin(self.lean)
         f = f.copy()
-        f[:, 2] += self.height
+        self.shift += np.clip(self.want_shift - self.shift, -.05 * DT, .05 * DT)
+        f[:, :2] -= self.shift[:2]
+        f[:, 2] += self.height + self.shift[2]
         f = np.stack([c * f[:, 0] - s * f[:, 2], f[:, 1], s * f[:, 0] + c * f[:, 2]], 1)
         q = kin.ik(f[None])[0]
         for i, n in enumerate(M.LEGS):
@@ -104,10 +113,10 @@ class Crab:
             self.step()
 
     def reach(self, n, p, side=0., above=0.):
-        """Send a claw to a point in the world, with its fixed finger `side` metres to the inside and the arm raised by `above` radians."""
+        """Send a claw to a point in the world, with the point `side` metres from its fixed finger and the arm raised by `above` radians."""
         b = self.d.body("base")
         q = b.xmat.reshape(3, 3).T @ (np.asarray(p) - b.xpos) - [M.SHOULDER[0], M.ARMS[n] * M.SHOULDER[1], M.SHOULDER[2]]
-        a = arm_ik([q[0], M.ARMS[n] * q[1] - side, q[2]])
+        a = arm_ik([q[0], M.ARMS[n] * q[1], q[2]], side)
         if a is None:
             return False
         self.goal[n][:3] = a + [0, above, 0]
@@ -123,23 +132,40 @@ def stone(shape, size, mass, pos, mu, name="thing", color=".62 .6 .56 1"):
             f'friction="{mu} .01 .001" priority="1" solref=".008 1" condim="4" contype="15" conaffinity="15" rgba="{color}"/></body>')
 
 
+def line_up(c, n, target):
+    """Shift the body over its feet, so that the thing lies where this claw meets the ground level."""
+    b = c.d.body("base")
+    p = (b.xmat.reshape(3, 3).T @ (np.array([*target, 0]) - b.xpos))[:2] + c.shift[:2]
+    c.want_shift[:2] = np.clip(p - [M.SHOULDER[0] + SWEET[0], M.ARMS[n] * (M.SHOULDER[1] + SWEET[1])], -SHIFT, SHIFT)
+    c.want_shift[2] = CROUCH
+    c.run(max(np.abs(c.want_shift - c.shift)) / .05 + .2)
+
+
 def pick(c, n, target, size, z=.010):
-    """Open wide, hover, come straight down with the thing midway between the fingers, shut, lift. Returns False if out of reach."""
+    """Line up, open wide, hover, come straight down with the thing midway between the fingers, shut, lift. Returns False if out of reach."""
     side = max(size / 2 + .003, MID)
-    hover = next((h for h in (.045, .035, .025) if c.reach(n, [*target, z + h], side)), None)
+    line_up(c, n, target)
+    hover = next((h for h in (.045, .035, .025, .018) if c.reach(n, [*target, z + h], side)), None)
     if hover is None or not c.reach(n, [*target, z], side):
+        c.want_shift[:] = 0
+        c.run(.8)
         return False
     c.reach(n, [*target, z + hover], side)
     c.goal[n][3] = OPEN
-    c.run(1.3)
+    c.run(1.0)
     for h in np.linspace(hover, 0, 12):
         c.reach(n, [*target, z + h], side)
         c.run(.08)
     c.run(.2)
     c.goal[n][3] = -.25                        # shut; the servo's torque limit sets the squeeze
-    c.run(max(.6, 60 / np.degrees(SPEED[3]) + .3))
-    c.goal[n][:3] = M.CARRY[:3]
-    c.run(1.6)
+    c.run(.6)
+    c.goal[n][1] += np.radians(35)             # straight up first, then fold in
+    c.run(.5)
+    c.goal[n][:2] = M.CARRY[:2]                # swing out before folding in, to miss the other claw
+    c.want_shift[:] = 0
+    c.run(.35)
+    c.goal[n][2] = M.CARRY[2]
+    c.run(.75)
     return True
 
 
@@ -150,7 +176,7 @@ def holding(c, n):
 
 def trial(r, shape, size, mass, aim, n, goes=3):
     """How many goes it took to pick a thing up, 0 if it never did, None if it lay out of reach. Before each go the camera looks again, with a fresh error."""
-    x, y = .093 + r.uniform(NEAR, FAR), M.ARMS[n] * .030 + r.uniform(-.015, .015)
+    x, y = M.SHOULDER[0] + SWEET[0] + r.uniform(-1, 1) * SPREAD[0], M.ARMS[n] * (M.SHOULDER[1] + SWEET[1]) + r.uniform(-1, 1) * SPREAD[1]
     c = Crab(stone(shape, size, mass, (x, y), r.uniform(.5, .9)))
     for go in range(1, goes + 1):
         at = c.d.body("thing").xpos[:2] + r.normal(0, aim, 2)

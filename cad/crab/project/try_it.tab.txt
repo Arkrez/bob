@@ -218,8 +218,8 @@
     "90 deg"
    ],
    "at": [
-    "30 mm",
-    "-165 mm",
+    "18 mm",
+    "-185 mm",
     "all.zmin"
    ]
   },
@@ -235,14 +235,14 @@
     {
      "at": [
       "250 mm",
-      "-190 mm",
+      "-230 mm",
       "all.zmin"
      ]
     },
     {
      "at": [
       "-230 mm",
-      "-230 mm",
+      "-260 mm",
       "all.zmin"
      ]
     },
@@ -279,11 +279,11 @@
    "p_A": "mod(ph + 0, 1)",
    "u_A": "max(0, p_A - 0.58) / 0.42",
    "k_A": "if(p_A > 0.58, u_A * u_A * (3 - 2 * u_A) - 0.5, 0.5 - p_A / 0.58)",
-   "z_A": "-64.5 mm + 20 mm * live * sin(180 deg * u_A)",
+   "z_A": "-64.5 mm + 12 mm * squat + 20 mm * live * sin(180 deg * u_A)",
    "p_B": "mod(ph + 0.5, 1)",
    "u_B": "max(0, p_B - 0.58) / 0.42",
    "k_B": "if(p_B > 0.58, u_B * u_B * (3 - 2 * u_B) - 0.5, 0.5 - p_B / 0.58)",
-   "z_B": "-64.5 mm + 20 mm * live * sin(180 deg * u_B)",
+   "z_B": "-64.5 mm + 12 mm * squat + 20 mm * live * sin(180 deg * u_B)",
    "x_fr": "83.55 mm + k_A * 0.493 s * (go_x - spin * -108.50 mm / 1 rad)",
    "y_fr": "-58.50 mm + k_A * 0.493 s * (go_y + spin * 131.55 mm / 1 rad)",
    "a_fr": "atan2(0.81915 * y_fr - -0.57358 * x_fr, 0.81915 * x_fr + -0.57358 * y_fr)",
@@ -309,6 +309,7 @@
    "b_rl": "acos(clamp((r_rl * r_rl + z_A * z_A - 10600 mm2) / 9000 mm2, -1, 1))",
    "c_rl": "atan2(z_A, r_rl) + atan2(90 mm * sin(b_rl), 50 mm + 90 mm * cos(b_rl))",
    "beat": "mod(beat + dt / 0.5 s, 1)",
+   "squat": "smooth(reach, 0.5 s)",
    "low": "smooth(reach, 0.45 s)",
    "dip": "smooth(down, 0.4 s)",
    "gape": "smooth(open, 0.35 s)",
@@ -389,19 +390,19 @@
    },
    {
     "motor": "turn_r",
-    "to": "1 * (-8.5 deg * low + (0.0 deg) * dip)",
+    "to": "1 * (40 deg + (0.5 deg) * low + (-14.8 deg) * dip)",
     "speed": "300 deg/s",
     "most": "0.2 N·m"
    },
    {
     "motor": "raise_r",
-    "to": "1 * (45 deg + (-27.8 deg) * low + (-54.9 deg) * dip)",
+    "to": "1 * (20 deg + (-49.1 deg) * low + (-12.1 deg) * dip)",
     "speed": "300 deg/s",
     "most": "0.42 N·m"
    },
    {
     "motor": "elbow_r",
-    "to": "1 * (60 deg + (-142.5 deg) * low + (62.9 deg) * dip)",
+    "to": "1 * (-75 deg + (-4.0 deg) * low + (30.0 deg) * dip)",
     "speed": "300 deg/s",
     "most": "0.2 N·m"
    },
@@ -413,19 +414,19 @@
    },
    {
     "motor": "turn_l",
-    "to": "-1 * (-8.5 deg * 0 + (0.0 deg) * 0)",
+    "to": "-1 * (40 deg + (0.5 deg) * 0 + (-14.8 deg) * 0)",
     "speed": "300 deg/s",
     "most": "0.2 N·m"
    },
    {
     "motor": "raise_l",
-    "to": "-1 * (45 deg + (-27.8 deg) * 0 + (-54.9 deg) * 0)",
+    "to": "-1 * (20 deg + (-49.1 deg) * 0 + (-12.1 deg) * 0 + 25 deg * hi)",
     "speed": "300 deg/s",
     "most": "0.42 N·m"
    },
    {
     "motor": "elbow_l",
-    "to": "-1 * (60 deg + (-142.5 deg) * 0 + (62.9 deg) * 0 + 18 deg * hi * sin(360 deg * beat))",
+    "to": "-1 * (-75 deg + (-4.0 deg) * 0 + (30.0 deg) * 0 + (55 deg + 18 deg * sin(360 deg * beat)) * hi)",
     "speed": "300 deg/s",
     "most": "0.2 N·m"
    },

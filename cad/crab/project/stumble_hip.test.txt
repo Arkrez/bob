@@ -10,10 +10,10 @@
  ],
  "partMaterial": "PETG",
  "madeFor": {
-  "loads": "source=d1ivfzrn2166136261;axis=z;parts=03b7a,4,0 0k3wg,2,0 0l2yt,1,0 4h9r5,12,2 593pm,2,0 7n5jg,1,1 afa9j,3,0 b5gnn,1,0 blbdd,4,0 cie9w,4,0 hs7sk,12,2 lz916,1,1 pl2ht,2,0 rddzn,4,1 rvfg0,1,0 s550k,2,0 sllga,8,0 stak5,1,0 svprk,2,0 tp2r7,1,1;4h9r5:contact=-12,48.6,-12,22.6,15.9,47.4 -19.5,19.5,-16,-15.4,16,19.5 -31,23.5,-27.1,-16,16,18.1;7n5jg:contact=-12,48.6,-12,44.2 -19.5,19.5,-19.5,19.5 -31,23.5,-12.6,23.5;hs7sk:contact=-12,48.6,-9.9,21.8,9.9,48.2 -19.5,19.5,-19.5,-9.9,9.9,19.5 -31,23.5,-25.2,-5.2,21.2,23.5;lz916:contact=-12,48.6,-12,42.8 -19.5,19.5,-19.5,19.5 -31,23.5,-25.5,-16;rddzn:contact=-12,48.6,17.4,48.6 -19.5,19.5,-19.5,19.5 -31,23.5,-7.9,23.5;tp2r7:contact=-12,48.6,-12,22.1 -19.5,19.5,-19.5,19.5 -31,23.5,-15.9,19;7n5jg:material=PETG;hs7sk:material=360 brass;lz916:material=PETG;(1.9 kg) * gravity * 1.7 @  @ (((1900)*9806.65*1.7)/1000000)=31.67548;hip_fr.reach @ hip_fr.reach:mm1:35 @ hip_fr.reach=35;hip_fr.span @ hip_fr.span:mm1:40 @ hip_fr.span=40;4h9r5:layout=17400,105.6,-68,13.4,4.1,60.6,39,54.5;#=tm2jay",
+  "loads": "source=d1bfy1r92166136261;axis=z;parts=03b7a,4,0 0k3wg,2,0 0l2yt,1,0 4h9r5,12,2 593pm,2,0 7n5jg,1,1 afa9j,3,0 b5gnn,1,0 blbdd,4,0 cie9w,4,0 hs7sk,12,2 lz916,1,1 pl2ht,2,0 rddzn,4,1 rvfg0,1,0 s550k,2,0 sllga,8,0 stak5,1,0 svprk,2,0 tp2r7,1,1;4h9r5:contact=-12,48.6,-12,22.6,15.9,47.4 -19.5,19.5,-16,-15.4,16,19.5 -31,23.5,-27.1,-16,16,18.1;7n5jg:contact=-12,48.6,-12,44.2 -19.5,19.5,-19.5,19.5 -31,23.5,-12.6,23.5;hs7sk:contact=-12,48.6,-9.9,21.8,9.9,48.2 -19.5,19.5,-19.5,-9.9,9.9,19.5 -31,23.5,-25.2,-5.2,21.2,23.5;lz916:contact=-12,48.6,-12,42.8 -19.5,19.5,-19.5,19.5 -31,23.5,-25.5,-16;rddzn:contact=-12,48.6,17.4,48.6 -19.5,19.5,-19.5,19.5 -31,23.5,-7.9,23.5;tp2r7:contact=-12,48.6,-12,22.1 -19.5,19.5,-19.5,19.5 -31,23.5,-15.9,19;7n5jg:material=PETG;hs7sk:material=360 brass;lz916:material=PETG;(1.9 kg) * gravity * 1.7 @  @ (((1900)*9806.65*1.7)/1000000)=31.67548;hip_fr.reach @ hip_fr.reach:mm1:35 @ hip_fr.reach=35;hip_fr.span @ hip_fr.span:mm1:40 @ hip_fr.span=40;4h9r5:layout=17400,105.6,-68,13.4,4.1,60.6,39,54.5;#=kfihk2",
   "touches": "0=1;0:7n5jg=1;0:hs7sk=1;1=1;1:lz916=1;1:hs7sk=1;2=0.99;2:4h9r5=0.99;3=0.99;3:4h9r5=0.99",
   "strength": "formed=",
-  "answer": "source=d1ivfzrn2166136261;axis=z;solid=3538666875;strength=1015365931;up=[0,0,1];asked=163749156;seconds=14",
+  "answer": "source=d1bfy1r92166136261;axis=z;solid=3538666875;strength=1015365931;up=[0,0,1];asked=163749156;seconds=14",
   "edges": "1x6to7h=none;fmz237=none"
  },
  "partBox": [

@@ -5,22 +5,37 @@ part "Upper arm" {
   made by print(walls: 4, infill: 30)
   or made by print(process: "SLS"), material "PA12"
 
-  param length = 48 mm in 46..60 mm "Shoulder to elbow"
-  let side = formula(is: circle(r: 9.5 mm) + circle(r: 9.5 mm, center: [length, 0]) + rect(length, 15 mm, center: [length / 2, 0]))
+  param length = 56 mm in 55..62 mm "Shoulder to elbow"
+  let up = 12 mm
 
-  // The outer side bolts to the two servo horns
+  // The shoulder end lifts up and down; the elbow end is turned a quarter, so the claw folds in sideways like a crab's
+  let side = formula(is: circle(r: 9 mm) + polygon([[0, -8 mm], [12 mm, -4 mm], [25 mm, -3 mm], [31 mm, -6.9 mm], [length - 16 mm, -6.9 mm], [length - 16 mm, 31.5 mm], [31 mm, 31.5 mm], [0, 9 mm]]))
+  // The outer side bolts to the lift servo's horn
   sketch outer_plan on xz(-19.5 mm) { plate = side() }
   outer = extrude(outer_plan, 3 mm)
-  // The inner side turns on the two round bosses
+  // The inner side turns on the shoulder's round boss
   sketch inner_plan on xz(15.9 mm) { plate = side() }
   inner = extrude(inner_plan, 3 mm)
-  sketch bridge_plan on xz(-19.5 mm) { bridge = rect(9 mm, 13 mm, center: [length / 2, 0], corner: 2 mm) }
-  bridge = extrude(bridge_plan, 38.4 mm)
-  horn_screws = hole(outer.back, at: [[3.9 mm, 3.9 mm], [-3.9 mm, 3.9 mm], [3.9 mm, -3.9 mm], [-3.9 mm, -3.9 mm], [-length + 3.9 mm, 3.9 mm], [-length - 3.9 mm, 3.9 mm], [-length + 3.9 mm, -3.9 mm], [-length - 3.9 mm, -3.9 mm]], d: 2.3 mm, depth: 3 mm)
-  horn_middles = hole(outer.back, at: [[0, 0], [-length, 0]], d: 5 mm, depth: 3 mm)
-  pivots = hole(inner.front, at: [[0, 0], [length, 0]], d: 8.4 mm, depth: 3 mm)
+  // A hollow block joins the two ends, cut back so the arm can reach right down
+  sketch core_plan on xz(-19.5 mm) { core = polygon([[25 mm, -3 mm], [31 mm, -6.9 mm], [length - 16 mm, -6.9 mm], [length - 16 mm, 31.5 mm], [31 mm, 31.5 mm], [25 mm, 16 mm]]) }
+  core = extrude(core_plan, 38.4 mm)
+  sketch window_plan on yz(length - 16 mm) { window = rect(26 mm, 25 mm, center: [0.3 mm, up + 0.8 mm], corner: 4 mm) }
+  window = cut(window_plan, depth: 20 mm)
+  // Top plate on the elbow servo's horn, bottom plate on the elbow's boss
+  let tongue = formula(is: circle(r: 9.5 mm, center: [length, 0]) + polygon([[length - 17 mm, -16 mm], [length, -9.5 mm], [length, 9.5 mm], [length - 17 mm, 16 mm]]))
+  sketch top_plan on xy(up + 16.5 mm) { plate = tongue() }
+  top = extrude(top_plan, 3 mm)
+  sketch low_plan on xy(up - 18.9 mm) { plate = tongue() }
+  low = extrude(low_plan, 3 mm)
+
+  lift_screws = hole(outer.back, at: [[3.9 mm, 3.9 mm], [-3.9 mm, 3.9 mm], [3.9 mm, -3.9 mm], [-3.9 mm, -3.9 mm]], d: 2.3 mm, depth: 3 mm)
+  lift_middle = hole(outer.back, at: [[0, 0]], d: 5 mm, depth: 3 mm)
+  lift_pivot = hole(inner.front, at: [[0, 0]], d: 8.4 mm, depth: 3 mm)
+  elbow_screws = hole(top.top, at: ring(center: [length, 0], d: 11 mm, count: 4, start: 45 deg), d: 2.3 mm, depth: 3 mm)
+  elbow_middle = hole(top.top, at: [[length, 0]], d: 5 mm, depth: 3 mm)
+  elbow_pivot = hole(low.top, at: [[length, 0]], d: 8.4 mm, depth: 3 mm)
 
   frame shoulder = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
-  frame elbow = place(origin: [length, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame elbow = place(origin: [length, 0, up], z: [0, 0, 1], x: [1, 0, 0])
   frame print_bed = place(outer.back, at: [0, 0])
 }

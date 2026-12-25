@@ -27,11 +27,11 @@ IDLE_SERVO, COMPUTER = 0.3, 3.5   # W: each servo's own electronics; computer + 
 
 # Arms: joint origins from the CAD, metres. "r" (right seen from the front) is on the robot's left, +y; "l" is its mirror image
 ARMS = {"r": 1, "l": -1}
-SHOULDER, LIFT_H, UPPER, CLAW = (.093, .030, -.0035), .028, .048, (.036, .006, .014)
+SHOULDER, LIFT_H, UPPER, RISE, CLAW = (.093, .025, -.0035), .028, .056, .012, (.036, .006, .014)   # RISE: the elbow sits this far above the lift axis
 ARM_JOINTS = ["turn", "raise", "elbow", "grip"]
-ARM_LO, ARM_HI = R(np.array([-25, -45, -100, 8.])), R(np.array([40, 90, 120, 60.]))        # turn: + is outward; grip: + opens
+ARM_LO, ARM_HI = R(np.array([-15, -55, -105, 8.])), R(np.array([50, 55, 40, 60.]))        # turn and elbow: + is outward; grip: + opens
 TILT_A, TILT_B, SIDE = 0., np.radians(14), .0011                                           # the moving finger leans in, so the tips shut first and hook round a thing
-CARRY = R(np.array([0, 45, 60, 8.]))                                                       # claws up and shut, for walking
+CARRY = R(np.array([40, 20, -75, 8.]))                                                     # claws folded in front like a crab's, for walking
 # At 6 V: SC09 (stall 2.3, rated 0.7 kg.cm, 1.0 A, 0.10 s/60 deg); the lift and the claw are STS3032s (4.5, 1.5 kg.cm, 1.2 A, 0.09 s/60 deg)
 ARM_STALL, ARM_RATED = np.array([.226, .441, .226, .441]), np.array([.069, .147, .069, .147])
 ARM_FREE, ARM_KP = np.array([10.5, 11.6, 10.5, 11.6]), np.array([2.5, 5.0, 2.5, 1.5])
@@ -50,14 +50,14 @@ def _rgba(h):
 def arm(n, vis, hide, live):
     """One arm. Held still at CARRY unless live: walking doesn't use it, but does carry its weight."""
     s = ARMS[n]
-    ax = [f"0 0 {s}", "0 -1 0", "0 -1 0", f"0 0 {s}"]
+    ax = [f"0 0 {s}", "0 -1 0", f"0 0 {s}", f"0 0 {s}"]
 
     def at(j, pos):
         if live:
             return (f'pos="{pos}">', f'<joint name="{ARM_JOINTS[j]}_{n}" axis="{ax[j]}" range="{ARM_LO[j]:.4f} {ARM_HI[j]:.4f}" damping="{ARM_STALL[j] / ARM_FREE[j]:.5f}" '
                     f'armature=".0006" frictionloss="{.08 * ARM_STALL[j]:.4f}"/>')
         return f'pos="{pos}" axisangle="{ax[j]} {CARRY[j]:.5f}">', ""
-    b = [at(0, f"{SHOULDER[0]} {s * SHOULDER[1]} {SHOULDER[2]}"), at(1, f"0 0 {LIFT_H}"), at(2, f"{UPPER} 0 0"), at(3, f"{CLAW[0]} {s * CLAW[1]} {CLAW[2]}")]
+    b = [at(0, f"{SHOULDER[0]} {s * SHOULDER[1]} {SHOULDER[2]}"), at(1, f"0 0 {LIFT_H}"), at(2, f"{UPPER} 0 {RISE}"), at(3, f"{CLAW[0]} {s * CLAW[1]} {CLAW[2]}")]
     link = lambda k: _inertial(K[f"{k}_{n}"]) + vis(f"{k}_{n}")
     def grip_pad(name, x, y, z, face, tilt):
         """A soft pad as in grip_pad.part: base, end lip and raised sides. It faces +y or -y (outward or inward), with its tip leaning in by `tilt`."""
@@ -72,9 +72,10 @@ def arm(n, vis, hide, live):
     return f'''
   <body name="shoulder_{n}" {b[0][0]}{b[0][1]}{link("shoulder")}
    <body name="upper_{n}" {b[1][0]}{b[1][1]}{link("upper")}
-    <geom type="box" size=".024 .019 .008" pos=".024 0 0" {hide} class="arm"/>
+    <geom type="box" size=".020 .0195 .008" pos=".012 0 0" {hide} class="arm"/>
+    <geom type="box" size=".012 .0195 .019" pos=".034 0 .0123" {hide} class="arm"/>
     <body name="palm_{n}" {b[2][0]}{b[2][1]}{link("palm")}
-     <geom type="box" size=".018 .015 .009" pos=".008 {-s * .004} 0" {hide} class="arm"/>
+     <geom type="box" size=".018 .009 .017" pos=".008 0 0" {hide} class="arm"/>
      <geom type="box" size=".0095 .0185 .0125" pos=".036 0 -.0045" {hide} class="arm"/>
      <geom type="capsule" fromto=".047 {-s * .010} -.001 .072 {-s * .0075} 0" size=".0055" {hide} class="arm"/>
 {grip_pad("a", .064, -.0016, 0, 1, TILT_A)}

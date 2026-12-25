@@ -37,11 +37,11 @@ part "Belly deck" {
   }
   plugs = cut(plug_plan)
   // The arms' turning servos hang through these windows, bolted by their ears with M2 bolts and nuts
-  sketch arm_plan on deck.top { arm_windows = repeat(rect(12.5 mm, 23.7 mm), at: [[30 mm, -87.3 mm], [-30 mm, -87.3 mm]]) }
+  sketch arm_plan on deck.top { arm_windows = repeat(rect(12.5 mm, 23.7 mm), at: [[25 mm, -87.3 mm], [-25 mm, -87.3 mm]]) }
   arm_windows = cut(arm_plan)
-  arm_bolts = hole(deck.top.near([20 mm, -86 mm, -16 mm]), at: mirrored([[30 mm, -101.2 mm], [30 mm, -73.4 mm]], across: y), d: 2.3 mm)
+  arm_bolts = hole(deck.top.near([20 mm, -86 mm, -16 mm]), at: mirrored([[25 mm, -101.2 mm], [25 mm, -73.4 mm]], across: y), d: 2.3 mm)
   // Tool rail: a garden tool can still bolt on between the arms with M3 bolts and nuts
-  rail_holes = hole(deck.top.near([20 mm, -86 mm, -16 mm]), at: mirrored([[14 mm, -82 mm], [14 mm, -98 mm]], across: y), d: 3.4 mm)
+  rail_holes = hole(deck.top.near([20 mm, -86 mm, -16 mm]), at: mirrored([[10 mm, -82 mm], [10 mm, -98 mm]], across: y), d: 3.4 mm)
   // Battery strap slots
   sketch strap_plan on deck.top { straps = repeat(rect(3 mm, 16 mm, corner: 1 mm), at: mirrored([[24 mm, 32 mm]], across: both)) }
   straps = cut(strap_plan)
