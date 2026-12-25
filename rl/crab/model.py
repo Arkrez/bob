@@ -23,6 +23,17 @@ VOLTS, STALL, FREE, I_STALL, I_IDLE = 12.0, 2.94, 4.71, 2.7, .18   # I_IDLE: no-
 KP = 30.0                      # N.m/rad: full drive at about 6 degrees of error
 IDLE_SERVO, COMPUTER = 0.3, 3.5   # W: each servo's own electronics; computer + camera + converter loss (assumed, not measured)
 
+# Arms: joint origins from the CAD, metres. "r" (right seen from the front) is on the robot's left, +y; "l" is its mirror image
+ARMS = {"r": 1, "l": -1}
+SHOULDER, LIFT_H, UPPER, CLAW = (.093, .030, -.0035), .028, .048, (.036, .006, .014)
+ARM_JOINTS = ["turn", "raise", "elbow", "grip"]
+ARM_LO, ARM_HI = R(np.array([-25, -45, -100, 8.])), R(np.array([40, 90, 120, 60.]))        # turn: + is outward; grip: + opens
+TILT_A, TILT_B, SIDE = 0., np.radians(14), .0011                                           # the moving finger leans in, so the tips shut first and hook round a thing
+CARRY = R(np.array([0, 45, 60, 8.]))                                                       # claws up and shut, for walking
+# At 6 V: SC09 (stall 2.3, rated 0.7 kg.cm, 1.0 A, 0.10 s/60 deg); the lift and the claw are STS3032s (4.5, 1.5 kg.cm, 1.2 A, 0.09 s/60 deg)
+ARM_STALL, ARM_RATED = np.array([.226, .441, .226, .441]), np.array([.069, .147, .069, .147])
+ARM_FREE, ARM_KP = np.array([10.5, 11.6, 10.5, 11.6]), np.array([2.5, 5.0, 2.5, 1.5])
+
 
 def _inertial(b, c=None):
     I = np.array(b["inertia"])
@@ -34,7 +45,49 @@ def _rgba(h):
     return " ".join(f"{int(h[i:i + 2], 16) / 255:.3f}" for i in (1, 3, 5)) + " 1"
 
 
-def build(visual=False, terrain=True, scene=""):
+def arm(n, vis, hide, live):
+    """One arm. Held still at CARRY unless live: walking doesn't use it, but does carry its weight."""
+    s = ARMS[n]
+    ax = [f"0 0 {s}", "0 -1 0", "0 -1 0", f"0 0 {s}"]
+
+    def at(j, pos):
+        if live:
+            return (f'pos="{pos}">', f'<joint name="{ARM_JOINTS[j]}_{n}" axis="{ax[j]}" range="{ARM_LO[j]:.4f} {ARM_HI[j]:.4f}" damping="{ARM_STALL[j] / ARM_FREE[j]:.5f}" '
+                    f'armature=".0006" frictionloss="{.08 * ARM_STALL[j]:.4f}"/>')
+        return f'pos="{pos}" axisangle="{ax[j]} {CARRY[j]:.5f}">', ""
+    b = [at(0, f"{SHOULDER[0]} {s * SHOULDER[1]} {SHOULDER[2]}"), at(1, f"0 0 {LIFT_H}"), at(2, f"{UPPER} 0 0"), at(3, f"{CLAW[0]} {s * CLAW[1]} {CLAW[2]}")]
+    link = lambda k: _inertial(K[f"{k}_{n}"]) + vis(f"{k}_{n}")
+    def grip_pad(name, x, y, z, face, tilt):
+        """A soft pad as in grip_pad.part: base, end lip and raised sides. It faces +y or -y (outward or inward), with its tip leaning in by `tilt`."""
+        c, sn = np.cos(tilt), np.sin(tilt)
+        def box(tag, along, up, side, size):
+            px, py = x + along * c - up * sn, y + face * (up * c + along * sn)
+            return f'<geom {tag} type="box" size="{size}" pos="{px:.5f} {s * py:.5f} {z + side}" axisangle="0 0 1 {s * face * tilt:.5f}" {pad}/>'
+        return (box(f'name="pad_{name}_{n}"', 0, .00055, 0, ".013 .00055 .006") + box("", .0116, .00195, 0, ".0012 .00085 .006")
+                + "".join(box("", -.001, .0011 + SIDE / 2, k, f".010 {SIDE / 2} .0008") for k in (-.005, .005) if SIDE))
+
+    pad = 'class="pad"' + (f" {hide}" if visual_hidden(hide) else "")
+    return f'''
+  <body name="shoulder_{n}" {b[0][0]}{b[0][1]}{link("shoulder")}
+   <body name="upper_{n}" {b[1][0]}{b[1][1]}{link("upper")}
+    <geom type="box" size=".024 .019 .008" pos=".024 0 0" {hide} class="arm"/>
+    <body name="palm_{n}" {b[2][0]}{b[2][1]}{link("palm")}
+     <geom type="box" size=".018 .015 .009" pos=".008 {-s * .004} 0" {hide} class="arm"/>
+     <geom type="box" size=".0095 .0185 .0125" pos=".036 0 -.0045" {hide} class="arm"/>
+     <geom type="capsule" fromto=".047 {-s * .010} -.001 .072 {-s * .0075} 0" size=".0055" {hide} class="arm"/>
+{grip_pad("a", .064, -.0016, 0, 1, TILT_A)}
+     <site name="grip_{n}" pos=".064 0 0" size=".002" rgba="0 0 0 0"/>
+     <body name="thumb_{n}" {b[3][0]}{b[3][1]}{link("thumb")}
+      <geom type="capsule" fromto=".018 {s * .002} -.011 .037 {s * .001} -.014" size=".0055" {hide} class="arm"/>
+{grip_pad("b", .028, -.0044, -.014, -1, TILT_B)}
+     </body></body></body></body>'''
+
+
+def visual_hidden(hide):
+    return "0 0 0 0" in hide
+
+
+def build(visual=False, terrain=True, scene="", live=False):
     vis = lambda link: "".join(f'<geom type="mesh" mesh="{m}" rgba="{_rgba(c)}" class="vis"/>' for m, c in K[link]["visual"]) if visual else ""
     hide = 'rgba="0 0 0 0"' if visual else 'rgba=".94 .4 .25 1"'
     legs = act = sens = ""
@@ -63,9 +116,16 @@ def build(visual=False, terrain=True, scene=""):
     for n in LEGS:
         for j in ("yaw", "lift", "knee"):
             sens += f'<actuatorfrc actuator="{j}_{n}"/>'
-    meshes = "".join(f'<mesh name="{m}" file="{m}.stl" inertia="shell"/>' for l in ("base", "hip", "thigh", "shin") for m, _ in K[l]["visual"]) if visual else ""
-    ground = ('<geom name="floor" type="hfield" hfield="lawn" material="soil" friction=".8 .01 .001" contype="1" conaffinity="7" condim="3"/>' if terrain else
-              '<geom name="floor" type="plane" size="6 6 .1" material="soil" friction=".8 .01 .001" contype="1" conaffinity="7" condim="3"/>')
+    arms = "".join(arm(n, vis, hide, live) for n in ARMS)
+    if live:
+        for n in ARMS:
+            for j, k in enumerate(ARM_JOINTS):
+                top = ARM_RATED[j] if k == "grip" else ARM_STALL[j]          # the claw squeezes no harder than it can keep up
+                act += f'<position name="{k}_{n}" joint="{k}_{n}" kp="{ARM_KP[j]}" forcerange="{-top} {top}"/>'
+                sens += f'<actuatorfrc actuator="{k}_{n}"/>'
+    meshes = "".join(f'<mesh name="{m}" file="{m}.stl" inertia="shell"/>' for l in K if l != "total" for m, _ in K[l]["visual"]) if visual else ""
+    ground = ('<geom name="floor" type="hfield" hfield="lawn" material="soil" friction=".8 .01 .001" contype="1" conaffinity="15" condim="3"/>' if terrain else
+              '<geom name="floor" type="plane" size="6 6 .1" material="soil" friction=".8 .01 .001" contype="1" conaffinity="15" condim="3"/>')
     return f'''<mujoco model="crab">
  <compiler angle="radian" meshdir="{HERE / "mesh"}" autolimits="true"/>
  <option timestep="0.004" integrator="implicitfast" iterations="8" ls_iterations="10" cone="pyramidal"/>
@@ -74,6 +134,8 @@ def build(visual=False, terrain=True, scene=""):
   <default class="vis"><geom contype="0" conaffinity="0" group="1" mass="0"/></default>
   <default class="body"><geom contype="4" conaffinity="1" mass="0" condim="3"/></default>
   <default class="leg"><geom contype="2" conaffinity="3" mass="0" condim="3" friction=".3"/></default>
+  <default class="arm"><geom contype="8" conaffinity="9" mass="0" condim="3" friction=".4"/></default>
+  <default class="pad"><geom contype="8" conaffinity="9" mass="0" condim="4" friction="1 .02 .001" solref=".008 1" solimp=".9 .97 .001"/></default>
   <default class="foot"><geom contype="2" conaffinity="1" mass="0" condim="3" friction=".8 .01 .001" solref=".01 1"/></default></default>
  <asset>{meshes}<hfield name="lawn" nrow="101" ncol="101" size="2.5 2.5 .1 .05"/>
   <texture name="sky" type="skybox" builtin="gradient" rgb1=".78 .88 .95" rgb2=".95 .97 .98" width="256" height="256"/>
@@ -84,7 +146,8 @@ def build(visual=False, terrain=True, scene=""):
   <body name="base" pos="0 0 .07"><freejoint/>{_inertial(K["base"])}{vis("base")}
    <geom name="hull" type="box" size=".062 .056 .021" pos="0 0 -.0005" {hide} class="body"/>
    <geom type="ellipsoid" size=".074 .074 .045" pos="0 0 .025" {hide} class="body"/>
-   <geom type="cylinder" size=".028 .003" pos="0 0 -.0225" {hide} class="body"/>{legs}
+   <geom type="cylinder" size=".028 .003" pos="0 0 -.0225" {hide} class="body"/>
+   <geom type="box" size=".016 .037 .008" pos=".087 0 -.0235" {hide} class="body"/>{legs}{arms}
   </body></worldbody>
  <contact>{"".join(f'<exclude body1="base" body2="thigh_{n}"/>' for n in LEGS)}</contact>
  <actuator>{act}</actuator><sensor>{sens}</sensor></mujoco>'''

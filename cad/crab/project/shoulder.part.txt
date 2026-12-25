@@ -1,0 +1,40 @@
+partdown 3
+part "Shoulder" {
+  material "PETG"
+  color "#ff6f4a"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  param lift_h = 28 mm in 27..34 mm "Turning plate to lift axis"
+  param floor_t = 3 mm in 2.4..4 mm "Turning plate thickness"
+
+  // The plate that sits on the turning servo's horn
+  sketch floor_plan on xy {
+    disc = circle(d: 21 mm)
+    foot = rect(18 mm, 19.7 mm, center: [0, -5.85 mm], corner: 2 mm)
+    outline = disc + foot
+  }
+  plate = extrude(floor_plan, floor_t)
+  // A closed box around the lift servo, open on the side it slides in from
+  sketch box_plan on xz(-4 mm) { box = rect(18 mm, lift_h + 13 mm, center: [0, (lift_h + 13 mm) / 2], corner: 2 mm) }
+  box = extrude(box_plan, 19.7 mm)
+  // A short round boss carries the arm's inner side, so the servo doesn't hang it from one end
+  sketch peg_plan on xz(15.7 mm) { peg = circle(d: 8 mm, center: [0, lift_h]) }
+  peg = extrude(peg_plan, 3.4 mm)
+  sketch pocket_plan on xz(11.7 mm) { pocket = rect(12.5 mm, 23.7 mm, center: [0, lift_h - 5.7 mm]) }
+  pocket = cut(pocket_plan, depth: 15.7 mm)
+  // M3 bolt and trapped nut for the boss
+  peg_bolt = hole(peg.front, at: [0, lift_h], d: 3.3 mm, depth: 14 mm)
+  sketch nut_plan on xz(14.3 mm) { nut = move(ngon(6, across: 5.7 mm), by: [0, lift_h]) }
+  nut_trap = cut(nut_plan, depth: 2.6 mm)
+  // M2 bolts and nuts through the servo's ears
+  ear_bolts = hole(box.back, at: [[0, lift_h + 8.2 mm], [0, lift_h - 19.6 mm]], d: 2.3 mm, depth: 6 mm)
+  // M2 screws down into the metal horn
+  horn_screws = hole(place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0]), at: ring(center: [0, 0], d: 11 mm, count: 4, start: 45 deg), d: 2.3 mm, depth: 6 mm)
+  horn_middle = hole(place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0]), at: [0, 0], d: 5 mm, depth: 6 mm)
+
+  frame turn = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame lift = place(origin: [0, 0, lift_h], z: [0, -1, 0], x: [1, 0, 0])
+  frame servo = place(origin: [0, 11 mm, lift_h], z: [0, 1, 0], x: [0, 0, 1])
+  frame print_bed = place(plate.bottom, at: [0, 0])
+}

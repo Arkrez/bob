@@ -1,0 +1,18 @@
+partdown 3
+part "Grip pad" {
+  material "TPU" (density: 1210 kg/m3)
+  color "#ffe3c2"
+  made by print(walls: 3, infill: 30)
+  // Soft ridged pad, glued to each finger's flat face
+  sketch pad_plan on xy { pad = rect(26 mm, 12 mm, corner: 2 mm) }
+  pad = extrude(pad_plan, 1.1 mm)
+  sketch ridge_plan on pad.top { ridges = repeat(rect(1.2 mm, 8.6 mm), at: row(from: [-10 mm, 0], to: [8 mm, 0], count: 6)) }
+  ridges = extrude(ridge_plan, 0.4 mm)
+  // A lip near the fingertip stops things squeezing out of the claw
+  sketch lip_plan on pad.top { lip = rect(2.4 mm, 12 mm, center: [11.6 mm, 0], corner: 0.8 mm) }
+  lip = extrude(lip_plan, 1.7 mm)
+  // Raised sides make a shallow trough, so round things can't roll out sideways
+  sketch side_plan on pad.top { sides = repeat(rect(20 mm, 1.6 mm, corner: 0.6 mm), at: [[-1 mm, 5 mm], [-1 mm, -5 mm]]) }
+  sides = extrude(side_plan, 1.1 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

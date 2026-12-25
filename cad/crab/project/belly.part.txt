@@ -13,8 +13,9 @@ part "Belly deck" {
   sketch deck_plan on xy(-16 mm - thick) {
     wide = rect(122 mm, 87 mm, corner: 3 mm)
     long = rect(68 mm, 140 mm) & circle(r: 72 mm)
-    rail = rect(68 mm, 24 mm, center: [0, -74 mm], corner: 5 mm)
-    outline = wide + long + rail - repeat(circle(r: 10.9 mm), at: axes)
+    rail = rect(84 mm, 34 mm, center: [0, -89 mm], corner: 6 mm)
+    neck = rect(68 mm, 24 mm, center: [0, -72 mm], corner: 3 mm)
+    outline = wide + long + rail + neck - repeat(circle(r: 10.9 mm), at: axes)
   }
   deck = extrude(deck_plan, thick)
   // The charging coil hangs lowest, so it can rest on a pad
@@ -38,8 +39,12 @@ part "Belly deck" {
     mid_plugs = repeat(rect(12 mm, 13 mm, corner: 3 mm), at: [[39.5 mm, 0], [-39.5 mm, 0]])
   }
   plugs = cut(plug_plan)
-  // Tool rail: claws or a garden tool bolt on here with M3 bolts and nuts
-  rail_holes = hole(deck.top.near([28 mm, -78 mm, -16 mm]), at: [[-28 mm, -79 mm], [-16 mm, -79 mm], [16 mm, -79 mm], [28 mm, -79 mm]], d: 3.4 mm)
+  // The arms' turning servos hang through these windows, bolted by their ears with M2 bolts and nuts
+  sketch arm_plan on deck.top { arm_windows = repeat(rect(12.5 mm, 23.7 mm), at: [[30 mm, -87.3 mm], [-30 mm, -87.3 mm]]) }
+  arm_windows = cut(arm_plan)
+  arm_bolts = hole(deck.top.near([20 mm, -86 mm, -16 mm]), at: mirrored([[30 mm, -101.2 mm], [30 mm, -73.4 mm]], across: y), d: 2.3 mm)
+  // Tool rail: a garden tool can still bolt on between the arms with M3 bolts and nuts
+  rail_holes = hole(deck.top.near([20 mm, -86 mm, -16 mm]), at: mirrored([[14 mm, -82 mm], [14 mm, -98 mm]], across: y), d: 3.4 mm)
   // Battery strap slots
   sketch strap_plan on deck.top { straps = repeat(rect(3 mm, 16 mm, corner: 1 mm), at: mirrored([[24 mm, 32 mm]], across: both)) }
   straps = cut(strap_plan)

@@ -2,6 +2,9 @@ partdown 3
 assembly "Pocket crab robot" {
   param lift_deg = 25 deg in -40..80 deg "Thigh angle in the standing pose"
   param knee_deg = -105 deg in -130..-20 deg "Knee angle in the standing pose"
+  param raise_deg = 45 deg in -45..90 deg "Upper arm angle"
+  param elbow_deg = 60 deg in -100..120 deg "Elbow bend"
+  param open_deg = 25 deg in 4..60 deg "Claw opening"
 
   // Body
   use belly = part("belly.part")
@@ -17,11 +20,51 @@ assembly "Pocket crab robot" {
   joint battery_on = fixed(belly.center, battery.center, same_way: true)
   joint boards_on = fixed(belly.center, boards.center, same_way: true)
   joint shell_on = fixed(belly.center, shell.center, same_way: true)
-  use claw_r = part("claw.part")
-  use claw_l = part("claw.part", mirror: yz)
-  joint claw_r_on = fixed(belly.center, claw_r.center, same_way: true)
-  frame claw_l_at = place(origin: [0, 0, 0], z: [0, 0, 1], x: [-1, 0, 0])
-  joint claw_l_on = fixed(claw_l_at, claw_l.center, same_way: true)
+  // Two arms: turn, lift, elbow and an opening claw
+  use turn_servo_r = part("arm_servo.part")
+  use shoulder_r = part("shoulder.part")
+  use raise_servo_r = part("arm_servo.part")
+  use upper_arm_r = part("upper_arm.part")
+  use palm_r = part("palm.part")
+  use elbow_servo_r = part("arm_servo.part")
+  use claw_servo_r = part("arm_servo.part")
+  use thumb_r = part("thumb.part")
+  use palm_pad_r = part("grip_pad.part")
+  use thumb_pad_r = part("grip_pad.part")
+  frame turn_seat_r = place(origin: [30 mm, -93 mm, -9 mm], z: [0, 0, 1], x: [0, -1, 0])
+  frame turn_axis_r = place(origin: [30 mm, -93 mm, -3.5 mm], z: [0, 0, 1], x: [0, -1, 0])
+  joint turn_servo_r_on = fixed(turn_seat_r, turn_servo_r.hub, same_way: true)
+  joint turn_r = revolute(turn_axis_r, shoulder_r.turn, same_way: true, limit: -25..40 deg, at: 0 deg)
+  joint raise_servo_r_on = fixed(shoulder_r.servo, raise_servo_r.hub, same_way: true)
+  joint raise_r = revolute(shoulder_r.lift, upper_arm_r.shoulder, same_way: true, limit: -45..90 deg, at: raise_deg)
+  joint elbow_r = revolute(upper_arm_r.elbow, palm_r.elbow, same_way: true, limit: -100..120 deg, at: elbow_deg)
+  joint elbow_servo_r_on = fixed(palm_r.elbow_servo, elbow_servo_r.hub, same_way: true)
+  joint claw_servo_r_on = fixed(palm_r.claw_servo, claw_servo_r.hub, same_way: true)
+  joint grip_r = revolute(palm_r.claw_turn, thumb_r.turn, same_way: true, limit: 8..60 deg, at: open_deg)
+  joint palm_pad_r_on = fixed(palm_r.pad, palm_pad_r.seat, same_way: true)
+  joint thumb_pad_r_on = fixed(thumb_r.pad, thumb_pad_r.seat, same_way: true)
+  use turn_servo_l = part("arm_servo.part")
+  use shoulder_l = part("shoulder.part", mirror: xz)
+  use raise_servo_l = part("arm_servo.part", mirror: xz)
+  use upper_arm_l = part("upper_arm.part", mirror: xz)
+  use palm_l = part("palm.part", mirror: xz)
+  use elbow_servo_l = part("arm_servo.part", mirror: xz)
+  use claw_servo_l = part("arm_servo.part", mirror: xz)
+  use thumb_l = part("thumb.part", mirror: xz)
+  use palm_pad_l = part("grip_pad.part")
+  use thumb_pad_l = part("grip_pad.part")
+  frame turn_seat_l = place(origin: [-30 mm, -93 mm, -9 mm], z: [0, 0, 1], x: [0, -1, 0])
+  frame turn_axis_l = place(origin: [-30 mm, -93 mm, -3.5 mm], z: [0, 0, 1], x: [0, -1, 0])
+  joint turn_servo_l_on = fixed(turn_seat_l, turn_servo_l.hub, same_way: true)
+  joint turn_l = revolute(turn_axis_l, shoulder_l.turn, same_way: true, limit: -40..25 deg, at: 0 deg)
+  joint raise_servo_l_on = fixed(shoulder_l.servo, raise_servo_l.hub, same_way: true)
+  joint raise_l = revolute(shoulder_l.lift, upper_arm_l.shoulder, same_way: true, limit: -90..45 deg, at: -raise_deg)
+  joint elbow_l = revolute(upper_arm_l.elbow, palm_l.elbow, same_way: true, limit: -120..100 deg, at: -elbow_deg)
+  joint elbow_servo_l_on = fixed(palm_l.elbow_servo, elbow_servo_l.hub, same_way: true)
+  joint claw_servo_l_on = fixed(palm_l.claw_servo, claw_servo_l.hub, same_way: true)
+  joint grip_l = revolute(palm_l.claw_turn, thumb_l.turn, same_way: true, limit: -60..-8 deg, at: -open_deg)
+  joint palm_pad_l_on = fixed(palm_l.pad, palm_pad_l.seat, same_way: true)
+  joint thumb_pad_l_on = fixed(thumb_l.pad, thumb_pad_l.seat, same_way: true)
 
   // Face
   use cheek_r = part("blush.part")

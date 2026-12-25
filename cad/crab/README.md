@@ -1,59 +1,79 @@
 # Pocket crab
 
 A small six-legged crab for garden beds. The shell is 6 in (152 mm) across. "6x6 inches" was read as the **body**; with
-its legs in a walking stance the feet span about 12.7 in (320 mm). The computer model weighs 1.89 kg.
+its legs in a walking stance the feet span about 12.7 in (320 mm). It has two powered arms with claws that pick things
+up. The computer model weighs 2.12 kg.
 
 The live, editable design is the 3D Builds page <https://claude.ai/artifact/RRro4AxNGgFf9wYt8MaTry> (private to Devon).
 `project/` is a copy of its source and `stl/` holds the printed parts, already turned the way they should sit on the bed.
 Walking simulation and training: [`rl/crab`](../../rl/crab/README.md).
 
 An earlier version had googly eyes on stalks. Devon asked for them to go; that version is in commit 3adccf4.
+The version with fixed, decorative claws is in 0a8ad99.
 
 ## Print list
 
-Everything fits a 180 mm bed. The biggest part is the shell at 167 x 153 x 85 mm. Roughly 540 g of PETG in all.
+Everything fits a 180 mm bed. The biggest part is the shell at 167 x 153 x 85 mm. The longest is the belly deck at 176 mm, a tight fit on
+a 180 mm bed. Roughly 615 g of PETG in all.
 
 | File | Copies | Material |
 |---|---|---|
 | shell, belly_deck, top_deck, brain_tray, coil_cover | 1 each | PETG |
-| claw_left, claw_right | 1 each | PETG |
+| shoulder, upper_arm, claw_palm, claw_finger | 1 left and 1 right of each | PETG, 4 walls |
+| grip_pad | 4 | TPU, glued to the claw faces |
 | hip | 6 | PETG, 5 walls, 60% infill (this is the part that takes the stumble load) |
 | thigh, shin | 6 each | PETG, 4 walls |
 | foot | 6 | TPU |
 | cheek | 2 | PLA in pink |
 
-No screw threads into printed plastic. The shell closes with four M3 bolts into heat-set inserts, the claws and feet use
+No screw threads into printed plastic. The shell closes with four M3 bolts into heat-set inserts, the arms and feet use
 bolts and nuts, and the other screws go into the servos' metal horns or the threaded holes in their own cases.
 
 ## What to buy
 
-Only the servo price was looked up (December 2026). The rest are estimates.
+Only the servo prices were looked up (December 2026). The rest are estimates.
 
 | Item | Cost |
 |---|---|
 | 18 x Waveshare ST3215 bus servo, 12 V, 30 kg.cm ([product page](https://www.waveshare.com/st3215-servo.htm), $17 to $22 each) | $306 to $396 |
+| 4 x Feetech STS3032 for the arm lifts and claws, 6 V, 4.5 kg.cm ([shop page](https://aifitlab.com/products/feetech-sts3032-c036-servo-motor), ~$40 each) | ~$160 |
+| 4 x Waveshare SC09 for the arm turns and elbows, 6 V, 2.3 kg.cm ([product page](https://www.waveshare.com/sc09-servo.htm), $9 each) | ~$36 |
+| 6 V, 5 A converter for the arms | ~$10 |
 | 3-cell 21700 lithium pack, 5000 mAh (54 Wh), with a protection board rated for 10 A or more | ~$35 to $60 |
 | Pi Zero 2 W, camera and SD card (records what it sees) | ~$40 |
 | Bus servo adapter, IMU, 5 V converter, switch, 10 A fuse | ~$40 |
 | Qi receiver coil and 3-cell charger board (5 V in) | ~$25 |
 | Filament, inserts, bolts, wire | ~$30 |
-| **Total** | **~$475 to $590** |
+| **Total** | **~$680 to $800** |
 
 A wireless pad that delivers about 10 W needs roughly 5 to 7 hours for a full charge.
 
-## Tool rail
+## Arms
 
-The claws bolt to a rail under the face with four M3 bolts. Take them off and the same holes hold a garden tool. The
-simulator walks with up to 200 g there. No garden tool has been designed yet.
+Each arm has four servos: turn, lift, elbow and claw. It reaches about 11 cm from the shoulder and opens wide enough for
+things up to about 20 mm (0.8 in). The moving finger leans in 14 degrees, so the tips shut first and hook round what they
+hold. The soft pads have a lip at the tip and raised sides for the same reason.
+
+- **Lift:** about 75 g (2.6 oz) per arm if it is held up continuously. That is calculated from the servos' rated torque.
+- **Good for:** picking up stones, twigs, fallen fruit and seed pods. **Not for** pulling rooted weeds or anything heavier.
+- **Wiring:** the arm servos need their own 6 V supply with a shared ground. The leg servos run at 12 V, which would burn
+  out the arm servos. The SC09 and STS3032 use two different command formats on the same kind of bus, so the code must
+  address each in its own way.
+- Set a torque limit on the claw servos, because holding something keeps them pushing.
+
+The four M3 holes between the arms can still hold a small garden tool. No tool has been designed yet.
 
 ## Before printing or powering it
 
+- **Measure the arm servos too.** Their case, ears and horn sizes come from shop listings.
 - **Measure a real servo first.** The gap between the two horns (40 mm, `horn_span`) is a guess, and so are the camera's
   hole spacing and the board outlines. Print one hip and one thigh and try them on a servo before printing six.
-- Strength was estimated for one case only: the hip when 2.1 kg of robot lands on one foot at 1.7 g with a sideways drag.
-  The estimate is 2.4x margin for a typical print, but a poor print could break slightly below that load. The thigh,
-  shin and screws were not tested.
-- 18 stalled servos could ask for about 48 A. Use a protected pack and a fuse, and cap servo torque in software.
+- Strength was estimated for two cases only. An arm shoulder with 5 N down and 3 N sideways at the claw tip has about 3.6x
+  margin. The hip, when 2.3 kg of robot lands on one foot at 1.7 g with a sideways drag, has about 2.2x margin for a typical print, but a poor print could break at about 80% of that load. The claws,
+  thigh, shin and screws were not tested.
+- An arm can bump a front leg or the other arm if both are sent to the wrong place. Each joint was swept on its own and
+  found clear, but combinations were not.
+- 18 stalled leg servos could ask for about 48 A, and the arms add more. Use a protected pack and a fuse, and cap servo torque in software.
 - The charging coil sits near the lithium pack. Do not leave it charging unattended until its temperature has been checked.
 - It is not waterproof and the legs can pinch.
 - Someone qualified should look over the electrical side before it is used.

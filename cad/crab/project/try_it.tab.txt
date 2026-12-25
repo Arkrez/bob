@@ -5,7 +5,7 @@
  "physics": 8,
  "result": "simulated",
  "place": "garden",
- "about": "Walk the crab between the seedlings. The servos really carry it.",
+ "about": "Grab a fallen crabapple, then walk off with it. The servos really carry it.",
  "joints": {
   "yaw_fr": {
    "sound": "motor"
@@ -60,10 +60,40 @@
   },
   "knee_rl": {
    "sound": "motor"
+  },
+  "turn_r": {
+   "sound": "motor"
+  },
+  "turn_l": {
+   "sound": "motor"
+  },
+  "raise_r": {
+   "sound": "motor"
+  },
+  "raise_l": {
+   "sound": "motor"
+  },
+  "elbow_r": {
+   "sound": "motor"
+  },
+  "elbow_l": {
+   "sound": "motor"
+  },
+  "grip_r": {
+   "sound": "motor"
+  },
+  "grip_l": {
+   "sound": "motor"
   }
  },
  "design": {
-  "friction": 0.9
+  "friction": 0.9,
+  "hollow": [
+   "palm_r",
+   "thumb_r",
+   "palm_pad_r",
+   "thumb_pad_r"
+  ]
  },
  "props": {
   "seedling": {
@@ -191,6 +221,26 @@
     "30 deg"
    ]
   },
+  "crabapple": {
+   "model": "apple",
+   "size": [
+    "20 mm",
+    "20 mm",
+    "20 mm"
+   ],
+   "mass": "8 g",
+   "friction": 0.8,
+   "turn": [
+    0,
+    0,
+    "90 deg"
+   ],
+   "at": [
+    "30 mm",
+    "-176 mm",
+    "all.zmin"
+   ]
+  },
   "pebble": {
    "model": "stone",
    "size": [
@@ -287,7 +337,12 @@
    "a_rl": "atan2(-0.81915 * y_rl - 0.57358 * x_rl, -0.81915 * x_rl + 0.57358 * y_rl)",
    "r_rl": "sqrt(x_rl * x_rl + y_rl * y_rl) - 35 mm",
    "b_rl": "acos(clamp((r_rl * r_rl + z_B * z_B - 10600 mm2) / 9000 mm2, -1, 1))",
-   "c_rl": "atan2(z_B, r_rl) + atan2(90 mm * sin(b_rl), 50 mm + 90 mm * cos(b_rl))"
+   "c_rl": "atan2(z_B, r_rl) + atan2(90 mm * sin(b_rl), 50 mm + 90 mm * cos(b_rl))",
+   "beat": "mod(beat + dt / 0.5 s, 1)",
+   "low": "smooth(reach, 0.45 s)",
+   "dip": "smooth(down, 0.4 s)",
+   "gape": "smooth(open, 0.35 s)",
+   "hi": "smooth(wave, 0.3 s)"
   },
   "outputs": [
    {
@@ -397,16 +452,65 @@
     "to": "-b_rl",
     "speed": "270 deg/s",
     "most": "2.4 N·m"
+   },
+   {
+    "motor": "turn_r",
+    "to": "1 * (-8.5 deg * low + (0.0 deg) * dip)",
+    "speed": "300 deg/s",
+    "most": "0.2 N·m"
+   },
+   {
+    "motor": "raise_r",
+    "to": "1 * (45 deg + (-27.8 deg) * low + (-54.9 deg) * dip)",
+    "speed": "300 deg/s",
+    "most": "0.42 N·m"
+   },
+   {
+    "motor": "elbow_r",
+    "to": "1 * (60 deg + (-142.5 deg) * low + (62.9 deg) * dip)",
+    "speed": "300 deg/s",
+    "most": "0.2 N·m"
+   },
+   {
+    "motor": "grip_r",
+    "to": "1 * (8 deg + 50 deg * gape)",
+    "speed": "300 deg/s",
+    "most": "0.147 N·m"
+   },
+   {
+    "motor": "turn_l",
+    "to": "-1 * (-8.5 deg * 0 + (0.0 deg) * 0)",
+    "speed": "300 deg/s",
+    "most": "0.2 N·m"
+   },
+   {
+    "motor": "raise_l",
+    "to": "-1 * (45 deg + (-27.8 deg) * 0 + (-54.9 deg) * 0)",
+    "speed": "300 deg/s",
+    "most": "0.42 N·m"
+   },
+   {
+    "motor": "elbow_l",
+    "to": "-1 * (60 deg + (-142.5 deg) * 0 + (62.9 deg) * 0 + 18 deg * hi * sin(360 deg * beat))",
+    "speed": "300 deg/s",
+    "most": "0.2 N·m"
+   },
+   {
+    "motor": "grip_l",
+    "to": "-1 * (8 deg + 50 deg * hi)",
+    "speed": "300 deg/s",
+    "most": "0.147 N·m"
    }
   ]
  },
  "scenes": [
   {
    "title": "Garden walk",
-   "duration": "15 s",
+   "duration": "20 s",
    "expect": [
     "design stays upright",
-    "travel of design over 0.2 m"
+    "travel of design over 0.2 m",
+    "crabapple on palm_pad_r"
    ],
    "inputs": [
     "abs(hip_fr.reach - 35 mm) < 1 mm",
@@ -414,55 +518,97 @@
    ],
    "steps": [
     {
-     "t": "1 s",
+     "t": "0.5 s",
+     "for": "0.1 s",
+     "set": "open",
+     "to": 1,
+     "button": "Open the claw"
+    },
+    {
+     "t": "0.7 s",
+     "for": "0.1 s",
+     "set": "reach",
+     "to": 1,
+     "button": "Reach out"
+    },
+    {
+     "t": "2 s",
+     "for": "0.1 s",
+     "set": "down",
+     "to": 1,
+     "button": "Lower the claw"
+    },
+    {
+     "t": "3.4 s",
+     "for": "0.1 s",
+     "set": "open",
+     "to": 0,
+     "button": "Close the claw"
+    },
+    {
+     "t": "4.4 s",
+     "for": "0.1 s",
+     "set": "down",
+     "to": 0,
+     "button": "Lift"
+    },
+    {
+     "t": "4.8 s",
+     "for": "0.1 s",
+     "set": "reach",
+     "to": 0,
+     "button": "Hold it up"
+    },
+    {
+     "t": "6.2 s",
      "for": "0.2 s",
      "set": "side",
      "to": 1,
      "button": "Scuttle right"
     },
     {
-     "t": "4 s",
+     "t": "8.8 s",
      "for": "0.2 s",
      "set": "side",
      "to": 0
     },
     {
-     "t": "4.6 s",
-     "for": "0.2 s",
-     "set": "side",
-     "to": -1,
-     "button": "Scuttle left"
-    },
-    {
-     "t": "7.6 s",
-     "for": "0.2 s",
-     "set": "side",
-     "to": 0
-    },
-    {
-     "t": "8.2 s",
+     "t": "9.4 s",
      "for": "0.2 s",
      "set": "ahead",
      "to": 1,
      "button": "Walk forward"
     },
     {
-     "t": "10.799999999999999 s",
+     "t": "12.0 s",
      "for": "0.2 s",
      "set": "ahead",
      "to": 0
     },
     {
-     "t": "11.4 s",
+     "t": "12.6 s",
      "for": "0.2 s",
      "set": "twist",
      "to": 1,
      "button": "Spin around"
     },
     {
-     "t": "14.4 s",
+     "t": "15.6 s",
      "for": "0.2 s",
      "set": "twist",
+     "to": 0
+    },
+    {
+     "t": "16.4 s",
+     "for": "0.1 s",
+     "set": "wave",
+     "to": 1,
+     "button": "Wave"
+    },
+    {
+     "t": "18.6 s",
+     "for": "0.1 s",
+     "set": "wave",
      "to": 0
     }
    ]

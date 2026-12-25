@@ -1,0 +1,26 @@
+partdown 3
+part "Upper arm" {
+  material "PETG"
+  color "#f7805a"
+  made by print(walls: 4, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+
+  param length = 48 mm in 46..60 mm "Shoulder to elbow"
+  let side = formula(is: circle(r: 9.5 mm) + circle(r: 9.5 mm, center: [length, 0]) + rect(length, 15 mm, center: [length / 2, 0]))
+
+  // The outer side bolts to the two servo horns
+  sketch outer_plan on xz(-19.5 mm) { plate = side() }
+  outer = extrude(outer_plan, 3 mm)
+  // The inner side turns on the two round bosses
+  sketch inner_plan on xz(15.9 mm) { plate = side() }
+  inner = extrude(inner_plan, 3 mm)
+  sketch bridge_plan on xz(-19.5 mm) { bridge = rect(9 mm, 13 mm, center: [length / 2, 0], corner: 2 mm) }
+  bridge = extrude(bridge_plan, 38.4 mm)
+  horn_screws = hole(outer.back, at: [[3.9 mm, 3.9 mm], [-3.9 mm, 3.9 mm], [3.9 mm, -3.9 mm], [-3.9 mm, -3.9 mm], [-length + 3.9 mm, 3.9 mm], [-length - 3.9 mm, 3.9 mm], [-length + 3.9 mm, -3.9 mm], [-length - 3.9 mm, -3.9 mm]], d: 2.3 mm, depth: 3 mm)
+  horn_middles = hole(outer.back, at: [[0, 0], [-length, 0]], d: 5 mm, depth: 3 mm)
+  pivots = hole(inner.front, at: [[0, 0], [length, 0]], d: 8.4 mm, depth: 3 mm)
+
+  frame shoulder = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame elbow = place(origin: [length, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(outer.back, at: [0, 0])
+}

@@ -4,16 +4,16 @@
  "target": 2,
  "body": "hip_mr",
  "inputs": [
-  "(2.1 kg) * gravity * 1.7",
+  "(2.3 kg) * gravity * 1.7",
   "hip_mr.reach",
   "hip_mr.span"
  ],
  "partMaterial": "PETG",
  "madeFor": {
-  "loads": "source=d37oe2b2166136261;axis=z;parts=0l2yt,1,0 2gl5t,2,0 4h9r5,18,4 7n5jg,1,1 afa9j,5,0 b5gnn,1,0 blbdd,6,0 cie9w,6,0 hs7sk,18,2 lz916,1,1 rddzn,6,1 rvfg0,1,0 s550k,2,0 stak5,1,0 tp2r7,1,1;4h9r5:contact=-12,48.6,-12,-12,-12,22.6,0.4,0.4,10.1,47.4 -19.5,19.5,-19.5,-16,-12.4,14.9,-14.9,12.4,16,19.5 -31,23.5,-27.1,-16,-16,-16,16,16,16,18.1;7n5jg:contact=-12,48.6,-12,23.5 -19.5,19.5,-19.5,19.5 -31,23.5,-12.6,23.5;hs7sk:contact=-12,48.6,-9.9,21.8,9.9,48.2 -19.5,19.5,-19.5,-9.9,9.9,19.5 -31,23.5,-25.2,-5.2,21.2,23.5;lz916:contact=-12,48.6,-12,1 -19.5,19.5,-19.5,19.5 -31,23.5,-25.5,-16;rddzn:contact=-12,48.6,17.4,48.6 -19.5,19.5,-19.5,19.5 -31,23.5,-7.9,23.5;tp2r7:contact=-12,48.6,-12,1 -19.5,19.5,-19.5,19.5 -31,23.5,-15.9,19;7n5jg:material=PETG;hs7sk:material=360 brass;lz916:material=PETG;(2.1 kg) * gravity * 1.7 @  @ (((2100)*9806.65*1.7)/1000000)=35.00974;hip_mr.reach @ hip_mr.reach:mm1:35 @ hip_mr.reach=35;hip_mr.span @ hip_mr.span:mm1:40 @ hip_mr.span=40;4h9r5:layout=26000,102.2,-60,0,4.1,60.6,39,54.5;#=1ddoqw4",
+  "loads": "source=dafxg8q2166136261;axis=z;parts=03b7a,4,0 0k3wg,2,0 0l2yt,1,0 4h9r5,18,4 593pm,2,0 7n5jg,1,1 afa9j,5,0 b5gnn,1,0 blbdd,6,0 cie9w,6,0 hs7sk,18,2 lz916,1,1 pl2ht,2,0 rddzn,6,1 rvfg0,1,0 s550k,2,0 sllga,8,0 stak5,1,0 svprk,2,0 tp2r7,1,1;4h9r5:contact=-12,48.6,-12,-12,-12,22.6,0.4,0.4,10.1,47.4 -19.5,19.5,-19.5,-16,-12.4,14.9,-14.9,12.4,16,19.5 -31,23.5,-27.1,-16,-16,-16,16,16,16,18.1;7n5jg:contact=-12,48.6,-12,23.5 -19.5,19.5,-19.5,19.5 -31,23.5,-12.6,23.5;hs7sk:contact=-12,48.6,-9.9,21.8,9.9,48.2 -19.5,19.5,-19.5,-9.9,9.9,19.5 -31,23.5,-25.2,-5.2,21.2,23.5;lz916:contact=-12,48.6,-12,1 -19.5,19.5,-19.5,19.5 -31,23.5,-25.5,-16;rddzn:contact=-12,48.6,17.4,48.6 -19.5,19.5,-19.5,19.5 -31,23.5,-7.9,23.5;tp2r7:contact=-12,48.6,-12,1 -19.5,19.5,-19.5,19.5 -31,23.5,-15.9,19;7n5jg:material=PETG;hs7sk:material=360 brass;lz916:material=PETG;(2.3 kg) * gravity * 1.7 @  @ (((2300)*9806.65*1.7)/1000000)=38.344;hip_mr.reach @ hip_mr.reach:mm1:35 @ hip_mr.reach=35;hip_mr.span @ hip_mr.span:mm1:40 @ hip_mr.span=40;4h9r5:layout=26000,102.2,-60,0,4.1,60.6,39,54.5;#=1ic4zo7",
   "touches": "0=1;0:7n5jg=1;0:hs7sk=1;1=1;1:lz916=0.75;1:hs7sk=1;2=0.99;2:4h9r5=0.99;3=0.99;3:4h9r5=0.99",
   "strength": "formed=",
-  "answer": "source=dfooo7g2166136261;axis=z;solid=143789508;strength=1015365931;up=[0,0,1];asked=2038859848;seconds=18",
+  "answer": "source=dafxg8q2166136261;axis=z;solid=143789508;strength=1015365931;up=[0,0,1];asked=1215491756;seconds=12",
   "edges": "1x6to7h=x 95~95 21~47.1 near max:47.1 max:47.1,y 0~0 16.1~16.1 near min:16.1 min:16.1,z -56~-56 -28~3.5 near min:-28 min:-28;fmz237=x 95~95 21~47.1 near max:47.1 max:47.1,y 0~0 -16.1~-16.1 near min:-16.1 min:-16.1,z -56~-56 -28~3.5 near min:-28 min:-28"
  },
  "partBox": [
@@ -50,7 +50,7 @@
     "cheek_a flat [0,-1,0] from [22.5,16.1,-27.6] to [48.6,16.1,3.5] 0t7z-lpm3-62-@pwta"
    ],
    "through": ["96.5 mm",0,"-55.6 mm"],
-   "force": [0,"4.4 N","17.5 N"]
+   "force": [0,"4.8 N","19.2 N"]
   },
   {
    "name": "Foot, far side",
@@ -58,7 +58,7 @@
     "cheek_b flat [0,1,0] from [22.5,-16.1,-27.6] to [48.6,-16.1,3.5] 0t7z-lpm3-62-@gtpa"
    ],
    "through": ["96.5 mm",0,"-55.6 mm"],
-   "force": [0,"4.4 N","17.5 N"]
+   "force": [0,"4.8 N","19.2 N"]
   }
  ]
 }

@@ -50,7 +50,9 @@ def stl(path, tris):
 def main(src):
     d = json.load(open(src))
     shapes = {k: arrays(s) for k, s in d["shapes"].items()}
-    links = {"base": [], "hip": [], "thigh": [], "shin": []}
+    links = {"base": [], "hip": [], "thigh": [], "shin": []} | {f"{p}_{a}": [] for a in "rl" for p in ("shoulder", "upper", "palm", "thumb")}
+    arm = {"shoulder": "shoulder", "raise_servo": "shoulder", "upper_arm": "upper", "palm": "palm", "elbow_servo": "palm", "claw_servo": "palm",
+           "palm_pad": "palm", "thumb": "thumb", "thumb_pad": "thumb"}
     where = {"hip": "hip", "lift_servo": "hip", "yaw_horns": "hip", "thigh": "thigh", "lift_horns": "thigh", "knee_horns": "thigh",
              "shin": "shin", "knee_servo": "shin", "foot": "shin"}
     M = {}
@@ -63,10 +65,16 @@ def main(src):
         if leg in ("fr", "fl", "mr", "ml", "rr", "rl") and part in where:
             if leg == LEG:
                 links[where[part]].append((b, T))
+        elif leg in ("r", "l") and part in arm:
+            links[f"{arm[part]}_{leg}"].append((b, T))
         else:
             links["base"].append((b, T))
     # link frames in CAD mm: the joint's point, x outward along the leg
     frame = {"base": np.eye(4), "hip": M["hip_" + LEG], "thigh": M["thigh_" + LEG], "shin": M["shin_" + LEG]}
+    # arm link frames: x along the arm, y to the robot's left, z up. The CAD's right-hand arm ("r", seen from the front) is at the robot's left
+    for link, part in (("shoulder", "shoulder"), ("upper", "upper_arm"), ("palm", "palm"), ("thumb", "thumb")):
+        frame[link + "_r"] = M[part + "_r"]
+        frame[link + "_l"] = np.diag([-1, 1, 1, 1]) @ M[part + "_r"] @ np.diag([1, -1, 1, 1])
     out, mesh = {}, HERE / "mesh"
     mesh.mkdir(exist_ok=True)
     for old in mesh.glob("*.stl"):
@@ -95,8 +103,8 @@ def main(src):
             stl(mesh / f"{link}_{i}.stl", np.concatenate(t))
             vis.append([f"{link}_{i}", k])
         out[link] = dict(mass=m, com=c.tolist(), inertia=I.tolist(), visual=vis)
-        print(f"{link:6s} {m * 1000:7.1f} g  com {np.round(c * 1000, 1)} mm")
-    out["total"] = out["base"]["mass"] + 6 * sum(out[k]["mass"] for k in ("hip", "thigh", "shin"))
+        print(f"{link:10s} {m * 1000:7.1f} g  com {np.round(c * 1000, 1)} mm")
+    out["total"] = out["base"]["mass"] + 6 * sum(out[k]["mass"] for k in ("hip", "thigh", "shin")) + sum(v["mass"] for k, v in out.items() if k[-2:] in ("_r", "_l"))
     print("total", round(out["total"], 3), "kg")
     json.dump(out, open(HERE / "links.json", "w"), indent=1)
 

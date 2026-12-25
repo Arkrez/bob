@@ -1,0 +1,48 @@
+partdown 3
+part "Claw palm" {
+  material "PETG"
+  color "#ff6f4a"
+  made by print(walls: 4, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+
+  // A chunky crab claw: a hollow palm with the fixed finger
+  palm_body = sculpt([
+    slab(rect(41 mm, 18.4 mm, center: [8.5 mm, 0], corner: 2 mm), 19.7 mm, on: xz, round: 1 mm, at: [0, -5.85 mm, 0]),
+    slab(rect(20 mm, 38 mm, corner: 7 mm), 25 mm, on: xy, round: 6 mm, at: [36 mm, 0, -4.5 mm], blend: 3 mm),
+    limb([[42 mm, -11 mm, -3 mm], [56 mm, -12 mm, -1 mm], [70 mm, -9 mm, 0], [80 mm, -4 mm, 0]], d: [[18 mm, 17 mm, 20 mm], [15 mm, 15 mm, 17 mm], [12 mm, 11 mm, 13 mm], [6 mm, 6 mm, 8 mm]], blend: 5 mm),
+    limb([[0, -15 mm, 0], [0, -18.6 mm, 0]], d: 1 mm, blend: 0.1 mm)
+  ], blend: 2 mm, detail: 0.5 mm)
+  // Flat inside face for the grip pad
+  sketch finger_face on xy(-20 mm) { side = rect(50 mm, 30 mm, center: [71.4 mm, 13.4 mm]) }
+  finger_flat = cut(finger_face, depth: 45 mm, from: -45 mm)
+  // Boss that the upper arm's inner side turns on
+  sketch peg_plan on xz(13 mm) { peg = circle(d: 8 mm) }
+  peg = extrude(peg_plan, 6.1 mm)
+  // Elbow servo slides in from the outer side
+  sketch elbow_plan on xz(11.7 mm) { pocket = rect(23.7 mm, 12.5 mm, center: [5.7 mm, 0]) }
+  elbow_pocket = cut(elbow_plan, depth: 15.7 mm)
+  sketch horn_plan on xz(-4 mm) { room = rect(42 mm, 40 mm, center: [6 mm, 0]) }
+  horn_room = cut(horn_plan, depth: 20 mm)
+  peg_bolt = hole(place(origin: [0, -19.1 mm, 0], z: [0, -1, 0], x: [1, 0, 0]), at: [0, 0], d: 3.3 mm, depth: 9 mm)
+  sketch nut_plan on xz(14.3 mm) { nut = ngon(6, across: 5.7 mm) }
+  nut_trap = cut(nut_plan, depth: 2.6 mm)
+  elbow_bolts = hole(place(origin: [0, 4 mm, 0], z: [0, 1, 0], x: [1, 0, 0]), at: [[-8.2 mm, 0], [19.6 mm, 0]], d: 2.3 mm, depth: 8 mm)
+  // Claw servo drops in from the top, and bolts through its ears
+  sketch ear_plan on xy(9 mm) { ear_seat = rect(12.6 mm, 32.6 mm, center: [36 mm, 0.3 mm]) }
+  ear_seat = cut(ear_plan, depth: 7.5 mm)
+  sketch claw_plan on xy(9 mm) { pocket = rect(12.5 mm, 23.7 mm, center: [36 mm, 0.3 mm]) }
+  claw_pocket = cut(claw_plan, depth: 23.2 mm)
+  claw_bolts = hole(place(origin: [36 mm, 0, 1.5 mm], z: [0, 0, 1], x: [1, 0, 0]), at: [[0, 14.2 mm], [0, -13.6 mm]], d: 2.3 mm)
+  sketch claw_nuts on xy(-8 mm) { nuts = move(ngon(6, across: 4.3 mm), by: [36 mm, 14.2 mm]) + move(ngon(6, across: 4.3 mm), by: [36 mm, -13.6 mm]) }
+  claw_nut_traps = cut(claw_nuts, depth: 14 mm)
+  // Wires pass from the claw servo back past the elbow
+  sketch wire_plan on yz(18 mm) { wire = rect(8 mm, 5 mm, center: [-7 mm, 0], corner: 1 mm) }
+  wire_way = cut(wire_plan, depth: 14 mm, from: -14 mm)
+
+  frame elbow = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame elbow_servo = place(origin: [0, 11 mm, 0], z: [0, 1, 0], x: [-1, 0, 0])
+  frame claw_servo = place(origin: [36 mm, 6 mm, 8.5 mm], z: [0, 0, 1], x: [0, 1, 0])
+  frame claw_turn = place(origin: [36 mm, 6 mm, 14 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame pad = place(origin: [64 mm, -1.6 mm, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame print_bed = place(origin: [30 mm, 0, -17 mm], z: [0, 0, -1], x: [1, 0, 0])
+}

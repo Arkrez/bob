@@ -106,8 +106,8 @@ class CrabEnv(VecEnv):
             m.opt.gravity[:] = 9.81 * self.grav[i]
             if self.randomize:
                 m.body_mass[:] = b.body_mass * r.uniform(.92, 1.12, b.nbody)
-                load = r.uniform(0, .20)
-                m.body_ipos[1] = b.body_ipos[1] + r.uniform(-.006, .006, 3) + [.10 * load / 1.0, 0, 0]       # a tool on the front rail
+                load = r.uniform(0, .16)                                    # something held in the claws
+                m.body_ipos[1] = b.body_ipos[1] + r.uniform(-.006, .006, 3) + [.13 * load, 0, 0]
                 m.body_mass[1] += load
                 m.geom_friction[:, 0] = b.geom_friction[:, 0] * r.uniform(.5, 1.2)
                 s = r.uniform(.75, 1.1)                                                                      # battery sag, servo spread
@@ -117,7 +117,7 @@ class CrabEnv(VecEnv):
                 m.dof_frictionloss[6:] = b.dof_frictionloss[6:] * r.uniform(.6, 1.6)
             elif self.payload:
                 m.body_mass[1] = b.body_mass[1] + self.payload
-                m.body_ipos[1] = b.body_ipos[1] + [.10 * self.payload, 0, 0]
+                m.body_ipos[1] = b.body_ipos[1] + [.13 * self.payload, 0, 0]
             self.noise[i] = r.normal(0, [.015, .015, .015, .02, .02, .02]) if self.randomize else 0
             yaw = r.uniform(-np.pi, np.pi) if self.command is None else 0
             self.state[i] = 0

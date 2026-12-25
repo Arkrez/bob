@@ -56,7 +56,7 @@ def hour(policy, seed=2024):
 
 
 def watts(motor):
-    return motor + 18 * M.IDLE_SERVO + M.COMPUTER
+    return motor + 26 * M.IDLE_SERVO + M.COMPUTER
 
 
 def run(policy, command, robots=48, seconds=12., seed=999, **kw):

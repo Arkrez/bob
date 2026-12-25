@@ -1,0 +1,22 @@
+partdown 3
+part "Arm servo" {
+  material "Servo" (density: 1500 kg/m3)
+  mass 21 g
+  color "#3b4048"
+  bought
+  designation "Feetech STS3032 for the lift and the claw, Waveshare SC09 for the turn and the elbow, 6 V"
+
+  // rough: case and ear outlines are from shop listings; measure a real servo before printing
+  sketch case_plan on xy(-22.5 mm) { case = rect(23.2 mm, 12 mm, center: [-5.7 mm, 0], corner: 1 mm) }
+  case = extrude(case_plan, 22.5 mm)
+  // Ears that the printed parts bolt to
+  sketch ear_plan on xy(-7 mm) { ears = rect(32 mm, 12 mm, center: [-5.7 mm, 0], corner: 1 mm) - circle(d: 2.2 mm, center: [8.2 mm, 0]) - circle(d: 2.2 mm, center: [-19.6 mm, 0]) }
+  ears = extrude(ear_plan, 2.5 mm)
+  sketch boss_plan on xy { boss = circle(d: 11 mm) }
+  boss = extrude(boss_plan, 2 mm)
+  // Metal disc horn with four M2 screws
+  sketch horn_plan on xy(2 mm) { horn = circle(d: 16 mm) }
+  horn = extrude(horn_plan, 3.5 mm)
+  color horn "#c9ccd1"
+  frame hub = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

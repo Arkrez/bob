@@ -6,17 +6,20 @@
   <default class="vis"><geom contype="0" conaffinity="0" group="1" mass="0"/></default>
   <default class="body"><geom contype="4" conaffinity="1" mass="0" condim="3"/></default>
   <default class="leg"><geom contype="2" conaffinity="3" mass="0" condim="3" friction=".3"/></default>
+  <default class="arm"><geom contype="8" conaffinity="9" mass="0" condim="3" friction=".4"/></default>
+  <default class="pad"><geom contype="8" conaffinity="9" mass="0" condim="4" friction="1 .02 .001" solref=".008 1" solimp=".9 .97 .001"/></default>
   <default class="foot"><geom contype="2" conaffinity="1" mass="0" condim="3" friction=".8 .01 .001" solref=".01 1"/></default></default>
  <asset><hfield name="lawn" nrow="101" ncol="101" size="2.5 2.5 .1 .05"/>
   <texture name="sky" type="skybox" builtin="gradient" rgb1=".78 .88 .95" rgb2=".95 .97 .98" width="256" height="256"/>
   <texture name="soil" type="2d" builtin="flat" mark="random" markrgb=".52 .43 .33" random=".25" rgb1=".44 .35 .26" width="512" height="512"/>
   <material name="soil" texture="soil" texrepeat="6 6" texuniform="false" specular="0" shininess="0"/></asset>
  <worldbody><light pos=".6 -.8 2" dir="-.25 .35 -1" directional="true" diffuse=".75 .72 .66" castshadow="true"/>
-  <geom name="floor" type="plane" size="6 6 .1" material="soil" friction=".8 .01 .001" contype="1" conaffinity="7" condim="3"/>
-  <body name="base" pos="0 0 .07"><freejoint/><inertial pos="0.002407 -0.000094 0.007432" mass="0.87512" fullinertia="1.3784e-03 1.4448e-03 2.1268e-03 -6.7207e-07 -7.9831e-07 2.1497e-06"/>
+  <geom name="floor" type="plane" size="6 6 .1" material="soil" friction=".8 .01 .001" contype="1" conaffinity="15" condim="3"/>
+  <body name="base" pos="0 0 .07"><freejoint/><inertial pos="0.003896 -0.000092 0.005853" mass="0.89320" fullinertia="1.3900e-03 1.5536e-03 2.2144e-03 -7.9431e-07 1.2239e-04 2.2776e-06"/>
    <geom name="hull" type="box" size=".062 .056 .021" pos="0 0 -.0005" rgba=".94 .4 .25 1" class="body"/>
    <geom type="ellipsoid" size=".074 .074 .045" pos="0 0 .025" rgba=".94 .4 .25 1" class="body"/>
    <geom type="cylinder" size=".028 .003" pos="0 0 -.0225" rgba=".94 .4 .25 1" class="body"/>
+   <geom type="box" size=".016 .037 .008" pos=".087 0 -.0235" rgba=".94 .4 .25 1" class="body"/>
   <body name="hip_LF" pos="0.05 0.048 0" quat="0.88701083 0 0 0.46174861"><inertial pos="0.029184 0.000000 -0.005212" mass="0.07432" fullinertia="2.4248e-05 2.9666e-05 1.9795e-05 -1.4588e-21 1.7984e-06 3.1763e-09"/>
    <joint name="yaw_LF" axis="0 0 1" range="-0.2094 0.3491"/>
    <geom type="box" size=".0145 .0195 .0245" pos="0.035 0 -.0065" rgba=".94 .4 .25 1" class="body"/>
@@ -95,6 +98,32 @@
      <geom name="foot_RR" type="sphere" size="0.0055" pos="0.09 0 0" rgba="1 .95 .86 1" class="foot"/>
      <site name="foot_RR" pos="0.09 0 0" size=".0075" rgba="0 0 0 0"/>
     </body></body></body>
+  <body name="shoulder_r" pos="0.093 0.03 -0.0035" axisangle="0 0 1 0.00000"><inertial pos="-0.000000 -0.000750 0.021929" mass="0.02963" fullinertia="4.6860e-06 3.2428e-06 2.5435e-06 -2.5312e-13 -3.5976e-13 -2.9179e-07"/>
+   <body name="upper_r" pos="0 0 0.028" axisangle="0 -1 0 0.78540"><inertial pos="0.024000 0.000521 -0.000000" mass="0.00807" fullinertia="1.9677e-06 1.8557e-06 3.5156e-06 -1.1106e-14 4.0250e-23 8.5217e-23"/>
+    <geom type="box" size=".024 .019 .008" pos=".024 0 0" rgba=".94 .4 .25 1" class="arm"/>
+    <body name="palm_r" pos="0.048 0 0" axisangle="0 -1 0 1.04720"><inertial pos="0.024266 -0.000971 -0.001069" mass="0.06291" fullinertia="7.1733e-06 2.6509e-05 2.8838e-05 1.6355e-06 8.8653e-07 -1.7556e-07"/>
+     <geom type="box" size=".018 .015 .009" pos=".008 -0.004 0" rgba=".94 .4 .25 1" class="arm"/>
+     <geom type="box" size=".0095 .0185 .0125" pos=".036 0 -.0045" rgba=".94 .4 .25 1" class="arm"/>
+     <geom type="capsule" fromto=".047 -0.01 -.001 .072 -0.0075 0" size=".0055" rgba=".94 .4 .25 1" class="arm"/>
+<geom name="pad_a_r" type="box" size=".013 .00055 .006" pos="0.06400 -0.00105 0" axisangle="0 0 1 0.00000" class="pad"/><geom  type="box" size=".0012 .00085 .006" pos="0.07560 0.00035 0" axisangle="0 0 1 0.00000" class="pad"/><geom  type="box" size=".010 0.00055 .0008" pos="0.06300 0.00005 -0.005" axisangle="0 0 1 0.00000" class="pad"/><geom  type="box" size=".010 0.00055 .0008" pos="0.06300 0.00005 0.005" axisangle="0 0 1 0.00000" class="pad"/>
+     <site name="grip_r" pos=".064 0 0" size=".002" rgba="0 0 0 0"/>
+     <body name="thumb_r" pos="0.036 0.006 0.014" axisangle="0 0 1 0.13963"><inertial pos="0.021201 0.002403 -0.007002" mass="0.00681" fullinertia="5.1998e-07 1.4076e-06 1.2198e-06 7.2538e-08 4.6743e-07 -4.1817e-08"/>
+      <geom type="capsule" fromto=".018 0.002 -.011 .037 0.001 -.014" size=".0055" rgba=".94 .4 .25 1" class="arm"/>
+<geom name="pad_b_r" type="box" size=".013 .00055 .006" pos="0.02787 -0.00493 -0.014" axisangle="0 0 1 -0.24435" class="pad"/><geom  type="box" size=".0012 .00085 .006" pos="0.03878 -0.00910 -0.014" axisangle="0 0 1 -0.24435" class="pad"/><geom  type="box" size=".010 0.00055 .0008" pos="0.02663 -0.00576 -0.019" axisangle="0 0 1 -0.24435" class="pad"/><geom  type="box" size=".010 0.00055 .0008" pos="0.02663 -0.00576 -0.009000000000000001" axisangle="0 0 1 -0.24435" class="pad"/>
+     </body></body></body></body>
+  <body name="shoulder_l" pos="0.093 -0.03 -0.0035" axisangle="0 0 -1 0.00000"><inertial pos="0.000000 0.000750 0.021929" mass="0.02963" fullinertia="4.6860e-06 3.2428e-06 2.5435e-06 -2.5312e-13 3.5986e-13 2.9179e-07"/>
+   <body name="upper_l" pos="0 0 0.028" axisangle="0 -1 0 0.78540"><inertial pos="0.024000 -0.000521 -0.000000" mass="0.00807" fullinertia="1.9677e-06 1.8557e-06 3.5156e-06 1.1106e-14 3.5219e-23 -3.2074e-23"/>
+    <geom type="box" size=".024 .019 .008" pos=".024 0 0" rgba=".94 .4 .25 1" class="arm"/>
+    <body name="palm_l" pos="0.048 0 0" axisangle="0 -1 0 1.04720"><inertial pos="0.024266 0.000971 -0.001069" mass="0.06291" fullinertia="7.1732e-06 2.6509e-05 2.8837e-05 -1.6356e-06 8.8645e-07 1.7556e-07"/>
+     <geom type="box" size=".018 .015 .009" pos=".008 0.004 0" rgba=".94 .4 .25 1" class="arm"/>
+     <geom type="box" size=".0095 .0185 .0125" pos=".036 0 -.0045" rgba=".94 .4 .25 1" class="arm"/>
+     <geom type="capsule" fromto=".047 0.01 -.001 .072 0.0075 0" size=".0055" rgba=".94 .4 .25 1" class="arm"/>
+<geom name="pad_a_l" type="box" size=".013 .00055 .006" pos="0.06400 0.00105 0" axisangle="0 0 1 -0.00000" class="pad"/><geom  type="box" size=".0012 .00085 .006" pos="0.07560 -0.00035 0" axisangle="0 0 1 -0.00000" class="pad"/><geom  type="box" size=".010 0.00055 .0008" pos="0.06300 -0.00005 -0.005" axisangle="0 0 1 -0.00000" class="pad"/><geom  type="box" size=".010 0.00055 .0008" pos="0.06300 -0.00005 0.005" axisangle="0 0 1 -0.00000" class="pad"/>
+     <site name="grip_l" pos=".064 0 0" size=".002" rgba="0 0 0 0"/>
+     <body name="thumb_l" pos="0.036 -0.006 0.014" axisangle="0 0 -1 0.13963"><inertial pos="0.021201 -0.002403 -0.007002" mass="0.00681" fullinertia="5.1998e-07 1.4076e-06 1.2198e-06 -7.2544e-08 4.6743e-07 4.1817e-08"/>
+      <geom type="capsule" fromto=".018 -0.002 -.011 .037 -0.001 -.014" size=".0055" rgba=".94 .4 .25 1" class="arm"/>
+<geom name="pad_b_l" type="box" size=".013 .00055 .006" pos="0.02787 0.00493 -0.014" axisangle="0 0 1 0.24435" class="pad"/><geom  type="box" size=".0012 .00085 .006" pos="0.03878 0.00910 -0.014" axisangle="0 0 1 0.24435" class="pad"/><geom  type="box" size=".010 0.00055 .0008" pos="0.02663 0.00576 -0.019" axisangle="0 0 1 0.24435" class="pad"/><geom  type="box" size=".010 0.00055 .0008" pos="0.02663 0.00576 -0.009000000000000001" axisangle="0 0 1 0.24435" class="pad"/>
+     </body></body></body></body>
   </body></worldbody>
  <contact><exclude body1="base" body2="thigh_LF"/><exclude body1="base" body2="thigh_LM"/><exclude body1="base" body2="thigh_LR"/><exclude body1="base" body2="thigh_RF"/><exclude body1="base" body2="thigh_RM"/><exclude body1="base" body2="thigh_RR"/></contact>
  <actuator><position name="yaw_LF" joint="yaw_LF" kp="30.0" forcerange="-2.94 2.94"/><position name="lift_LF" joint="lift_LF" kp="30.0" forcerange="-2.94 2.94"/><position name="knee_LF" joint="knee_LF" kp="30.0" forcerange="-2.94 2.94"/><position name="yaw_LM" joint="yaw_LM" kp="30.0" forcerange="-2.94 2.94"/><position name="lift_LM" joint="lift_LM" kp="30.0" forcerange="-2.94 2.94"/><position name="knee_LM" joint="knee_LM" kp="30.0" forcerange="-2.94 2.94"/><position name="yaw_LR" joint="yaw_LR" kp="30.0" forcerange="-2.94 2.94"/><position name="lift_LR" joint="lift_LR" kp="30.0" forcerange="-2.94 2.94"/><position name="knee_LR" joint="knee_LR" kp="30.0" forcerange="-2.94 2.94"/><position name="yaw_RF" joint="yaw_RF" kp="30.0" forcerange="-2.94 2.94"/><position name="lift_RF" joint="lift_RF" kp="30.0" forcerange="-2.94 2.94"/><position name="knee_RF" joint="knee_RF" kp="30.0" forcerange="-2.94 2.94"/><position name="yaw_RM" joint="yaw_RM" kp="30.0" forcerange="-2.94 2.94"/><position name="lift_RM" joint="lift_RM" kp="30.0" forcerange="-2.94 2.94"/><position name="knee_RM" joint="knee_RM" kp="30.0" forcerange="-2.94 2.94"/><position name="yaw_RR" joint="yaw_RR" kp="30.0" forcerange="-2.94 2.94"/><position name="lift_RR" joint="lift_RR" kp="30.0" forcerange="-2.94 2.94"/><position name="knee_RR" joint="knee_RR" kp="30.0" forcerange="-2.94 2.94"/></actuator><sensor><framepos objtype="site" objname="foot_LF"/><framepos objtype="site" objname="foot_LM"/><framepos objtype="site" objname="foot_LR"/><framepos objtype="site" objname="foot_RF"/><framepos objtype="site" objname="foot_RM"/><framepos objtype="site" objname="foot_RR"/><touch site="foot_LF"/><touch site="foot_LM"/><touch site="foot_LR"/><touch site="foot_RF"/><touch site="foot_RM"/><touch site="foot_RR"/><actuatorfrc actuator="yaw_LF"/><actuatorfrc actuator="lift_LF"/><actuatorfrc actuator="knee_LF"/><actuatorfrc actuator="yaw_LM"/><actuatorfrc actuator="lift_LM"/><actuatorfrc actuator="knee_LM"/><actuatorfrc actuator="yaw_LR"/><actuatorfrc actuator="lift_LR"/><actuatorfrc actuator="knee_LR"/><actuatorfrc actuator="yaw_RF"/><actuatorfrc actuator="lift_RF"/><actuatorfrc actuator="knee_RF"/><actuatorfrc actuator="yaw_RM"/><actuatorfrc actuator="lift_RM"/><actuatorfrc actuator="knee_RM"/><actuatorfrc actuator="yaw_RR"/><actuatorfrc actuator="lift_RR"/><actuatorfrc actuator="knee_RR"/></sensor></mujoco>
