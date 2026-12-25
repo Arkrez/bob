@@ -1,0 +1,12 @@
+partdown 3
+part "Battery" {
+  material "Li-ion cells" (density: 2700 kg/m3)
+  mass 215 g
+  color "#4fa3d1"
+  bought
+  designation "3S pack of 21700 cells, 5000 mAh, with protection board"
+  // Two cells below, one nested on top
+  sketch cells_plan on xz { cells = circle(d: 21.5 mm, center: [-10.8 mm, -5 mm]) + circle(d: 21.5 mm, center: [10.8 mm, -5 mm]) + circle(d: 21.5 mm, center: [0, 13.6 mm]) + polygon([[-10.8 mm, -5 mm], [10.8 mm, -5 mm], [0, 13.6 mm]]) }
+  cells = extrude(cells_plan, 70 mm, both: true)
+  frame center = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

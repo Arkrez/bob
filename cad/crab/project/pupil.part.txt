@@ -1,0 +1,13 @@
+partdown 3
+part "Pupil" {
+  material "PLA"
+  color "#1b1a22"
+  made by print(walls: 3, infill: 20)
+  // rough: glued onto the eye's flat seat
+  sketch dome_plan on xz { half = path([0, 0], line([8.4 mm, 0]), arc([0, 3.4 mm], radius: 12.5 mm, way: ccw)) }
+  dome = revolve(dome_plan, axis: y)
+  // Hole for the white sparkle
+  frame glint_at = place(origin: [-3 mm, 3.4 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  sparkle = hole(glint_at, at: [0, 0], d: 4.8 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

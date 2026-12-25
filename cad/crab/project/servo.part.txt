@@ -1,0 +1,15 @@
+partdown 3
+part "Bus servo ST3215" {
+  material "Servo" (density: 1500 kg/m3)
+  mass 50 g
+  color "#3b4048"
+  bought
+  designation "Feetech / Waveshare ST3215, 12 V"
+
+  // rough: case sizes are from a published drawing
+
+  // The case: the output axis is 10.1 from one end
+  sketch case_plan on xy(-16 mm) { case = rect(45.2 mm, 24.7 mm, center: [-12.5 mm, 0], corner: 2 mm) }
+  case = extrude(case_plan, 32 mm)
+  frame hub = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

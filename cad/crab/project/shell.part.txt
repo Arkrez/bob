@@ -1,0 +1,45 @@
+partdown 3
+part "Crab shell" {
+  material "PETG"
+  color "#ff6f4a"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+
+  param wide = 152 mm in 140..175 mm "Shell width"
+  param long = 152 mm in 148..175 mm "Shell length"
+  param dome = 96 mm in 80..120 mm "Dome height, doubled"
+
+  let bump = formula(px, py, s, is: ball([px, py, 60 mm], d: [s, s, 4 mm], on_surface: 0))
+  // A hollow dome with a face apron, eye stalks and freckled bumps
+  shell_body = sculpt([
+    ball([0, 0, 22 mm], d: [wide, long, dome]),
+    ball([0, 0, 22 mm], d: [wide, long, dome]),
+    group([bump(40 mm, 18 mm, 16 mm), bump(-40 mm, 18 mm, 16 mm), bump(20 mm, 42 mm, 13 mm), bump(-20 mm, 42 mm, 13 mm), bump(0, 14 mm, 19 mm), bump(48 mm, -12 mm, 10 mm), bump(-48 mm, -12 mm, 10 mm)], blend: 3 mm),
+    limb([[72 mm, -14 mm, 30 mm], [80 mm, -18 mm, 33 mm]], d: [13 mm, 5 mm], pair: true, blend: 5 mm),
+    limb([[73 mm, 8 mm, 30 mm], [81 mm, 9 mm, 33 mm]], d: [13 mm, 5 mm], pair: true, blend: 5 mm),
+    limb([[66 mm, 30 mm, 30 mm], [74 mm, 34 mm, 33 mm]], d: [13 mm, 5 mm], pair: true, blend: 5 mm),
+    limb([[23 mm, -42 mm, 54 mm], [25 mm, -48 mm, 74 mm], [27 mm, -52 mm, 94 mm]], d: [18 mm, 12 mm, 11 mm], pair: true, blend: 8 mm),
+    cut(ball([0, 0, 22 mm], d: [wide - 5.2 mm, long - 5.2 mm, dome - 5.2 mm]), blend: 0.5 mm),
+    cut(slab(rect(220 mm, 220 mm), 80 mm, on: xy, at: [0, 0, -14 mm]), blend: 0.5 mm),
+    group([
+      slab(circle(r: 75.6 mm) - circle(r: 72.8 mm), 46 mm, on: xy, round: 2 mm, at: [0, 0, 10 mm]),
+      keep(slab(rect(66 mm, 220 mm), 46 mm, on: xy, round: 8 mm, at: [0, 0, 10 mm]))
+    ], blend: 1.5 mm),
+    slab(rect(30 mm, 27 mm, corner: 4 mm), 3 mm, on: xz, at: [0, -73.3 mm, 8 mm], blend: 1.5 mm),
+    group([
+      limb([[27 mm, 60 mm, 19 mm], [27 mm, 60 mm, 46 mm]], d: 10 mm, pair: true),
+      limb([[27 mm, -60 mm, 19 mm], [27 mm, -60 mm, 46 mm]], d: 10 mm, pair: true),
+      keep(ball([0, 0, 22 mm], d: [wide - 1 mm, long - 1 mm, dome - 1 mm]))
+    ], blend: 2 mm)
+  ], blend: 2 mm, detail: 0.7 mm)
+  // Flat feet on the bolt bosses, and room for M3 heat-set inserts
+  sketch boss_plan on xy(19 mm) { pads = repeat(circle(d: 13 mm), at: mirrored([[27 mm, 60 mm]], across: both)) }
+  boss_floor = cut(boss_plan, depth: 12 mm)
+  sketch insert_plan on xy(19 mm) { inserts = repeat(circle(d: 4.2 mm), at: mirrored([[27 mm, 60 mm]], across: both)) }
+  inserts = cut(insert_plan, depth: 9 mm, from: -9 mm)
+  // The camera looks out of the round mouth; its four M2 screws are the freckles
+  frame face = place(origin: [0, -80 mm, 9 mm], z: [0, -1, 0], x: [1, 0, 0])
+  mouth = hole(face, at: [0, 0], d: 11 mm, depth: 14 mm)
+  freckles = hole(face, at: [[-10.5 mm, 0], [10.5 mm, 0], [-10.5 mm, -12.5 mm], [10.5 mm, -12.5 mm]], d: 2.3 mm, depth: 14 mm)
+  frame center = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

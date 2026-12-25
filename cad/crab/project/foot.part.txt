@@ -1,0 +1,18 @@
+partdown 3
+part "Soft foot" {
+  material "TPU" (density: 1210 kg/m3)
+  color "#fff1dc"
+  made by print(walls: 4, infill: 30)
+
+  // The grippy tip slips over the shin's peg
+  sketch low on xy { outline = rect(12 mm, 12 mm, corner: 3 mm) }
+  sketch high on xy(10 mm) { outline = rect(11 mm, 11 mm, corner: 5 mm) }
+  collar = loft([low, high])
+  sketch tip_plan on xz { tip = path([0, 9 mm], line([5.5 mm, 9 mm]), line([5.5 mm, 10 mm]), arc([0, 15.5 mm], center: [0, 10 mm], way: ccw)) }
+  tip = revolve(tip_plan, axis: y)
+  sketch socket_plan on collar.start { socket = rect(7.2 mm, 7.2 mm, corner: 1 mm) }
+  socket = cut(socket_plan, depth: 9.3 mm)
+  frame pin_side = place(origin: [10 mm, 0, 5 mm], z: [1, 0, 0], x: [0, 1, 0])
+  bolt = hole(pin_side, at: [0, 0], d: 2.3 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

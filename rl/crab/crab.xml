@@ -1,0 +1,100 @@
+<mujoco model="crab">
+ <compiler angle="radian" meshdir="mesh" autolimits="true"/>
+ <option timestep="0.004" integrator="implicitfast" iterations="8" ls_iterations="10" cone="pyramidal"/>
+ <visual><global offwidth="1920" offheight="1080" fovy="35"/><quality shadowsize="4096"/><map znear=".005"/><headlight ambient=".35 .35 .35" diffuse=".35 .35 .35" specular="0 0 0"/></visual>
+ <default><joint damping="0.6242" armature="0.012" frictionloss="0.196"/>
+  <default class="vis"><geom contype="0" conaffinity="0" group="1" mass="0"/></default>
+  <default class="body"><geom contype="4" conaffinity="1" mass="0" condim="3"/></default>
+  <default class="leg"><geom contype="2" conaffinity="3" mass="0" condim="3" friction=".3"/></default>
+  <default class="foot"><geom contype="2" conaffinity="1" mass="0" condim="3" friction=".8 .01 .001" solref=".01 1"/></default></default>
+ <asset><hfield name="lawn" nrow="101" ncol="101" size="2.5 2.5 .1 .05"/>
+  <texture name="sky" type="skybox" builtin="gradient" rgb1=".78 .88 .95" rgb2=".95 .97 .98" width="256" height="256"/>
+  <texture name="soil" type="2d" builtin="flat" mark="random" markrgb=".52 .43 .33" random=".25" rgb1=".44 .35 .26" width="512" height="512"/>
+  <material name="soil" texture="soil" texrepeat="6 6" texuniform="false" specular="0" shininess="0"/></asset>
+ <worldbody><light pos=".6 -.8 2" dir="-.25 .35 -1" directional="true" diffuse=".75 .72 .66" castshadow="true"/>
+  <geom name="floor" type="plane" size="6 6 .1" material="soil" friction=".8 .01 .001" contype="1" conaffinity="7" condim="3"/>
+  <body name="base" pos="0 0 .07"><freejoint/><inertial pos="0.004989 -0.000090 0.012359" mass="0.91397" fullinertia="1.7951e-03 1.9376e-03 2.2759e-03 -8.7738e-07 -2.0554e-04 1.7555e-06"/>
+   <geom name="hull" type="box" size=".062 .056 .021" pos="0 0 -.0005" rgba=".94 .4 .25 1" class="body"/>
+   <geom type="ellipsoid" size=".074 .074 .045" pos="0 0 .025" rgba=".94 .4 .25 1" class="body"/>
+   <geom type="cylinder" size=".028 .003" pos="0 0 -.0225" rgba=".94 .4 .25 1" class="body"/>
+  <body name="hip_LF" pos="0.05 0.048 0" quat="0.88701083 0 0 0.46174861"><inertial pos="0.028110 -0.000000 -0.004052" mass="0.06757" fullinertia="2.0396e-05 2.5352e-05 1.7348e-05 -1.3214e-12 1.3099e-06 2.4877e-09"/>
+   <joint name="yaw_LF" axis="0 0 1" range="-0.2094 0.3491"/>
+   <geom type="box" size=".0145 .0195 .0245" pos="0.035 0 -.0065" rgba=".94 .4 .25 1" class="body"/>
+   <body name="thigh_LF" pos="0.035 0 0.008"><inertial pos="0.025000 -0.000000 0.001578" mass="0.02383" fullinertia="9.4249e-06 1.0739e-05 1.8475e-05 3.0308e-13 2.8872e-12 1.1381e-12"/>
+    <joint name="lift_LF" axis="0 -1 0" range="-0.3491 1.3963"/>
+    <geom type="box" size=".025 .025 .008" pos="0.025 0 .002" rgba=".94 .4 .25 1" class="leg"/>
+    <body name="shin_LF" pos="0.05 0 0"><inertial pos="0.023413 -0.000000 0.000457" mass="0.07096" fullinertia="9.6143e-06 3.8306e-05 4.1016e-05 -2.4675e-09 -9.8335e-07 -2.2713e-12"/>
+     <joint name="knee_LF" axis="0 -1 0" range="-2.2689 -0.3491"/>
+     <geom type="box" size=".0235 .0235 .0125" pos=".0135 0 0" rgba=".94 .4 .25 1" class="leg"/>
+     <geom type="capsule" fromto=".04 0 .002 .078 0 0" size=".007" rgba=".94 .4 .25 1" class="leg"/>
+     <geom name="foot_LF" type="sphere" size="0.0055" pos="0.09 0 0" rgba="1 .95 .86 1" class="foot"/>
+     <site name="foot_LF" pos="0.09 0 0" size=".0075" rgba="0 0 0 0"/>
+    </body></body></body>
+  <body name="hip_LM" pos="0.0 0.06 0" quat="0.70710678 0 0 0.70710678"><inertial pos="0.028110 -0.000000 -0.004052" mass="0.06757" fullinertia="2.0396e-05 2.5352e-05 1.7348e-05 -1.3214e-12 1.3099e-06 2.4877e-09"/>
+   <joint name="yaw_LM" axis="0 0 1" range="-0.3491 0.3491"/>
+   <geom type="box" size=".0145 .0195 .0245" pos="0.035 0 -.0065" rgba=".94 .4 .25 1" class="body"/>
+   <body name="thigh_LM" pos="0.035 0 0.008"><inertial pos="0.025000 -0.000000 0.001578" mass="0.02383" fullinertia="9.4249e-06 1.0739e-05 1.8475e-05 3.0308e-13 2.8872e-12 1.1381e-12"/>
+    <joint name="lift_LM" axis="0 -1 0" range="-0.3491 1.3963"/>
+    <geom type="box" size=".025 .025 .008" pos="0.025 0 .002" rgba=".94 .4 .25 1" class="leg"/>
+    <body name="shin_LM" pos="0.05 0 0"><inertial pos="0.023413 -0.000000 0.000457" mass="0.07096" fullinertia="9.6143e-06 3.8306e-05 4.1016e-05 -2.4675e-09 -9.8335e-07 -2.2713e-12"/>
+     <joint name="knee_LM" axis="0 -1 0" range="-2.2689 -0.3491"/>
+     <geom type="box" size=".0235 .0235 .0125" pos=".0135 0 0" rgba=".94 .4 .25 1" class="leg"/>
+     <geom type="capsule" fromto=".04 0 .002 .078 0 0" size=".007" rgba=".94 .4 .25 1" class="leg"/>
+     <geom name="foot_LM" type="sphere" size="0.0055" pos="0.09 0 0" rgba="1 .95 .86 1" class="foot"/>
+     <site name="foot_LM" pos="0.09 0 0" size=".0075" rgba="0 0 0 0"/>
+    </body></body></body>
+  <body name="hip_LR" pos="-0.05 0.048 0" quat="0.46174861 0 0 0.88701083"><inertial pos="0.028110 -0.000000 -0.004052" mass="0.06757" fullinertia="2.0396e-05 2.5352e-05 1.7348e-05 -1.3214e-12 1.3099e-06 2.4877e-09"/>
+   <joint name="yaw_LR" axis="0 0 1" range="-0.3491 0.3491"/>
+   <geom type="box" size=".0145 .0195 .0245" pos="0.035 0 -.0065" rgba=".94 .4 .25 1" class="body"/>
+   <body name="thigh_LR" pos="0.035 0 0.008"><inertial pos="0.025000 -0.000000 0.001578" mass="0.02383" fullinertia="9.4249e-06 1.0739e-05 1.8475e-05 3.0308e-13 2.8872e-12 1.1381e-12"/>
+    <joint name="lift_LR" axis="0 -1 0" range="-0.3491 1.3963"/>
+    <geom type="box" size=".025 .025 .008" pos="0.025 0 .002" rgba=".94 .4 .25 1" class="leg"/>
+    <body name="shin_LR" pos="0.05 0 0"><inertial pos="0.023413 -0.000000 0.000457" mass="0.07096" fullinertia="9.6143e-06 3.8306e-05 4.1016e-05 -2.4675e-09 -9.8335e-07 -2.2713e-12"/>
+     <joint name="knee_LR" axis="0 -1 0" range="-2.2689 -0.3491"/>
+     <geom type="box" size=".0235 .0235 .0125" pos=".0135 0 0" rgba=".94 .4 .25 1" class="leg"/>
+     <geom type="capsule" fromto=".04 0 .002 .078 0 0" size=".007" rgba=".94 .4 .25 1" class="leg"/>
+     <geom name="foot_LR" type="sphere" size="0.0055" pos="0.09 0 0" rgba="1 .95 .86 1" class="foot"/>
+     <site name="foot_LR" pos="0.09 0 0" size=".0075" rgba="0 0 0 0"/>
+    </body></body></body>
+  <body name="hip_RF" pos="0.05 -0.048 0" quat="0.88701083 0 0 -0.46174861"><inertial pos="0.028110 -0.000000 -0.004052" mass="0.06757" fullinertia="2.0396e-05 2.5352e-05 1.7348e-05 -1.3214e-12 1.3099e-06 2.4877e-09"/>
+   <joint name="yaw_RF" axis="0 0 1" range="-0.3491 0.2094"/>
+   <geom type="box" size=".0145 .0195 .0245" pos="0.035 0 -.0065" rgba=".94 .4 .25 1" class="body"/>
+   <body name="thigh_RF" pos="0.035 0 0.008"><inertial pos="0.025000 -0.000000 0.001578" mass="0.02383" fullinertia="9.4249e-06 1.0739e-05 1.8475e-05 3.0308e-13 2.8872e-12 1.1381e-12"/>
+    <joint name="lift_RF" axis="0 -1 0" range="-0.3491 1.3963"/>
+    <geom type="box" size=".025 .025 .008" pos="0.025 0 .002" rgba=".94 .4 .25 1" class="leg"/>
+    <body name="shin_RF" pos="0.05 0 0"><inertial pos="0.023413 -0.000000 0.000457" mass="0.07096" fullinertia="9.6143e-06 3.8306e-05 4.1016e-05 -2.4675e-09 -9.8335e-07 -2.2713e-12"/>
+     <joint name="knee_RF" axis="0 -1 0" range="-2.2689 -0.3491"/>
+     <geom type="box" size=".0235 .0235 .0125" pos=".0135 0 0" rgba=".94 .4 .25 1" class="leg"/>
+     <geom type="capsule" fromto=".04 0 .002 .078 0 0" size=".007" rgba=".94 .4 .25 1" class="leg"/>
+     <geom name="foot_RF" type="sphere" size="0.0055" pos="0.09 0 0" rgba="1 .95 .86 1" class="foot"/>
+     <site name="foot_RF" pos="0.09 0 0" size=".0075" rgba="0 0 0 0"/>
+    </body></body></body>
+  <body name="hip_RM" pos="0.0 -0.06 0" quat="0.70710678 0 0 -0.70710678"><inertial pos="0.028110 -0.000000 -0.004052" mass="0.06757" fullinertia="2.0396e-05 2.5352e-05 1.7348e-05 -1.3214e-12 1.3099e-06 2.4877e-09"/>
+   <joint name="yaw_RM" axis="0 0 1" range="-0.3491 0.3491"/>
+   <geom type="box" size=".0145 .0195 .0245" pos="0.035 0 -.0065" rgba=".94 .4 .25 1" class="body"/>
+   <body name="thigh_RM" pos="0.035 0 0.008"><inertial pos="0.025000 -0.000000 0.001578" mass="0.02383" fullinertia="9.4249e-06 1.0739e-05 1.8475e-05 3.0308e-13 2.8872e-12 1.1381e-12"/>
+    <joint name="lift_RM" axis="0 -1 0" range="-0.3491 1.3963"/>
+    <geom type="box" size=".025 .025 .008" pos="0.025 0 .002" rgba=".94 .4 .25 1" class="leg"/>
+    <body name="shin_RM" pos="0.05 0 0"><inertial pos="0.023413 -0.000000 0.000457" mass="0.07096" fullinertia="9.6143e-06 3.8306e-05 4.1016e-05 -2.4675e-09 -9.8335e-07 -2.2713e-12"/>
+     <joint name="knee_RM" axis="0 -1 0" range="-2.2689 -0.3491"/>
+     <geom type="box" size=".0235 .0235 .0125" pos=".0135 0 0" rgba=".94 .4 .25 1" class="leg"/>
+     <geom type="capsule" fromto=".04 0 .002 .078 0 0" size=".007" rgba=".94 .4 .25 1" class="leg"/>
+     <geom name="foot_RM" type="sphere" size="0.0055" pos="0.09 0 0" rgba="1 .95 .86 1" class="foot"/>
+     <site name="foot_RM" pos="0.09 0 0" size=".0075" rgba="0 0 0 0"/>
+    </body></body></body>
+  <body name="hip_RR" pos="-0.05 -0.048 0" quat="0.46174861 0 0 -0.88701083"><inertial pos="0.028110 -0.000000 -0.004052" mass="0.06757" fullinertia="2.0396e-05 2.5352e-05 1.7348e-05 -1.3214e-12 1.3099e-06 2.4877e-09"/>
+   <joint name="yaw_RR" axis="0 0 1" range="-0.3491 0.3491"/>
+   <geom type="box" size=".0145 .0195 .0245" pos="0.035 0 -.0065" rgba=".94 .4 .25 1" class="body"/>
+   <body name="thigh_RR" pos="0.035 0 0.008"><inertial pos="0.025000 -0.000000 0.001578" mass="0.02383" fullinertia="9.4249e-06 1.0739e-05 1.8475e-05 3.0308e-13 2.8872e-12 1.1381e-12"/>
+    <joint name="lift_RR" axis="0 -1 0" range="-0.3491 1.3963"/>
+    <geom type="box" size=".025 .025 .008" pos="0.025 0 .002" rgba=".94 .4 .25 1" class="leg"/>
+    <body name="shin_RR" pos="0.05 0 0"><inertial pos="0.023413 -0.000000 0.000457" mass="0.07096" fullinertia="9.6143e-06 3.8306e-05 4.1016e-05 -2.4675e-09 -9.8335e-07 -2.2713e-12"/>
+     <joint name="knee_RR" axis="0 -1 0" range="-2.2689 -0.3491"/>
+     <geom type="box" size=".0235 .0235 .0125" pos=".0135 0 0" rgba=".94 .4 .25 1" class="leg"/>
+     <geom type="capsule" fromto=".04 0 .002 .078 0 0" size=".007" rgba=".94 .4 .25 1" class="leg"/>
+     <geom name="foot_RR" type="sphere" size="0.0055" pos="0.09 0 0" rgba="1 .95 .86 1" class="foot"/>
+     <site name="foot_RR" pos="0.09 0 0" size=".0075" rgba="0 0 0 0"/>
+    </body></body></body>
+  </body></worldbody>
+ <contact><exclude body1="base" body2="thigh_LF"/><exclude body1="base" body2="thigh_LM"/><exclude body1="base" body2="thigh_LR"/><exclude body1="base" body2="thigh_RF"/><exclude body1="base" body2="thigh_RM"/><exclude body1="base" body2="thigh_RR"/></contact>
+ <actuator><position name="yaw_LF" joint="yaw_LF" kp="30.0" forcerange="-2.94 2.94"/><position name="lift_LF" joint="lift_LF" kp="30.0" forcerange="-2.94 2.94"/><position name="knee_LF" joint="knee_LF" kp="30.0" forcerange="-2.94 2.94"/><position name="yaw_LM" joint="yaw_LM" kp="30.0" forcerange="-2.94 2.94"/><position name="lift_LM" joint="lift_LM" kp="30.0" forcerange="-2.94 2.94"/><position name="knee_LM" joint="knee_LM" kp="30.0" forcerange="-2.94 2.94"/><position name="yaw_LR" joint="yaw_LR" kp="30.0" forcerange="-2.94 2.94"/><position name="lift_LR" joint="lift_LR" kp="30.0" forcerange="-2.94 2.94"/><position name="knee_LR" joint="knee_LR" kp="30.0" forcerange="-2.94 2.94"/><position name="yaw_RF" joint="yaw_RF" kp="30.0" forcerange="-2.94 2.94"/><position name="lift_RF" joint="lift_RF" kp="30.0" forcerange="-2.94 2.94"/><position name="knee_RF" joint="knee_RF" kp="30.0" forcerange="-2.94 2.94"/><position name="yaw_RM" joint="yaw_RM" kp="30.0" forcerange="-2.94 2.94"/><position name="lift_RM" joint="lift_RM" kp="30.0" forcerange="-2.94 2.94"/><position name="knee_RM" joint="knee_RM" kp="30.0" forcerange="-2.94 2.94"/><position name="yaw_RR" joint="yaw_RR" kp="30.0" forcerange="-2.94 2.94"/><position name="lift_RR" joint="lift_RR" kp="30.0" forcerange="-2.94 2.94"/><position name="knee_RR" joint="knee_RR" kp="30.0" forcerange="-2.94 2.94"/></actuator><sensor><framepos objtype="site" objname="foot_LF"/><framepos objtype="site" objname="foot_LM"/><framepos objtype="site" objname="foot_LR"/><framepos objtype="site" objname="foot_RF"/><framepos objtype="site" objname="foot_RM"/><framepos objtype="site" objname="foot_RR"/><touch site="foot_LF"/><touch site="foot_LM"/><touch site="foot_LR"/><touch site="foot_RF"/><touch site="foot_RM"/><touch site="foot_RR"/><actuatorfrc actuator="yaw_LF"/><actuatorfrc actuator="lift_LF"/><actuatorfrc actuator="knee_LF"/><actuatorfrc actuator="yaw_LM"/><actuatorfrc actuator="lift_LM"/><actuatorfrc actuator="knee_LM"/><actuatorfrc actuator="yaw_LR"/><actuatorfrc actuator="lift_LR"/><actuatorfrc actuator="knee_LR"/><actuatorfrc actuator="yaw_RF"/><actuatorfrc actuator="lift_RF"/><actuatorfrc actuator="knee_RF"/><actuatorfrc actuator="yaw_RM"/><actuatorfrc actuator="lift_RM"/><actuatorfrc actuator="knee_RM"/><actuatorfrc actuator="yaw_RR"/><actuatorfrc actuator="lift_RR"/><actuatorfrc actuator="knee_RR"/></sensor></mujoco>
