@@ -10,7 +10,7 @@ part "Crab shell" {
   param dome = 96 mm in 80..120 mm "Dome height, doubled"
 
   let bump = formula(px, py, s, is: ball([px, py, 60 mm], d: [s, s, 4 mm], on_surface: 0))
-  // A hollow dome with a face apron, eye stalks and freckled bumps
+  // A hollow dome with a face apron and freckled bumps
   shell_body = sculpt([
     ball([0, 0, 22 mm], d: [wide, long, dome]),
     ball([0, 0, 22 mm], d: [wide, long, dome]),
@@ -18,7 +18,6 @@ part "Crab shell" {
     limb([[72 mm, -14 mm, 30 mm], [80 mm, -18 mm, 33 mm]], d: [13 mm, 5 mm], pair: true, blend: 5 mm),
     limb([[73 mm, 8 mm, 30 mm], [81 mm, 9 mm, 33 mm]], d: [13 mm, 5 mm], pair: true, blend: 5 mm),
     limb([[66 mm, 30 mm, 30 mm], [74 mm, 34 mm, 33 mm]], d: [13 mm, 5 mm], pair: true, blend: 5 mm),
-    limb([[23 mm, -42 mm, 54 mm], [25 mm, -48 mm, 74 mm], [27 mm, -52 mm, 94 mm]], d: [18 mm, 12 mm, 11 mm], pair: true, blend: 8 mm),
     cut(ball([0, 0, 22 mm], d: [wide - 5.2 mm, long - 5.2 mm, dome - 5.2 mm]), blend: 0.5 mm),
     cut(slab(rect(220 mm, 220 mm), 80 mm, on: xy, at: [0, 0, -14 mm]), blend: 0.5 mm),
     group([

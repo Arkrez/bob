@@ -15,7 +15,7 @@
   },
   "trained": {
    "speed": [
-    0.092,
+    0.091,
     0.0,
     -0.02
    ],
@@ -24,7 +24,7 @@
    "motor_W": 21.8,
    "total_W": 30.7,
    "worst_servo_rms": 1.07,
-   "lean_deg": 2.0
+   "lean_deg": 2.1
   }
  },
  "backward": {
@@ -32,7 +32,7 @@
    "speed": [
     -0.089,
     0.001,
-    0.001
+    0.002
    ],
    "falls": 0,
    "robots": 48,
@@ -45,7 +45,7 @@
    "speed": [
     -0.092,
     0.002,
-    -0.017
+    -0.016
    ],
    "falls": 0,
    "robots": 48,
@@ -67,20 +67,20 @@
    "motor_W": 30.5,
    "total_W": 39.4,
    "worst_servo_rms": 1.51,
-   "lean_deg": 1.8
+   "lean_deg": 1.7
   },
   "trained": {
    "speed": [
     0.002,
     0.118,
-    0.008
+    0.011
    ],
    "falls": 0,
    "robots": 48,
-   "motor_W": 28.4,
-   "total_W": 37.3,
+   "motor_W": 28.3,
+   "total_W": 37.2,
    "worst_servo_rms": 1.64,
-   "lean_deg": 2.4
+   "lean_deg": 2.3
   }
  },
  "sideways right": {
@@ -88,7 +88,7 @@
    "speed": [
     0.001,
     -0.111,
-    -0.001
+    -0.0
    ],
    "falls": 0,
    "robots": 48,
@@ -99,14 +99,14 @@
   },
   "trained": {
    "speed": [
-    0.004,
+    0.003,
     -0.103,
-    0.015
+    0.017
    ],
    "falls": 0,
    "robots": 48,
-   "motor_W": 28.0,
-   "total_W": 36.9,
+   "motor_W": 27.9,
+   "total_W": 36.8,
    "worst_servo_rms": 1.42,
    "lean_deg": 2.5
   }
@@ -114,7 +114,7 @@
  "turn left": {
   "plan alone": {
    "speed": [
-    -0.0,
+    0.0,
     -0.0,
     0.593
    ],
@@ -127,9 +127,9 @@
   },
   "trained": {
    "speed": [
+    0.003,
     0.002,
-    0.002,
-    0.566
+    0.572
    ],
    "falls": 0,
    "robots": 48,
@@ -155,15 +155,15 @@
   },
   "trained": {
    "speed": [
-    0.0,
+    0.001,
     0.004,
-    -0.622
+    -0.623
    ],
    "falls": 0,
    "robots": 48,
    "motor_W": 22.9,
    "total_W": 31.8,
-   "worst_servo_rms": 1.07,
+   "worst_servo_rms": 1.06,
    "lean_deg": 3.0
   }
  },
@@ -185,7 +185,7 @@
    "speed": [
     0.051,
     -0.001,
-    0.291
+    0.293
    ],
    "falls": 0,
    "robots": 48,

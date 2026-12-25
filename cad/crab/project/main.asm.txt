@@ -24,27 +24,11 @@ assembly "Pocket crab robot" {
   joint claw_l_on = fixed(claw_l_at, claw_l.center, same_way: true)
 
   // Face
-  use eye_r = part("eye.part")
-  use pupil_r = part("pupil.part")
   use cheek_r = part("blush.part")
-  frame eye_r_at = place(origin: [28 mm, -53.5 mm, 105 mm], z: [0, 0, 1], x: [1, -0.12, 0])
-  frame pupil_r_at = place(origin: [26.10 mm, -69.23 mm, 105 mm], z: [-0.12, -0.993, 0], x: [1, -0.12, 0])
   frame cheek_r_at = place(origin: [25 mm, -71.4 mm, 13 mm], z: [0.3307, -0.9437, 0], x: [0.9437, 0.3307, 0])
-  joint eye_r_on = fixed(eye_r_at, eye_r.center, same_way: true)
-  use glint_r = part("glint.part")
-  joint glint_r_on = fixed(pupil_r.glint_at, glint_r.seat, same_way: true)
-  joint pupil_r_on = fixed(pupil_r_at, pupil_r.seat, same_way: true)
   joint cheek_r_on = fixed(cheek_r_at, cheek_r.seat, same_way: true)
-  use eye_l = part("eye.part")
-  use pupil_l = part("pupil.part")
   use cheek_l = part("blush.part")
-  frame eye_l_at = place(origin: [-28 mm, -53.5 mm, 105 mm], z: [0, 0, 1], x: [1, 0.12, 0])
-  frame pupil_l_at = place(origin: [-26.10 mm, -69.23 mm, 105 mm], z: [0.12, -0.993, 0], x: [1, 0.12, 0])
   frame cheek_l_at = place(origin: [-25 mm, -71.4 mm, 13 mm], z: [-0.3307, -0.9437, 0], x: [0.9437, -0.3307, 0])
-  joint eye_l_on = fixed(eye_l_at, eye_l.center, same_way: true)
-  use glint_l = part("glint.part")
-  joint glint_l_on = fixed(pupil_l.glint_at, glint_l.seat, same_way: true)
-  joint pupil_l_on = fixed(pupil_l_at, pupil_l.seat, same_way: true)
   joint cheek_l_on = fixed(cheek_l_at, cheek_l.seat, same_way: true)
 
   // Six identical legs, three servos each

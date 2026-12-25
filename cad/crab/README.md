@@ -7,9 +7,11 @@ The live, editable design is the 3D Builds page <https://claude.ai/artifact/RRro
 `project/` is a copy of its source and `stl/` holds the printed parts, already turned the way they should sit on the bed.
 Walking simulation and training: [`rl/crab`](../../rl/crab/README.md).
 
+An earlier version had googly eyes on stalks. Devon asked for them to go; that version is in commit 3adccf4.
+
 ## Print list
 
-Everything fits a 180 mm bed. The biggest part is the shell at 167 x 153 x 112 mm. Roughly 480 g of PETG in all.
+Everything fits a 180 mm bed. The biggest part is the shell at 167 x 153 x 85 mm. Roughly 540 g of PETG in all.
 
 | File | Copies | Material |
 |---|---|---|
@@ -18,7 +20,7 @@ Everything fits a 180 mm bed. The biggest part is the shell at 167 x 153 x 112 m
 | hip | 6 | PETG, 5 walls, 60% infill (this is the part that takes the stumble load) |
 | thigh, shin | 6 each | PETG, 4 walls |
 | foot | 6 | TPU |
-| eye, pupil, eye_sparkle, cheek | 2 each | PLA in white, black, white, pink |
+| cheek | 2 | PLA in pink |
 
 No screw threads into printed plastic. The shell closes with four M3 bolts into heat-set inserts, the claws and feet use
 bolts and nuts, and the other screws go into the servos' metal horns or the threaded holes in their own cases.
@@ -53,5 +55,5 @@ simulator walks with up to 200 g there. No garden tool has been designed yet.
   shin and screws were not tested.
 - 18 stalled servos could ask for about 48 A. Use a protected pack and a fuse, and cap servo torque in software.
 - The charging coil sits near the lithium pack. Do not leave it charging unattended until its temperature has been checked.
-- It is not waterproof, the legs can pinch, and the small eye parts are not for small children.
+- It is not waterproof and the legs can pinch.
 - Someone qualified should look over the electrical side before it is used.
