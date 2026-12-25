@@ -29,9 +29,9 @@ IDLE_SERVO, COMPUTER = 0.3, 3.5   # W: each servo's own electronics; computer + 
 ARMS = {"r": 1, "l": -1}
 SHOULDER, LIFT_H, UPPER, RISE, CLAW = (.093, .025, -.0035), .028, .056, .012, (.036, .006, .014)   # RISE: the elbow sits this far above the lift axis
 ARM_JOINTS = ["turn", "raise", "elbow", "grip"]
-ARM_LO, ARM_HI = R(np.array([-15, -55, -105, 8.])), R(np.array([50, 55, 40, 60.]))        # turn and elbow: + is outward; grip: + opens
+ARM_LO, ARM_HI = R(np.array([-15, -55, -95, 8.])), R(np.array([50, 55, 40, 60.]))        # turn and elbow: + is outward; grip: + opens
 TILT_A, TILT_B, SIDE = 0., np.radians(14), .0011                                           # the moving finger leans in, so the tips shut first and hook round a thing
-CARRY = R(np.array([40, 20, -75, 8.]))                                                     # claws folded in front like a crab's, for walking
+CARRY = R(np.array([31, -25, -60, 8.]))                                                  # claws folded in front like a crab's, for walking
 # At 6 V: SC09 (stall 2.3, rated 0.7 kg.cm, 1.0 A, 0.10 s/60 deg); the lift and the claw are STS3032s (4.5, 1.5 kg.cm, 1.2 A, 0.09 s/60 deg)
 ARM_STALL, ARM_RATED = np.array([.226, .441, .226, .441]), np.array([.069, .147, .069, .147])
 ARM_FREE, ARM_KP = np.array([10.5, 11.6, 10.5, 11.6]), np.array([2.5, 5.0, 2.5, 1.5])
@@ -77,11 +77,13 @@ def arm(n, vis, hide, live):
     <body name="palm_{n}" {b[2][0]}{b[2][1]}{link("palm")}
      <geom type="box" size=".018 .009 .017" pos=".008 0 0" {hide} class="arm"/>
      <geom type="box" size=".0095 .0185 .0125" pos=".036 0 -.0045" {hide} class="arm"/>
-     <geom type="capsule" fromto=".047 {-s * .010} -.001 .072 {-s * .0075} 0" size=".0055" {hide} class="arm"/>
+     <geom type="capsule" fromto=".041 {-s * .0120} -.0045 .048 {-s * .0110} -.0035" size=".0110" {hide} class="arm"/>
+     <geom type="capsule" fromto=".054 {-s * .0095} -.001 .073 {-s * .0074} 0" size=".0055" {hide} class="arm"/>
 {grip_pad("a", .064, -.0016, 0, 1, TILT_A)}
      <site name="grip_{n}" pos=".064 0 0" size=".002" rgba="0 0 0 0"/>
      <body name="thumb_{n}" {b[3][0]}{b[3][1]}{link("thumb")}
-      <geom type="capsule" fromto=".018 {s * .002} -.011 .037 {s * .001} -.014" size=".0055" {hide} class="arm"/>
+      <geom type="capsule" fromto=".020 {s * .0105} -.008 .030 {s * .0085} -.0115" size=".0095" {hide} class="arm"/>
+      <geom type="capsule" fromto=".030 {s * .0030} -.013 .038 {s * .0008} -.0138" size=".0050" {hide} class="arm"/>
 {grip_pad("b", .028, -.0044, -.014, -1, TILT_B)}
      </body></body></body></body>'''
 
@@ -148,7 +150,7 @@ def build(visual=False, terrain=True, scene="", live=False):
   {ground}{scene}
   <body name="base" pos="0 0 .07"><freejoint/>{_inertial(K["base"])}{vis("base")}
    <geom name="hull" type="box" size=".062 .056 .021" pos="0 0 -.0005" {hide} class="body"/>
-   <geom type="ellipsoid" size=".074 .074 .045" pos="0 0 .025" {hide} class="body"/>
+   <geom type="box" size=".066 .066 .020" pos="0 0 .044" {hide} class="body"/>
    <geom type="cylinder" size=".028 .003" pos="0 0 -.0225" {hide} class="body"/>
    <geom type="box" size=".016 .037 .008" pos=".087 0 -.0235" {hide} class="body"/>{legs}{arms}
   </body></worldbody>

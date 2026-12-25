@@ -1,7 +1,7 @@
 partdown 3
 part "Belly deck" {
   material "PETG"
-  color "#ffe3c2"
+  color "#2a2d33"
   made by print(walls: 3, infill: 25)
   or made by print(process: "SLS"), material "PA12"
 
@@ -11,7 +11,7 @@ part "Belly deck" {
   // The deck carries all four hip servos; round bites clear their horns
   sketch deck_plan on xy(-16 mm - thick) {
     wide = rect(122 mm, 87 mm, corner: 3 mm)
-    long = rect(68 mm, 140 mm) & circle(r: 72 mm)
+    long = rect(68 mm, 137 mm) & circle(r: 72 mm)
     rail = rect(84 mm, 34 mm, center: [0, -89 mm], corner: 6 mm)
     neck = rect(68 mm, 24 mm, center: [0, -72 mm], corner: 3 mm)
     outline = wide + long + rail + neck - repeat(circle(r: 10.9 mm), at: corner_axes)

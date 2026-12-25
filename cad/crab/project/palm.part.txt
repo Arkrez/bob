@@ -1,20 +1,28 @@
 partdown 3
 part "Claw palm" {
   material "PETG"
-  color "#ff6f4a"
+  color "#e02a32"
   made by print(walls: 4, infill: 25)
   or made by print(process: "SLS"), material "PA12"
 
-  // A chunky crab claw: a hollow palm with the fixed finger
+  // A big rounded claw: a plump hollow palm that runs into the fixed finger
   palm_body = sculpt([
     slab(rect(41 mm, 18.4 mm, center: [8.5 mm, 0], corner: 2 mm), 19.7 mm, on: xy, round: 1 mm, at: [0, 0, -5.85 mm]),
-    slab(rect(20 mm, 38 mm, corner: 7 mm), 25 mm, on: xy, round: 6 mm, at: [36 mm, 0, -4.5 mm], blend: 3 mm),
-    limb([[42 mm, -11 mm, -3 mm], [56 mm, -12 mm, -1 mm], [70 mm, -9 mm, 0], [80 mm, -4 mm, 0]], d: [[18 mm, 17 mm, 20 mm], [15 mm, 15 mm, 17 mm], [12 mm, 11 mm, 13 mm], [6 mm, 6 mm, 8 mm]], blend: 5 mm),
+    slab(rect(21 mm, 38 mm, corner: 7 mm), 25 mm, on: xy, round: 6 mm, at: [36 mm, 0, -4.5 mm], blend: 3 mm),
+    group([
+limb([[32 mm, -7 mm, -4 mm], [44 mm, -9.5 mm, -4 mm], [56 mm, -9.5 mm, -1.5 mm], [70 mm, -7.5 mm, 0], [79 mm, -4 mm, 0.5 mm]], d: [[24 mm, 32 mm, 26 mm], [25 mm, 28 mm, 26 mm], [18 mm, 16 mm, 16 mm], [12 mm, 11 mm, 13 mm], [6 mm, 6 mm, 7 mm]]),
+      cut(slab(rect(120 mm, 80 mm), 40 mm, on: xy, at: [40 mm, 0, 28.8 mm]), blend: 2 mm)
+    ], blend: 6 mm),
     limb([[0, 0, -15 mm], [0, 0, -18.6 mm]], d: 1 mm, blend: 0.1 mm)
   ], blend: 2 mm, detail: 0.5 mm)
   // Flat inside face for the grip pad
   sketch finger_face on xy(-20 mm) { side = rect(50 mm, 30 mm, center: [71.4 mm, 13.4 mm]) }
   finger_flat = cut(finger_face, depth: 45 mm, from: -45 mm)
+  // Room for the moving finger's root to swing, and for its servo and horn
+  sketch swing_plan on xy(30 mm) { swing = (circle(r: 50 mm, center: [36 mm, 6 mm]) - circle(r: 13.1 mm, center: [36 mm, 6 mm])) & rect(60 mm, 40 mm, center: [66 mm, 24.5 mm]) }
+  swing = cut(swing_plan, depth: 70 mm)
+  sketch lid_plan on xy(30 mm) { lid = circle(r: 17 mm, center: [36 mm, 6 mm]) + rect(15 mm, 40 mm, center: [36 mm, 0]) }
+  lid_room = cut(lid_plan, depth: 21.2 mm)
   // Boss that the upper arm's bottom plate turns on
   sketch peg_plan on xy(-19.1 mm) { peg = circle(d: 8 mm) }
   peg = extrude(peg_plan, 6.1 mm)

@@ -2,36 +2,42 @@
 
 A small four-legged crab for garden beds. The shell is 6 in (152 mm) across. "6x6 inches" was read as the **body**; with
 its legs in a walking stance the feet span about 12.7 in (320 mm). It has two powered arms with claws that pick things
-up. The computer model weighs 1.71 kg.
+up. The computer model weighs 1.76 kg.
 
 The live, editable design is the 3D Builds page <https://claude.ai/artifact/RRro4AxNGgFf9wYt8MaTry> (private to Devon).
 `project/` is a copy of its source and `stl/` holds the printed parts, already turned the way they should sit on the bed.
 Walking simulation and training: [`rl/crab`](../../rl/crab/README.md).
 
+The look follows a photo Devon sent: a low red shell, a dark band and visor with a small lit face, smooth legs and big round claws.
+The orange dome version with the same joints is in 6de733b.
+
 An earlier version had googly eyes on stalks. Devon asked for them to go; that version is in commit 3adccf4.
 The version with fixed, decorative claws is in 0a8ad99.
-**The six-legged version, with upright claws, is in 724545d**, for bringing the middle legs back. The leg parts
-are the same; the belly deck, top deck, shell and arms differ.
+**The six-legged version, with upright claws, is in 724545d**, for bringing the middle legs back. Its
+joints and servos are the same, but its printed parts look different.
 **The version whose claws bent up and down at the elbow is in 278c193.** The elbows now fold sideways, so the claws lie flat and
 curl in toward each other like a real crab's. The belly deck, upper arms and claw palms changed for that.
 
 ## Print list
 
-Everything fits a 180 mm bed. The biggest part is the shell at 167 x 153 x 85 mm. The longest is the belly deck at 176 mm, a tight fit on
-a 180 mm bed. Roughly 535 g of PETG in all, plus supports. The upper arms and claw palms need them.
+Everything fits a 180 mm bed. The biggest part is the shell at 152 x 146 x 42 mm. The longest is the belly deck at 175 mm, a tight fit on
+a 180 mm bed. Roughly 590 g of PETG in all, plus supports. The shell, visor, shins, upper arms and claws need them.
 
 | File | Copies | Material |
 |---|---|---|
-| shell, belly_deck, top_deck, brain_tray, coil_cover | 1 each | PETG |
+| shell | 1 | PETG in red |
+| belly_deck, top_deck, brain_tray, coil_cover, band_front, band_back | 1 each | PETG, dark |
+| band_side | 2 | PETG, dark |
+| visor **or** visor_plain (no face) | 1 | PETG in black, glued into the shell's recess |
+| face_light | 2, only with visor | PETG in clear or cyan, glued into the visor |
 | shoulder, upper_arm, claw_palm, claw_finger | 1 left and 1 right of each | PETG, 4 walls |
 | grip_pad | 4 | TPU, glued to the claw faces |
 | hip | 4 | PETG, 5 walls, 60% infill (this is the part that takes the stumble load) |
 | thigh, shin | 4 each | PETG, 4 walls |
 | foot | 4 | TPU |
-| cheek | 2 | PLA in pink |
 
-No screw threads into printed plastic. The shell closes with four M3 bolts into heat-set inserts, the arms and feet use
-bolts and nuts, and the other screws go into the servos' metal horns or the threaded holes in their own cases.
+No screw threads into printed plastic. The shell closes with four long M3 bolts (about 50 mm) that pass through the decks and the
+band into heat-set inserts. The band's sides, the arms and feet use bolts and nuts, and the other screws go into the servos' metal horns or the threaded holes in their own cases.
 
 ## What to buy
 
@@ -48,6 +54,7 @@ Only the servo prices were looked up (December 2026). The rest are estimates.
 | Bus servo adapter, IMU, 5 V converter, switch, 10 A fuse | ~$40 |
 | Qi receiver coil and 3-cell charger board (5 V in) | ~$25 |
 | Filament, inserts, bolts, wire | ~$30 |
+| Two small cyan LEDs with resistors for the face, if wanted | ~$2 |
 | **Total** | **~$580 to $670** |
 
 A wireless pad that delivers about 10 W needs roughly 5 to 7 hours for a full charge.
@@ -65,6 +72,8 @@ hold. The soft pads have a lip at the tip and raised sides for the same reason.
   address each in its own way.
 - Set a torque limit on the claw servos, because holding something keeps them pushing.
 
+The lit face is only a printed insert with room for an LED behind it. The LED and its wiring are not designed in detail.
+
 The four M3 holes between the arms can still hold a small garden tool. No tool has been designed yet.
 
 ## Before printing or powering it
@@ -77,7 +86,7 @@ The four M3 holes between the arms can still hold a small garden tool. No tool h
   arm, claws, thigh, shin and screws were not tested.
 - An arm can bump a front leg or the other arm if both are sent to the wrong place. The claws
   can hit each other in many poses, so the control code must keep them apart: swing an arm out before folding its elbow in. In the
-  simulated walk the arms stay at least 4.6 mm from the legs and each other, and in 16 simulated grabs at least 2.9 mm. Other
+  simulated walk the arms stay at least 4.4 mm from the legs and each other, and in 16 simulated grabs at least 2.7 mm. Other
   poses were not checked.
 - 12 stalled leg servos could ask for about 32 A, and the arms add more. Use a protected pack and a fuse, and cap servo torque in software.
 - The charging coil sits near the lithium pack. Do not leave it charging unattended until its temperature has been checked.

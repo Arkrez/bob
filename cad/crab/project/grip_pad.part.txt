@@ -1,7 +1,7 @@
 partdown 3
 part "Grip pad" {
   material "TPU" (density: 1210 kg/m3)
-  color "#ffe3c2"
+  color "#6d737b"
   made by print(walls: 3, infill: 30)
   // Soft ridged pad, glued to each finger's flat face
   sketch pad_plan on xy { pad = rect(26 mm, 12 mm, corner: 2 mm) }

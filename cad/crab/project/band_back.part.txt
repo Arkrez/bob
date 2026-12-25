@@ -1,0 +1,17 @@
+partdown 3
+part "Band, back" {
+  material "PETG"
+  color "#2a2d33"
+  made by print(walls: 3, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+
+  // The back of the dark band; the body bolts pass through its two posts
+  let plan = formula(is: round(rect(152 mm, 150 mm) & circle(r: 140 mm, center: [0, 67 mm]) & circle(r: 140 mm, center: [0, -67 mm]) & circle(r: 150 mm, center: [74 mm, 0]) & circle(r: 150 mm, center: [-74 mm, 0]), 36 mm))
+  sketch wall_plan on xy(-13 mm) { wall = (plan() - offset(plan(), -2.6 mm)) & rect(66 mm, 40 mm, center: [0, -80 mm]) }
+  wall = extrude(wall_plan, 38.7 mm)
+  sketch lug_plan on xy(19.1 mm) { lugs = offset(plan(), -0.5 mm) & (rect(14 mm, 40 mm, center: [26 mm, -74 mm]) + rect(14 mm, 40 mm, center: [-26 mm, -74 mm])) - rect(38 mm, 60 mm, center: [0, -60 mm]) }
+  lugs = extrude(lug_plan, 6.6 mm)
+  body_bolts = hole(place(origin: [0, 0, 25.7 mm], z: [0, 0, 1], x: [1, 0, 0]), at: [[27 mm, -60 mm], [-27 mm, -60 mm]], d: 3.4 mm, depth: 7 mm)
+  frame print_bed = place(origin: [0, -66 mm, 25.7 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame center = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,7 +1,7 @@
 partdown 3
 part "Upper arm" {
   material "PETG"
-  color "#f7805a"
+  color "#c9cdd2"
   made by print(walls: 4, infill: 30)
   or made by print(process: "SLS"), material "PA12"
 
@@ -9,7 +9,7 @@ part "Upper arm" {
   let up = 12 mm
 
   // The shoulder end lifts up and down; the elbow end is turned a quarter, so the claw folds in sideways like a crab's
-  let side = formula(is: circle(r: 9 mm) + polygon([[0, -8 mm], [12 mm, -4 mm], [25 mm, -3 mm], [31 mm, -6.9 mm], [length - 16 mm, -6.9 mm], [length - 16 mm, 31.5 mm], [31 mm, 31.5 mm], [0, 9 mm]]))
+  let side = formula(is: circle(r: 9 mm) + polygon([[0, -8 mm], [10 mm, -1.5 mm], [27 mm, 1 mm], [34 mm, -6.9 mm], [length - 16 mm, -6.9 mm], [length - 16 mm, 31.5 mm], [31 mm, 31.5 mm], [0, 9 mm]]))
   // The outer side bolts to the lift servo's horn
   sketch outer_plan on xz(-19.5 mm) { plate = side() }
   outer = extrude(outer_plan, 3 mm)
@@ -17,7 +17,7 @@ part "Upper arm" {
   sketch inner_plan on xz(15.9 mm) { plate = side() }
   inner = extrude(inner_plan, 3 mm)
   // A hollow block joins the two ends, cut back so the arm can reach right down
-  sketch core_plan on xz(-19.5 mm) { core = polygon([[25 mm, -3 mm], [31 mm, -6.9 mm], [length - 16 mm, -6.9 mm], [length - 16 mm, 31.5 mm], [31 mm, 31.5 mm], [25 mm, 16 mm]]) }
+  sketch core_plan on xz(-19.5 mm) { core = polygon([[25 mm, 0.8 mm], [27 mm, 1 mm], [34 mm, -6.9 mm], [length - 16 mm, -6.9 mm], [length - 16 mm, 31.5 mm], [31 mm, 31.5 mm], [25 mm, 16 mm]]) }
   core = extrude(core_plan, 38.4 mm)
   sketch window_plan on yz(length - 16 mm) { window = rect(26 mm, 25 mm, center: [0.3 mm, up + 0.8 mm], corner: 4 mm) }
   window = cut(window_plan, depth: 20 mm)

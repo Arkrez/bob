@@ -1,0 +1,17 @@
+partdown 3
+part "Band, side" {
+  material "PETG"
+  color "#2a2d33"
+  made by print(walls: 3, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+
+  // Closes the gap between the front and back legs; two M3 bolts and nuts hold it to the top deck
+  let plan = formula(is: round(rect(152 mm, 150 mm) & circle(r: 140 mm, center: [0, 67 mm]) & circle(r: 140 mm, center: [0, -67 mm]) & circle(r: 150 mm, center: [74 mm, 0]) & circle(r: 150 mm, center: [-74 mm, 0]), 36 mm))
+  sketch wall_plan on xy(-13 mm) { wall = (plan() - offset(plan(), -2.6 mm)) & rect(40 mm, 40 mm, center: [80 mm, 0]) }
+  wall = extrude(wall_plan, 38.7 mm)
+  sketch lug_plan on xy(19.1 mm) { lug = offset(plan(), -0.5 mm) & rect(28 mm, 24 mm, center: [63 mm, 0]) }
+  lug = extrude(lug_plan, 3 mm)
+  bolts = hole(lug.top, at: [[54 mm, 7 mm], [54 mm, -7 mm]], d: 3.4 mm)
+  frame print_bed = place(origin: [70 mm, 0, 25.7 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame center = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

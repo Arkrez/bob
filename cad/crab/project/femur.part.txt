@@ -1,7 +1,7 @@
 partdown 3
 part "Thigh" {
   material "PETG"
-  color "#f7805a"
+  color "#c9cdd2"
   made by print(walls: 4, infill: 30)
   or made by print(process: "SLS"), material "PA12"
 
@@ -26,6 +26,9 @@ part "Thigh" {
   sketch bridge_plan on xz { bridge = rect(10 mm, 14 mm, center: [length / 2, 4 mm], corner: 2 mm) }
   bridge = extrude(bridge_plan, span + 2 mm, both: true)
   bridge_root = fillet(edges(bridge, side_a + side_b, concave), 2 mm)
+
+  soft_a = fillet(edges(side_a.start, side_a.sides, convex), 1.4 mm)
+  soft_b = fillet(edges(side_b.end, side_b.sides, convex), 1.4 mm)
 
   // M3 screws into the metal horns, and room for each horn's middle screw
   hip_screws = hole(side_b.front, at: ring(center: [0, 0], d: 14 mm, count: 4), d: 3.4 mm)

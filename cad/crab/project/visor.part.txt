@@ -1,0 +1,20 @@
+partdown 3
+part "Visor" {
+  material "PETG"
+  color "#14161a"
+  made by print(walls: 3, infill: 100)
+
+  // Follows the shell's front, glued into its recess
+  let plan = formula(is: round(rect(152 mm, 150 mm) & circle(r: 140 mm, center: [0, 67 mm]) & circle(r: 140 mm, center: [0, -67 mm]) & circle(r: 150 mm, center: [74 mm, 0]) & circle(r: 150 mm, center: [-74 mm, 0]), 36 mm))
+  let hull = formula(g, is: slab(offset(plan(), -g), 88 mm - 2 * g, on: xy, round: 38 mm - g, at: [0, 0, 24 mm]))
+  body = sculpt([
+    hull(-0.6 mm),
+    cut(hull(1.4 mm), blend: 0.1 mm),
+    keep(slab(rect(103.4 mm, 25.4 mm, corner: 12.2 mm), 80 mm, on: xz, at: [0, -70 mm, 43 mm]), blend: 0.8 mm)
+  ], blend: 0.5 mm, detail: 0.45 mm)
+  // Slots for the lit face. To leave the face off, print visor_plain instead
+  sketch face_plan on xz(60 mm) { face = move(round(polygon([[-7 mm, -4 mm], [-3.4 mm, -4 mm], [0, 0], [3.4 mm, -4 mm], [7 mm, -4 mm], [1.6 mm, 4 mm], [-1.6 mm, 4 mm]]), 0.8 mm), by: [23 mm, 43 mm]) + move(round(polygon([[-7 mm, -4 mm], [-3.4 mm, -4 mm], [0, 0], [3.4 mm, -4 mm], [7 mm, -4 mm], [1.6 mm, 4 mm], [-1.6 mm, 4 mm]]), 0.8 mm), by: [-23 mm, 43 mm]) }
+  face_slots = cut(face_plan, depth: 30 mm, from: -30 mm)
+  frame print_bed = place(origin: [0, -72 mm, 43 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame center = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

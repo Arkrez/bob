@@ -6,8 +6,9 @@ Bob and shares no code with him. Nothing here has run on a real robot.
 A fixed footstep plan (`kin.py`) trots the crab: opposite corners step together. A small network trained with PPO corrects
 all 12 leg joints 50 times a second. The network sees only the IMU and the servos' own positions and speeds.
 
-The six-legged version and its policy are in commit 724545d, and the four-legged one with upright claws is in 278c193. The
-walking policy was trained with the upright claws and scored again here with the sideways ones: it did not need retraining.
+The six-legged version and its policy are in commit 724545d, the four-legged one with upright claws is in
+278c193, and the one before the restyle is in 6de733b. The
+walking policy was trained with the upright claws and scored again here on the restyled crab: it did not need retraining.
 
 ## Results: walking
 
@@ -17,17 +18,17 @@ to 10 degrees, random bumps, worn servos, and 0 to 160 g in the claws.
 | | Six legs, trained (724545d) | Four legs, plan alone | Four legs, trained |
 |---|---|---|---|
 | Falls (8 commands x 48 robots) | 0 | 0 | 0 |
-| Forward speed, asked 0.10 m/s | 0.090 m/s | 0.090 m/s | 0.081 m/s |
+| Forward speed, asked 0.10 m/s | 0.090 m/s | 0.088 m/s | 0.080 m/s |
 | Sideways speed | 0.10 to 0.12, asked 0.12 | 0.09, asked 0.10 | 0.084 to 0.091, asked 0.10 |
-| Whole-robot power, average of the moving tests | 34.2 W | 28.8 W | 25.9 W |
-| Walking non-stop on 80% of a 54 Wh pack | 1.26 h | 1.50 h | **1.67 h** |
-| An hour of wandering (60 one-minute walks): energy used, of 43 Wh usable | 27.5 Wh | 23.6 Wh | **21.3 Wh** |
-| Distance in that hour | 174 m | 134 m | 131 m |
-| Body lean, forward | 2.5 deg | 3.5 deg | 4.0 deg |
+| Whole-robot power, average of the moving tests | 34.2 W | 29.0 W | 26.1 W |
+| Walking non-stop on 80% of a 54 Wh pack | 1.26 h | 1.49 h | **1.65 h** |
+| An hour of wandering (60 one-minute walks): energy used, of 43 Wh usable | 27.5 Wh | 23.7 Wh | **21.4 Wh** |
+| Distance in that hour | 174 m | 134 m | 130 m |
+| Body lean, forward | 2.5 deg | 3.5 deg | 4.1 deg |
 
 The two are not a like-for-like race: the four-legged crab was asked for slightly lower top speeds. It covers about a quarter
 less ground in the hour and rocks more. With two feet in the air at a time, it also has less in hand if a foot slips or a leg
-fails. The trained policy wastes power standing still (13.6 W against 11.2 W), so switch it off when the crab is parked. The
+fails. The trained policy wastes power standing still (13.7 W against 11.2 W), so switch it off when the crab is parked. The
 arm servos are counted as switched on but still. The energy of the grabbing itself is not included.
 
 ## Results: grabbing
@@ -39,10 +40,10 @@ feel, it looks again and retries, up to three goes.
 
 | Thing | Picked up and held |
 |---|---|
-| Stones 12 to 20 mm, 20 to 50 g | 189 of 192 |
-| Balls 12 mm / 20 mm, 20 to 50 g | 88 of 96 / 96 of 96 |
-| Sticks 60 mm long, 12 mm / 20 mm thick | 96 of 96 / **79 of 96** |
-| 20 mm stone of 80 g / 120 g / 160 g | 48 / 47 / 47 of 48 |
+| Stones 12 to 20 mm, 20 to 50 g | 192 of 192 |
+| Balls 12 mm / 20 mm, 20 to 50 g | 92 of 96 / 96 of 96 |
+| Sticks 60 mm long, 12 mm / 20 mm thick | 96 of 96 / **80 of 96** |
+| 20 mm stone of 80 g / 120 g / 160 g | 48 / 48 / 46 of 48 |
 | 20 mm stone, camera off by 4 mm / 6 mm | 48 / 46 of 48 |
 
 All rows but the last assume the camera is off by about 2 mm. **No camera software exists yet**, so that is the main open

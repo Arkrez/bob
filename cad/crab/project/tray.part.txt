@@ -1,7 +1,7 @@
 partdown 3
 part "Brain tray" {
   material "PETG"
-  color "#ffe3c2"
+  color "#2a2d33"
   made by print(walls: 3, infill: 20)
   or made by print(process: "SLS"), material "PA12"
 

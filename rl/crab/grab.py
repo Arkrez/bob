@@ -29,7 +29,7 @@ SWEET, SHIFT, CROUCH = (.102, 0.), .020, .012 # where a thing should lie from th
 SPREAD = (.018, .018)                      # how far off that spot, forward and sideways, things lie in the tests; the crab steps closer first if it is further
 
 
-BEND = np.radians(np.arange(-105, 40.1, .5))
+BEND = np.radians(np.arange(-95, 40.1, .5))
 
 
 def arm_ik(p, side=0.):

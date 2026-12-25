@@ -1,7 +1,7 @@
 partdown 3
 part "Moving finger" {
   material "PETG"
-  color "#ff6f4a"
+  color "#e02a32"
   made by print(walls: 4, infill: 30)
   or made by print(process: "SLS"), material "PA12"
 
@@ -9,7 +9,7 @@ part "Moving finger" {
   finger_body = sculpt([
     slab(circle(r: 9.5 mm), 5 mm, on: xy, round: 1.5 mm, at: [0, 0, 2.5 mm]),
     limb([[0, 1 mm, 2.5 mm], [12 mm, 5 mm, 1 mm]], d: [[17 mm, 17 mm, 5 mm], [14 mm, 15 mm, 9 mm]], blend: 2 mm),
-    limb([[20 mm, 5 mm, -7 mm], [30 mm, 3 mm, -12 mm], [37 mm, -1.5 mm, -14 mm], [44 mm, -6 mm, -14 mm]], d: [[14 mm, 15 mm, 22 mm], [13 mm, 13 mm, 16 mm], [11 mm, 10 mm, 12 mm], [6 mm, 6 mm, 8 mm]], blend: 5 mm)
+    limb([[19 mm, 9 mm, -6 mm], [30 mm, 7.5 mm, -11.5 mm], [38.5 mm, 1 mm, -14 mm], [43 mm, -4.8 mm, -13.5 mm]], d: [[16 mm, 24 mm, 25 mm], [19 mm, 22 mm, 22 mm], [12 mm, 13 mm, 14 mm], [6 mm, 6 mm, 7 mm]], blend: 6 mm)
   ], blend: 2 mm, detail: 0.5 mm)
   // Its inside face leans in by 14 deg, so the tips shut first and hook round a thing
   sketch face_plan on xy(-40 mm) { side = polygon([[10 mm, 0.09 mm], [70 mm, -14.87 mm], [70 mm, -45 mm], [10 mm, -45 mm]]) }

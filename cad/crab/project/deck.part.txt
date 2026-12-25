@@ -1,7 +1,7 @@
 partdown 3
 part "Top deck" {
   material "PETG"
-  color "#ffe3c2"
+  color "#2a2d33"
   made by print(walls: 3, infill: 25)
   or made by print(process: "SLS"), material "PA12"
 
@@ -11,7 +11,7 @@ part "Top deck" {
   // Clamps the hip servos from above; the middle is open for the battery
   sketch deck_plan on xy(16 mm) {
     wide = rect(122 mm, 87 mm, corner: 3 mm)
-    long = rect(68 mm, 140 mm) & circle(r: 72 mm)
+    long = rect(68 mm, 137 mm) & circle(r: 72 mm)
     battery = rect(46 mm, 74 mm, corner: 4 mm)
     camera_bay = rect(30 mm, 16 mm, center: [0, -66 mm], corner: 2 mm)
     outline = wide + long - battery - camera_bay - repeat(circle(r: 10.9 mm), at: axes)
@@ -23,6 +23,7 @@ part "Top deck" {
   body_bolts = hole(deck.top, at: mirrored([[27 mm, 60 mm]], across: both), d: 3.4 mm)
   tray_bolts = hole(deck.top, at: mirrored([[29 mm, 30 mm]], across: both), d: 3.4 mm)
   corner_screws = hole(deck.top, at: mirrored([[37.75 mm, 41.7 mm], [58.25 mm, 41.7 mm], [37.75 mm, 21 mm], [58.25 mm, 21 mm]], across: both), d: 2.4 mm)
+  band_bolts = hole(deck.top, at: mirrored([[54 mm, 7 mm]], across: both), d: 3.4 mm)
   // Windows clear the raised labels on the servos
   sketch label_plan on deck.top {
     corner_labels = repeat(rect(12 mm, 12 mm, corner: 3 mm), at: mirrored([[48 mm, 30 mm]], across: both))

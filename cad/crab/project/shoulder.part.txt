@@ -1,7 +1,7 @@
 partdown 3
 part "Shoulder" {
   material "PETG"
-  color "#ff6f4a"
+  color "#e02a32"
   made by print(walls: 4, infill: 40)
   or made by print(process: "SLS"), material "PA12"
 

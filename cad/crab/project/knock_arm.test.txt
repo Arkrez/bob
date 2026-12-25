@@ -9,10 +9,10 @@
  ],
  "partMaterial": "PETG",
  "madeFor": {
-  "loads": "source=d1bfy1r92166136261;axis=z;parts=03b7a,4,0 0k3wg,1,0 0l2yt,1,0 4h9r5,12,0 593pm,2,0 7n5jg,1,1 afa9j,4,0 b5gnn,1,0 blbdd,4,0 cie9w,4,0 hs7sk,12,0 lz916,1,0 pl2ht,2,2 rddzn,4,0 rvfg0,1,0 s550k,2,0 sllga,8,2 stak5,1,0 svprk,2,0 tp2r7,1,1;7n5jg:contact=-10.5,10.5,-10.5,10.5 -19.1,10.5,-19.1,10.5 0,41,0,41;pl2ht:contact=-10.5,10.5,-10.5,-10.5,-2.3,10.5 -19.1,10.5,-19.1,-18.9,-16.1,10.5 0,41,16.5,16.5,41,41;sllga:contact=-10.5,10.5,-10.5,-8,8,10.5 -19.1,10.5,-12.7,-11.5,10.5,10.5 0,41,0,6.3,0,38.3;tp2r7:contact=-10.5,10.5,-10.5,5.5 -19.1,10.5,-19.1,10.5 0,41,0,22.5;sllga:material=Servo;4.5 kgf cm / (upper_arm_r.length + 64 mm) @ upper_arm_r.length:mm1:56 @ 441.29925/(upper_arm_r.length+64)=3.677494;shoulder_r.lift_h @ shoulder_r.lift_h:mm1:28 @ shoulder_r.lift_h=28;sllga:layout=7170,56,3.1,-35.3,32.8,21,29.6,41;pl2ht:layout=6030,39.8,-2.9,-30.2,48.2,21,29.6,41;#=19vlaju",
+  "loads": "source=difw2432166136261;axis=z;parts=03b7a,4,0 0k3wg,1,0 0l2yt,1,0 2synf,2,0 32ux6,2,0 4h9r5,12,0 52yop,1,0 593pm,2,0 5spd7,1,1 7n5jg,1,1 afa9j,4,0 b5gnn,1,0 blbdd,4,0 cie9w,4,0 ckmjr,1,0 hs7sk,12,0 lz916,1,0 pl2ht,2,1 rddzn,4,0 rvfg0,1,0 sllga,8,2 stak5,1,0 svprk,2,0 tp2r7,1,1;5spd7:contact=-10.5,10.5,-10.5,-2.9 -19.1,10.5,-19.1,10.5 0,41,33.8,41;7n5jg:contact=-10.5,10.5,-10.5,9.1 -19.1,10.5,-19.1,10.5 0,41,29.5,41;pl2ht:contact=-10.5,10.5,-10.5,10.5 -19.1,10.5,-18.9,10.5 0,41,0,41;sllga:contact=-10.5,10.5,-10.5,-8,8,10.5 -19.1,10.5,-12.2,-11.5,10.5,10.5 0,41,0,6.3,0,38.3;tp2r7:contact=-10.5,10.5,-10.5,-2.5 -19.1,10.5,-19.1,10.5 0,41,0,22.5;sllga:material=Servo;4.5 kgf cm / (upper_arm_r.length + 64 mm) @ upper_arm_r.length:mm1:56 @ 441.29925/(upper_arm_r.length+64)=3.677494;shoulder_r.lift_h @ shoulder_r.lift_h:mm1:28 @ shoulder_r.lift_h=28;sllga:layout=7170,52.5,13.8,-37.5,8,21,29.6,41;pl2ht:layout=6030,40.9,9.3,-34.8,26.3,21,29.6,41;#=19c02kk",
   "touches": "0=0.29;0:sllga=0.29;1=0.29;1:sllga=0.29;2=0.3;2:sllga=0.3;3=0.26;3:sllga=0.26;4=1;4:pl2ht=1;5=1;5:sllga=1;5:pl2ht=0.5",
   "strength": "formed=",
-  "answer": "source=d1bfy1r92166136261;axis=z;solid=1899567466;strength=904678600;up=[0,0,1];asked=957512767;seconds=11",
+  "answer": "source=difw2432166136261;axis=z;solid=1899567466;strength=904678600;up=[0,0,1];asked=957512767;seconds=11",
   "edges": "1crvf3a=none;103k6hy=none"
  },
  "partBox": [

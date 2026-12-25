@@ -2,113 +2,113 @@
  "forward": {
   "plan alone": {
    "speed": [
-    0.09,
-    0.0,
-    -0.0
+    0.088,
+    0.001,
+    0.001
    ],
    "falls": 0,
    "robots": 48,
-   "motor_W": 19.5,
-   "total_W": 29.0,
+   "motor_W": 19.6,
+   "total_W": 29.1,
    "worst_servo_rms": 1.17,
    "lean_deg": 3.5
   },
   "trained": {
    "speed": [
-    0.081,
+    0.08,
     0.004,
-    -0.011
+    -0.006
    ],
    "falls": 0,
    "robots": 48,
-   "motor_W": 16.6,
-   "total_W": 26.1,
+   "motor_W": 16.8,
+   "total_W": 26.3,
    "worst_servo_rms": 1.19,
-   "lean_deg": 4.0
+   "lean_deg": 4.1
   }
  },
  "backward": {
   "plan alone": {
    "speed": [
-    -0.075,
+    -0.074,
     -0.0,
-    -0.006
+    -0.005
    ],
    "falls": 0,
    "robots": 48,
-   "motor_W": 20.4,
-   "total_W": 29.9,
+   "motor_W": 20.7,
+   "total_W": 30.2,
    "worst_servo_rms": 1.16,
    "lean_deg": 4.5
   },
   "trained": {
    "speed": [
     -0.078,
-    0.002,
-    -0.018
+    0.001,
+    -0.02
    ],
    "falls": 0,
    "robots": 48,
-   "motor_W": 17.6,
-   "total_W": 27.1,
-   "worst_servo_rms": 1.03,
-   "lean_deg": 2.3
+   "motor_W": 17.8,
+   "total_W": 27.3,
+   "worst_servo_rms": 1.04,
+   "lean_deg": 2.2
   }
  },
  "sideways left": {
   "plan alone": {
    "speed": [
     0.005,
-    0.091,
-    -0.025
+    0.092,
+    -0.027
    ],
    "falls": 0,
    "robots": 48,
-   "motor_W": 20.9,
-   "total_W": 30.4,
-   "worst_servo_rms": 1.35,
-   "lean_deg": 4.3
+   "motor_W": 21.1,
+   "total_W": 30.6,
+   "worst_servo_rms": 1.36,
+   "lean_deg": 4.4
   },
   "trained": {
    "speed": [
     0.002,
     0.084,
-    -0.013
+    -0.018
    ],
    "falls": 0,
    "robots": 48,
-   "motor_W": 17.9,
-   "total_W": 27.4,
-   "worst_servo_rms": 1.33,
-   "lean_deg": 3.3
+   "motor_W": 18.1,
+   "total_W": 27.6,
+   "worst_servo_rms": 1.35,
+   "lean_deg": 3.2
   }
  },
  "sideways right": {
   "plan alone": {
    "speed": [
     0.004,
-    -0.087,
-    0.026
+    -0.088,
+    0.025
    ],
    "falls": 0,
    "robots": 48,
-   "motor_W": 21.2,
-   "total_W": 30.7,
-   "worst_servo_rms": 1.36,
+   "motor_W": 21.4,
+   "total_W": 30.9,
+   "worst_servo_rms": 1.38,
    "lean_deg": 4.2
   },
   "trained": {
    "speed": [
     -0.001,
     -0.091,
-    0.003
+    0.002
    ],
    "falls": 0,
    "robots": 48,
-   "motor_W": 18.7,
-   "total_W": 28.2,
-   "worst_servo_rms": 1.24,
-   "lean_deg": 2.6
+   "motor_W": 18.9,
+   "total_W": 28.4,
+   "worst_servo_rms": 1.25,
+   "lean_deg": 2.7
   }
  },
  "turn left": {
@@ -116,27 +116,27 @@
    "speed": [
     0.002,
     -0.001,
-    0.442
+    0.439
    ],
    "falls": 0,
    "robots": 48,
-   "motor_W": 18.3,
-   "total_W": 27.8,
+   "motor_W": 18.6,
+   "total_W": 28.1,
    "worst_servo_rms": 1.12,
-   "lean_deg": 4.0
+   "lean_deg": 4.1
   },
   "trained": {
    "speed": [
     0.003,
     -0.002,
-    0.462
+    0.453
    ],
    "falls": 0,
    "robots": 48,
-   "motor_W": 15.0,
-   "total_W": 24.5,
+   "motor_W": 15.2,
+   "total_W": 24.7,
    "worst_servo_rms": 0.88,
-   "lean_deg": 2.7
+   "lean_deg": 2.8
   }
  },
  "turn right": {
@@ -144,25 +144,25 @@
    "speed": [
     0.003,
     0.001,
-    -0.429
+    -0.43
    ],
    "falls": 0,
    "robots": 48,
-   "motor_W": 18.3,
-   "total_W": 27.8,
-   "worst_servo_rms": 1.12,
-   "lean_deg": 4.1
+   "motor_W": 18.6,
+   "total_W": 28.1,
+   "worst_servo_rms": 1.13,
+   "lean_deg": 4.2
   },
   "trained": {
    "speed": [
+    -0.002,
     -0.001,
-    -0.001,
-    -0.444
+    -0.456
    ],
    "falls": 0,
    "robots": 48,
-   "motor_W": 15.4,
-   "total_W": 24.9,
+   "motor_W": 15.6,
+   "total_W": 25.1,
    "worst_servo_rms": 0.82,
    "lean_deg": 5.0
   }
@@ -171,26 +171,26 @@
   "plan alone": {
    "speed": [
     0.049,
-    -0.003,
-    0.239
+    -0.002,
+    0.238
    ],
    "falls": 0,
    "robots": 48,
-   "motor_W": 16.4,
-   "total_W": 25.9,
+   "motor_W": 16.6,
+   "total_W": 26.1,
    "worst_servo_rms": 1.14,
-   "lean_deg": 3.8
+   "lean_deg": 3.9
   },
   "trained": {
    "speed": [
     0.047,
-    0.0,
+    0.001,
     0.244
    ],
    "falls": 0,
    "robots": 48,
-   "motor_W": 13.9,
-   "total_W": 23.4,
+   "motor_W": 14.0,
+   "total_W": 23.5,
    "worst_servo_rms": 1.09,
    "lean_deg": 3.8
   }
@@ -204,48 +204,48 @@
    ],
    "falls": 0,
    "robots": 48,
-   "motor_W": 1.7,
-   "total_W": 11.2,
-   "worst_servo_rms": 0.37,
+   "motor_W": 1.8,
+   "total_W": 11.3,
+   "worst_servo_rms": 0.39,
    "lean_deg": 1.9
   },
   "trained": {
    "speed": [
     0.001,
-    0.0,
+    -0.0,
     -0.001
    ],
    "falls": 0,
    "robots": 48,
-   "motor_W": 4.1,
-   "total_W": 13.6,
-   "worst_servo_rms": 0.5,
+   "motor_W": 4.2,
+   "total_W": 13.7,
+   "worst_servo_rms": 0.51,
    "lean_deg": 2.7
   }
  },
  "battery": {
   "pack_Wh": 54.0,
   "usable": 0.8,
-  "plan alone: hours walking non-stop": 1.5,
-  "trained: hours walking non-stop": 1.67,
-  "plan alone: mean W": 28.8,
-  "trained: mean W": 25.9
+  "plan alone: hours walking non-stop": 1.49,
+  "trained: hours walking non-stop": 1.65,
+  "plan alone: mean W": 29.0,
+  "trained: mean W": 26.1
  },
  "hour of rough wandering": {
   "plan alone": {
    "falls": 0,
-   "used_Wh": 23.6,
-   "pack_left_Wh": 19.6,
+   "used_Wh": 23.7,
+   "pack_left_Wh": 19.5,
    "walked_m": 134,
-   "motor_W": 14.1,
+   "motor_W": 14.2,
    "hardest_servo_rms": 1.03
   },
   "trained": {
    "falls": 0,
-   "used_Wh": 21.3,
-   "pack_left_Wh": 21.9,
-   "walked_m": 131,
-   "motor_W": 11.8,
+   "used_Wh": 21.4,
+   "pack_left_Wh": 21.8,
+   "walked_m": 130,
+   "motor_W": 11.9,
    "hardest_servo_rms": 0.86
   }
  }

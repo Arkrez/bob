@@ -2,10 +2,10 @@ partdown 3
 assembly "Pocket crab robot" {
   param lift_deg = 25 deg in -40..80 deg "Thigh angle in the standing pose"
   param knee_deg = -105 deg in -130..-20 deg "Knee angle in the standing pose"
-  param turn_deg = 40 deg in -15..50 deg "Arms turned out"
-  param raise_deg = 20 deg in -55..55 deg "Upper arm angle"
-  param elbow_deg = 75 deg in -40..105 deg "Claws folded in"
-  param open_deg = 25 deg in 4..60 deg "Claw opening"
+  param turn_deg = 31 deg in -15..50 deg "Arms turned out"
+  param raise_deg = -25 deg in -55..55 deg "Upper arm angle"
+  param elbow_deg = 60 deg in -40..95 deg "Claws folded in"
+  param open_deg = 12 deg in 4..60 deg "Claw opening"
 
   // Body
   use belly = part("belly.part")
@@ -38,7 +38,7 @@ assembly "Pocket crab robot" {
   joint turn_r = revolute(turn_axis_r, shoulder_r.turn, same_way: true, limit: -15..50 deg, at: turn_deg)
   joint raise_servo_r_on = fixed(shoulder_r.servo, raise_servo_r.hub, same_way: true)
   joint raise_r = revolute(shoulder_r.lift, upper_arm_r.shoulder, same_way: true, limit: -55..55 deg, at: raise_deg)
-  joint elbow_r = revolute(upper_arm_r.elbow, palm_r.elbow, same_way: true, limit: -105..40 deg, at: -elbow_deg)
+  joint elbow_r = revolute(upper_arm_r.elbow, palm_r.elbow, same_way: true, limit: -95..40 deg, at: -elbow_deg)
   joint elbow_servo_r_on = fixed(palm_r.elbow_servo, elbow_servo_r.hub, same_way: true)
   joint claw_servo_r_on = fixed(palm_r.claw_servo, claw_servo_r.hub, same_way: true)
   joint grip_r = revolute(palm_r.claw_turn, thumb_r.turn, same_way: true, limit: 8..60 deg, at: open_deg)
@@ -60,20 +60,29 @@ assembly "Pocket crab robot" {
   joint turn_l = revolute(turn_axis_l, shoulder_l.turn, same_way: true, limit: -50..15 deg, at: -turn_deg)
   joint raise_servo_l_on = fixed(shoulder_l.servo, raise_servo_l.hub, same_way: true)
   joint raise_l = revolute(shoulder_l.lift, upper_arm_l.shoulder, same_way: true, limit: -55..55 deg, at: -raise_deg)
-  joint elbow_l = revolute(upper_arm_l.elbow, palm_l.elbow, same_way: true, limit: -40..105 deg, at: elbow_deg)
+  joint elbow_l = revolute(upper_arm_l.elbow, palm_l.elbow, same_way: true, limit: -40..95 deg, at: elbow_deg)
   joint elbow_servo_l_on = fixed(palm_l.elbow_servo, elbow_servo_l.hub, same_way: true)
   joint claw_servo_l_on = fixed(palm_l.claw_servo, claw_servo_l.hub, same_way: true)
   joint grip_l = revolute(palm_l.claw_turn, thumb_l.turn, same_way: true, limit: -60..-8 deg, at: -open_deg)
   joint palm_pad_l_on = fixed(palm_l.pad, palm_pad_l.seat, same_way: true)
   joint thumb_pad_l_on = fixed(thumb_l.pad, thumb_pad_l.seat, same_way: true)
 
-  // Face
-  use cheek_r = part("blush.part")
-  frame cheek_r_at = place(origin: [25 mm, -71.4 mm, 13 mm], z: [0.3307, -0.9437, 0], x: [0.9437, 0.3307, 0])
-  joint cheek_r_on = fixed(cheek_r_at, cheek_r.seat, same_way: true)
-  use cheek_l = part("blush.part")
-  frame cheek_l_at = place(origin: [-25 mm, -71.4 mm, 13 mm], z: [-0.3307, -0.9437, 0], x: [0.9437, -0.3307, 0])
-  joint cheek_l_on = fixed(cheek_l_at, cheek_l.seat, same_way: true)
+  // Dark band, visor and the little lit face
+  use band_front = part("band_front.part")
+  use band_back = part("band_back.part")
+  use band_right = part("band_side.part")
+  use band_left = part("band_side.part")
+  use visor = part("visor.part")
+  use light_r = part("face_light.part")
+  use light_l = part("face_light.part", mirror: yz)
+  frame turned = place(origin: [0, 0, 0], z: [0, 0, 1], x: [-1, 0, 0])
+  joint band_front_on = fixed(belly.center, band_front.center, same_way: true)
+  joint band_back_on = fixed(turned, band_back.center, same_way: true)
+  joint band_right_on = fixed(belly.center, band_right.center, same_way: true)
+  joint band_left_on = fixed(turned, band_left.center, same_way: true)
+  joint visor_on = fixed(belly.center, visor.center, same_way: true)
+  joint light_r_on = fixed(belly.center, light_r.center, same_way: true)
+  joint light_l_on = fixed(turned, light_l.center, same_way: true)
 
   // Four identical legs, one at each corner, three servos each
   use yaw_servo_fr = part("servo.part")

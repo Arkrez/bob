@@ -1,7 +1,7 @@
 partdown 3
 part "Soft foot" {
   material "TPU" (density: 1210 kg/m3)
-  color "#fff1dc"
+  color "#c9cdd2"
   made by print(walls: 4, infill: 30)
 
   // The grippy tip slips over the shin's peg

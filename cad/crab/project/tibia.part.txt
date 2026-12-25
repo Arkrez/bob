@@ -1,39 +1,36 @@
 partdown 3
 part "Shin" {
   material "PETG"
-  color "#f0643f"
+  color "#e02a32"
   made by print(walls: 3, infill: 20)
   or made by print(process: "SLS"), material "PA12"
 
   param length = 80 mm in 70..100 mm "Knee axis to the foot's collar"
 
-  // Cheeks hold the knee servo's case; the round bite clears its horn, the window its plugs
-  sketch cheek_a_plan on xz(-19 mm) {
-    side = rect(35 mm, 27 mm, center: [22 mm, 0], corner: 2 mm)
-    cheek = side - circle(r: 10.4 mm) - rect(17 mm, 13 mm, center: [21 mm, 0], corner: 3 mm)
-  }
-  cheek_a = extrude(cheek_a_plan, 2.9 mm)
-  sketch cheek_b_plan on xz(16.1 mm) {
-    side = rect(35 mm, 27 mm, center: [22 mm, 0], corner: 2 mm)
-    cheek = side - circle(r: 10.4 mm) - rect(17 mm, 13 mm, center: [21 mm, 0], corner: 3 mm)
-  }
-  cheek_b = extrude(cheek_b_plan, 2.9 mm)
-  // The shin tapers to a point with a slight outward bow
-  sketch top_ring on yz(35.6 mm) { ring_shape = rect(38 mm, 25 mm, corner: 4 mm) }
-  sketch mid_ring on yz(56 mm) { ring_shape = rect(22 mm, 20 mm, center: [0, 3 mm], corner: 4 mm) }
-  sketch low_ring on yz(length) { ring_shape = rect(12 mm, 12 mm, corner: 3 mm) }
-  shin = loft([top_ring, mid_ring, low_ring])
+  // A smooth pod: it wraps the knee servo's outer side and runs down to a rounded point
+  pod = sculpt([
+    slab(rect(52 mm, 38 mm, center: [13 mm, 0], corner: 9 mm), 30 mm, on: xy, round: 7 mm, at: [0, 0, 1.5 mm]),
+    limb([[34 mm, 0, 1 mm], [46 mm, 0, 2 mm], [62 mm, 0, 2 mm], [length - 4 mm, 0, 0]], d: [[24 mm, 35 mm, 28 mm], [24 mm, 29 mm, 24 mm], [20 mm, 20 mm, 18 mm], [14 mm, 14 mm, 14 mm]], blend: 8 mm)
+  ], blend: 6 mm, detail: 0.6 mm)
+  // The servo slides in from the inner side, up against the pod's roof
+  sketch servo_plan on xy(12.6 mm) { room = rect(66 mm, 32.2 mm, center: [2.4 mm, 0]) }
+  servo_room = cut(servo_plan, depth: 40 mm)
+  // Round bites clear the horns, the windows let the plugs out
+  sketch bite_plan on xz(-30 mm) { bites = circle(r: 10.4 mm) + rect(30 mm, 20.8 mm, center: [-15 mm, 0]) + rect(17 mm, 13 mm, center: [21 mm, 0], corner: 3 mm) }
+  bites = cut(bite_plan, depth: 60 mm, from: -60 mm)
+  sketch end_plan on yz(length) { all = rect(60 mm, 60 mm) }
+  end_cut = cut(end_plan, depth: 40 mm, from: -40 mm)
   // A square peg keeps the soft foot from turning
-  sketch peg_plan on shin.end { peg = rect(7 mm, 7 mm, corner: 1 mm) }
-  peg = extrude(peg_plan, 9 mm)
+  sketch peg_plan on yz(length - 3 mm) { peg = rect(7 mm, 7 mm, corner: 1 mm) }
+  peg = extrude(peg_plan, 12 mm)
 
-  case_screws_a = hole(cheek_a.back, at: [[-8.3 mm, -10.25 mm], [-8.3 mm, 10.25 mm], [-29 mm, -10.25 mm], [-29 mm, 10.25 mm]], d: 2.4 mm, depth: 5 mm, counterbore_d: 3.8 mm, counterbore_depth: 1.3 mm)
-  case_screws_b = hole(cheek_b.front, at: [[8.3 mm, -10.25 mm], [8.3 mm, 10.25 mm], [32.75 mm, -10.25 mm], [32.75 mm, 10.25 mm]], d: 2.4 mm, depth: 5 mm, counterbore_d: 3.8 mm, counterbore_depth: 1.3 mm)
+  case_screws_a = hole(place(origin: [0, 19 mm, 0], z: [0, 1, 0], x: [-1, 0, 0]), at: [[-8.3 mm, -10.25 mm], [-8.3 mm, 10.25 mm], [-29 mm, -10.25 mm], [-29 mm, 10.25 mm]], d: 2.4 mm, depth: 5 mm, counterbore_d: 3.8 mm, counterbore_depth: 1.3 mm)
+  case_screws_b = hole(place(origin: [0, -19 mm, 0], z: [0, -1, 0], x: [1, 0, 0]), at: [[8.3 mm, -10.25 mm], [8.3 mm, 10.25 mm], [32.75 mm, -10.25 mm], [32.75 mm, 10.25 mm]], d: 2.4 mm, depth: 5 mm, counterbore_d: 3.8 mm, counterbore_depth: 1.3 mm)
   // One M2 bolt and nut goes through the foot and this peg
   frame pin_side = place(origin: [length + 5 mm, 10 mm, 0], z: [0, 1, 0], x: [1, 0, 0])
   foot_bolt = hole(pin_side, at: [0, 0], d: 2.3 mm)
 
-  frame print_bed = place(cheek_b.front, at: [21 mm, 11 mm])
+  frame print_bed = place(origin: [35 mm, -19 mm, 0], z: [0, -1, 0], x: [1, 0, 0])
   frame knee = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
   frame knee_servo = place(origin: [0, 0, 0], z: [0, 1, 0], x: [-1, 0, 0])
   frame toe = place(origin: [length, 0, 0], z: [1, 0, 0], x: [0, 1, 0])

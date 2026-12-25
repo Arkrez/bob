@@ -1,7 +1,7 @@
 partdown 3
 part "Hip bracket" {
   material "PETG"
-  color "#f0643f"
+  color "#e02a32"
   made by print(walls: 5, infill: 60)
   or made by print(process: "SLS"), material "PA12"
 
@@ -44,6 +44,9 @@ part "Hip bracket" {
   floor = extrude(floor_plan, 3.4 mm)
   // Rounds the root of the fork, where a stumble loads it most
   fork_root = fillet(edges(web, fork_top + fork_low, concave), 2.4 mm)
+
+  // Soft outer corners
+  soft_floor = fillet(edges(floor.bottom, cheek_a + cheek_b + floor.sides, convex), 2.4 mm)
 
   // M3 screws into the metal horns, and room for each horn's middle screw
   horn_screws = hole(fork_top.top, at: ring(center: [0, 0], d: 14 mm, count: 4), d: 3.4 mm)
