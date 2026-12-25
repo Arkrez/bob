@@ -1,0 +1,25 @@
+partdown 3
+part "Moving finger" {
+  material "PETG"
+  color "#e02a32"
+  made by print(walls: 4, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+
+  // The finger that opens; its root arches over the palm to the servo's horn
+  finger_body = sculpt([
+    slab(circle(r: 9.5 mm), 5 mm, on: xy, round: 1.5 mm, at: [0, 0, 2.5 mm]),
+    limb([[0, 1 mm, 2.5 mm], [12 mm, 5 mm, 1 mm]], d: [[17 mm, 17 mm, 5 mm], [14 mm, 15 mm, 9 mm]], blend: 2 mm),
+    limb([[19 mm, 9 mm, -6 mm], [30 mm, 7.5 mm, -11.5 mm], [38.5 mm, 1 mm, -14 mm], [43 mm, -4.8 mm, -13.5 mm]], d: [[16 mm, 24 mm, 25 mm], [19 mm, 22 mm, 22 mm], [12 mm, 13 mm, 14 mm], [6 mm, 6 mm, 7 mm]], blend: 6 mm)
+  ], blend: 2 mm, detail: 0.5 mm)
+  // Its inside face leans in by 14 deg, so the tips shut first and hook round a thing
+  sketch face_plan on xy(-40 mm) { side = polygon([[10 mm, 0.09 mm], [70 mm, -14.87 mm], [70 mm, -45 mm], [10 mm, -45 mm]]) }
+  finger_flat = cut(face_plan, depth: 60 mm, from: -60 mm)
+  sketch seat_plan on xy(0 mm) { seat = circle(r: 13.5 mm) }
+  seat = cut(seat_plan, depth: 40 mm)
+  horn_screws = hole(place(origin: [0, 0, 5 mm], z: [0, 0, 1], x: [1, 0, 0]), at: ring(center: [0, 0], d: 11 mm, count: 4, start: 45 deg), d: 2.3 mm, depth: 6 mm)
+  horn_middle = hole(place(origin: [0, 0, 5 mm], z: [0, 0, 1], x: [1, 0, 0]), at: [0, 0], d: 5 mm, depth: 6 mm)
+  frame turn = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame pad = place(origin: [28 mm, -4.4 mm, -14 mm], z: [-0.24192, -0.97030, 0], x: [0.97030, -0.24192, 0])
+  // Printed upside down, so the hub lies flat and the finger grows upward
+  frame print_bed = place(origin: [0, 0, 5 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

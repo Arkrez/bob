@@ -1,0 +1,42 @@
+partdown 3
+part "Thigh" {
+  material "PETG"
+  color "#c9cdd2"
+  made by print(walls: 4, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+
+  param length = 50 mm in 46..70 mm "Lift axis to knee axis"
+  param plate = 3.5 mm in 3..5 mm "Side plate thickness"
+  param span = 40 mm in 36..44 mm "Across both servo horns"
+
+  // Two side plates, one on each horn, arched on top like a crab's leg
+  sketch side_plan on xz(-span / 2 - plate) {
+    ends = circle(r: 12 mm) + circle(r: 12 mm, center: [length, 0])
+    arch = path([0, -9 mm], line([length, -9 mm]), line([length, 12 mm]), arc([0, 12 mm], through: [length / 2, 16 mm]))
+    plate_shape = ends + arch
+  }
+  side_a = extrude(side_plan, plate)
+  sketch side_b_plan on xz(span / 2) {
+    ends = circle(r: 12 mm) + circle(r: 12 mm, center: [length, 0])
+    arch = path([0, -9 mm], line([length, -9 mm]), line([length, 12 mm]), arc([0, 12 mm], through: [length / 2, 16 mm]))
+    plate_shape = ends + arch
+  }
+  side_b = extrude(side_b_plan, plate)
+  // The bridge sits high so both servos can swing past under it
+  sketch bridge_plan on xz { bridge = rect(10 mm, 14 mm, center: [length / 2, 4 mm], corner: 2 mm) }
+  bridge = extrude(bridge_plan, span + 2 mm, both: true)
+  bridge_root = fillet(edges(bridge, side_a + side_b, concave), 2 mm)
+
+  soft_a = fillet(edges(side_a.start, side_a.sides, convex), 1.4 mm)
+  soft_b = fillet(edges(side_b.end, side_b.sides, convex), 1.4 mm)
+
+  // M3 screws into the metal horns, and room for each horn's middle screw
+  hip_screws = hole(side_b.front, at: ring(center: [0, 0], d: 14 mm, count: 4), d: 3.4 mm)
+  hip_middle = hole(side_b.front, at: [0, 0], d: 8 mm)
+  knee_screws = hole(side_b.front, at: ring(center: [length, 0], d: 14 mm, count: 4), d: 3.4 mm)
+  knee_middle = hole(side_b.front, at: [length, 0], d: 8 mm)
+
+  frame print_bed = place(side_b.front, at: [0, 0])
+  frame hip = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame knee = place(origin: [length, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+}

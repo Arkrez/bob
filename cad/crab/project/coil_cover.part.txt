@@ -1,0 +1,11 @@
+partdown 3
+part "Coil cover" {
+  material "PETG"
+  color "#ffe3c2"
+  made by print(walls: 3, infill: 100)
+  // Thin, because the pad charges through it
+  param thick = 1.2 mm in 0.8..1.4 mm "Thickness over the coil"
+  sketch disc_plan on xy { disc = circle(d: 55 mm) }
+  disc = extrude(disc_plan, thick)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

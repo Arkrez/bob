@@ -1,0 +1,31 @@
+partdown 3
+part "Servo horns and screws" {
+  material "360 brass"
+  mass 5 g
+  color "#8d939c"
+  bought
+  designation "Two ST3215 horns with eight M3 x 6 screws"
+
+  // rough: the span across both horns is a guess to be measured on the real servo
+  param horn_span = 40 mm in 36..44 mm "Across both horns"
+  param plate = 3.5 mm in 3..5 mm "Printed plate under the screws"
+
+  // Driven horn above, free horn below, so both sides carry load
+  sketch horn_plan on xy(-horn_span / 2) { horn = circle(d: 19.9 mm) }
+  horns = extrude(horn_plan, 4 mm)
+  sketch horn_top_plan on xy(horn_span / 2) { horn = circle(d: 19.9 mm) }
+  horn_top = extrude(horn_top_plan, 4 mm, down: true)
+  // Four M3 screws on a 14 circle hold the printed part to each horn
+  sketch shank_plan on xy(-horn_span / 2 - plate) { shanks = spin(circle(d: 3 mm, center: [7 mm, 0]), count: 4) }
+  shanks = extrude(shank_plan, plate + 1 mm)
+  sketch shank_top_plan on xy(horn_span / 2 + plate) { shanks = spin(circle(d: 3 mm, center: [7 mm, 0]), count: 4) }
+  shanks_top = extrude(shank_top_plan, plate + 1 mm, down: true)
+  sketch head_top_plan on xy(horn_span / 2 + plate) { heads = spin(circle(d: 5.5 mm, center: [7 mm, 0]), count: 4) }
+  heads_top = extrude(head_top_plan, 1.7 mm)
+  sketch head_low_plan on xy(-horn_span / 2 - plate) { heads = spin(circle(d: 5.5 mm, center: [7 mm, 0]), count: 4) }
+  heads_low = extrude(head_low_plan, 1.7 mm, down: true)
+  color heads_top "#c9ccd1"
+  color heads_low "#c9ccd1"
+
+  frame hub = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

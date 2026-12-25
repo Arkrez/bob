@@ -1,0 +1,18 @@
+partdown 3
+part "Computer and servo board" {
+  material "FR4" (density: 1850 kg/m3)
+  mass 45 g
+  color "#2f7d4f"
+  bought
+  designation "Raspberry Pi Zero 2 W and bus servo adapter"
+  // rough: outline sizes only
+  sketch pi_plan on xy(34 mm) { pi = rect(30 mm, 65 mm, center: [-17.5 mm, 0], corner: 3 mm) }
+  pi = extrude(pi_plan, 1.6 mm)
+  sketch adapter_plan on xy(34 mm) { adapter = rect(30 mm, 42 mm, center: [18 mm, 0], corner: 2 mm) + rect(8 mm, 4 mm, center: [0, 0]) }
+  adapter = extrude(adapter_plan, 1.6 mm)
+  sketch chip_plan on xy(35 mm) { chips_shape = rect(14 mm, 14 mm, center: [-17 mm, -4 mm]) + rect(12 mm, 9 mm, center: [-17 mm, 20 mm]) + rect(8 mm, 30 mm, center: [28 mm, 0]) }
+  chips = extrude(chip_plan, 4 mm)
+  sketch feet_plan on xy(29.5 mm) { feet = repeat(circle(d: 5 mm), at: [[-29 mm, -21 mm], [-29 mm, 21 mm], [-6 mm, -21 mm], [-6 mm, 21 mm], [30 mm, 18 mm], [30 mm, -18 mm]]) }
+  feet = extrude(feet_plan, 4.7 mm)
+  frame center = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,34 @@
+partdown 3
+part "Crab shell" {
+  material "PETG"
+  color "#e02a32"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+
+  // A low rounded box, 152 x 146 mm; the dark band below it closes the sides
+  let plan = formula(is: round(rect(152 mm, 150 mm) & circle(r: 140 mm, center: [0, 67 mm]) & circle(r: 140 mm, center: [0, -67 mm]) & circle(r: 150 mm, center: [74 mm, 0]) & circle(r: 150 mm, center: [-74 mm, 0]), 36 mm))
+  let hull = formula(g, is: slab(offset(plan(), -g), 88 mm - 2 * g, on: xy, round: 38 mm - g, at: [0, 0, 24 mm]))
+  shell_body = sculpt([
+    hull(0),
+    cut(hull(3 mm), blend: 0.2 mm),
+    group([
+      limb([[27 mm, 60 mm, 22 mm], [27 mm, 60 mm, 72 mm]], d: 11 mm, pair: true),
+      limb([[27 mm, -60 mm, 22 mm], [27 mm, -60 mm, 72 mm]], d: 11 mm, pair: true),
+      keep(hull(1 mm))
+    ], blend: 1.5 mm),
+    cut(slab(rect(220 mm, 220 mm), 80 mm, on: xy, at: [0, 0, -14 mm]), blend: 0.2 mm),
+    cut(group([
+      hull(-3 mm),
+      cut(hull(1.4 mm), blend: 0.1 mm),
+      keep(slab(rect(104 mm, 26 mm, corner: 12.5 mm), 80 mm, on: xz, at: [0, -70 mm, 43 mm]), blend: 0.1 mm)
+    ]), blend: 0.5 mm)
+  ], blend: 1.5 mm, detail: 0.7 mm)
+  // M3 heat-set inserts for the four bolts that close the body
+  sketch insert_plan on xy(26 mm) { inserts = repeat(circle(d: 4.2 mm), at: mirrored([[27 mm, 60 mm]], across: both)) }
+  inserts = cut(insert_plan, depth: 9 mm, from: -8 mm)
+  // Behind the visor: windows for the two little lamps and their wires
+  sketch lamp_plan on xz(60 mm) { lamps = repeat(rect(15 mm, 11 mm, corner: 2 mm), at: [[23 mm, 43 mm], [-23 mm, 43 mm]]) }
+  lamps = cut(lamp_plan, depth: 30 mm, from: -30 mm)
+  frame print_bed = place(origin: [0, 0, 26 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame center = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

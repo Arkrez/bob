@@ -1,0 +1,63 @@
+partdown 3
+part "Hip bracket" {
+  material "PETG"
+  color "#e02a32"
+  made by print(walls: 5, infill: 60)
+  or made by print(process: "SLS"), material "PA12"
+
+  param reach = 35 mm in 33.5..40 mm "Yaw axis to lift axis"
+  param lift_z = 8 mm in 0..10 mm "Lift axis above mid height"
+  param plate = 3.5 mm in 3..5 mm "Fork thickness"
+  param span = 40 mm in 36..44 mm "Across both servo horns"
+  let web_in = 17.5 mm
+  let web_out = reach - 12.5 mm
+
+  // The fork grips the yaw servo above and below, because a one-sided hip is what broke on the first robot
+  sketch fork_plan on xy(span / 2) {
+    fork = circle(r: 12 mm) + polygon([[0, -12 mm], [web_in, -19.5 mm], [web_out, -19.5 mm], [web_out, 19.5 mm], [web_in, 19.5 mm], [0, 12 mm]])
+  }
+  fork_top = extrude(fork_plan, plate)
+  sketch fork_low_plan on xy(-span / 2 - plate) {
+    fork = circle(r: 12 mm) + polygon([[0, -12 mm], [web_in, -19.5 mm], [web_out, -19.5 mm], [web_out, 19.5 mm], [web_in, 19.5 mm], [0, 12 mm]])
+  }
+  fork_low = extrude(fork_low_plan, plate)
+  // The web joins the fork to the lift servo's cradle
+  sketch web_plan on xy(-31 mm) { web = rect(web_out - web_in, 39 mm, center: [(web_in + web_out) / 2, 0]) }
+  web = extrude(web_plan, 31 mm + span / 2 + plate)
+  // Cheeks hold the lift servo's case; the round bite clears its horn, the window clears its plugs
+  sketch cheek_plan on xz(-19.5 mm) {
+    side = rect(reach + 13.6 mm - web_in, 34.5 mm, center: [(reach + 13.6 mm + web_in) / 2, lift_z - 21.75 mm])
+    bite = circle(r: 10.4 mm, center: [reach, lift_z])
+    window = rect(13 mm, 17 mm, center: [reach, lift_z - 21 mm], corner: 3 mm)
+    cheek = side - bite - window
+  }
+  cheek_a = extrude(cheek_plan, 3.4 mm)
+  sketch cheek_b_plan on xz(16.1 mm) {
+    side = rect(reach + 13.6 mm - web_in, 34.5 mm, center: [(reach + 13.6 mm + web_in) / 2, lift_z - 21.75 mm])
+    bite = circle(r: 10.4 mm, center: [reach, lift_z])
+    window = rect(13 mm, 17 mm, center: [reach, lift_z - 21 mm], corner: 3 mm)
+    cheek = side - bite - window
+  }
+  cheek_b = extrude(cheek_b_plan, 3.4 mm)
+  // A floor joins the cheeks into a box, because the open bracket failed its stumble test
+  sketch floor_plan on xy(-31 mm) { floor_shape = rect(reach + 13.6 mm - web_in, 39 mm, center: [(reach + 13.6 mm + web_in) / 2, 0]) }
+  floor = extrude(floor_plan, 3.4 mm)
+  // Rounds the root of the fork, where a stumble loads it most
+  fork_root = fillet(edges(web, fork_top + fork_low, concave), 2.4 mm)
+
+  // Soft outer corners
+  soft_floor = fillet(edges(floor.bottom, cheek_a + cheek_b + floor.sides, convex), 2.4 mm)
+
+  // M3 screws into the metal horns, and room for each horn's middle screw
+  horn_screws = hole(fork_top.top, at: ring(center: [0, 0], d: 14 mm, count: 4), d: 3.4 mm)
+  horn_middle = hole(fork_top.top, at: [0, 0], d: 8 mm)
+  // M2 screws into the servo's own case holes, heads sunk so the thigh passes
+  case_screws_a = hole(cheek_a.back, at: [[-reach - 10.25 mm, lift_z - 8.3 mm], [-reach + 10.25 mm, lift_z - 8.3 mm], [-reach - 10.25 mm, lift_z - 29 mm], [-reach + 10.25 mm, lift_z - 29 mm]], d: 2.4 mm, depth: 5 mm, counterbore_d: 3.8 mm, counterbore_depth: 1.8 mm)
+  case_screws_b = hole(cheek_b.front, at: [[reach - 10.25 mm, lift_z - 8.3 mm], [reach + 10.25 mm, lift_z - 8.3 mm], [reach - 10.25 mm, lift_z - 32.75 mm], [reach + 10.25 mm, lift_z - 32.75 mm]], d: 2.4 mm, depth: 5 mm, counterbore_d: 3.8 mm, counterbore_depth: 1.8 mm)
+
+  // On its side, so the layers run along the fork arms
+  frame print_bed = place(cheek_b.front, at: [reach, 0])
+  frame yaw = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame lift_servo = place(origin: [reach, 0, lift_z], z: [0, 1, 0], x: [0, 0, 1])
+  frame lift = place(origin: [reach, 0, lift_z], z: [0, -1, 0], x: [1, 0, 0])
+}

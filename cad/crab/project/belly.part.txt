@@ -1,0 +1,53 @@
+partdown 3
+part "Belly deck" {
+  material "PETG"
+  color "#2a2d33"
+  made by print(walls: 3, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+
+  param thick = 3 mm in 2.4..5 mm "Deck thickness"
+  let corner_axes = [[48 mm, 50 mm], [-48 mm, 50 mm], [48 mm, -50 mm], [-48 mm, -50 mm]]
+
+  // The deck carries all four hip servos; round bites clear their horns
+  sketch deck_plan on xy(-16 mm - thick) {
+    wide = rect(122 mm, 87 mm, corner: 3 mm)
+    long = rect(68 mm, 137 mm) & circle(r: 72 mm)
+    rail = rect(84 mm, 34 mm, center: [0, -89 mm], corner: 6 mm)
+    neck = rect(68 mm, 24 mm, center: [0, -72 mm], corner: 3 mm)
+    outline = wide + long + rail + neck - repeat(circle(r: 10.9 mm), at: corner_axes)
+  }
+  deck = extrude(deck_plan, thick)
+  // The charging coil hangs lowest, so it can rest on a pad
+  sketch cup_plan on deck.bottom { cup = circle(d: 60 mm) }
+  cup = extrude(cup_plan, 6.5 mm)
+  cup_rim = chamfer(edges(cup.end, cup.sides), 2 mm)
+  // The coil goes in from below, under a thin glued cover
+  sketch cover_plan on cup.end { cover_seat = circle(d: 55.4 mm) }
+  cover_seat = cut(cover_plan, depth: 1.4 mm)
+  sketch coil_plan on cover_seat.floor { coil = circle(d: 52 mm) }
+  coil_pocket = cut(coil_plan, depth: 4 mm)
+  coil_wire = hole(coil_pocket.floor, at: [0, 22 mm], d: 5 mm)
+  body_bolts = hole(deck.bottom, at: mirrored([[27 mm, 60 mm]], across: both), d: 3.4 mm, counterbore_d: 6.2 mm, counterbore_depth: 1.5 mm)
+
+  // M2 screws up into the hip servos' own case holes
+  corner_screws = hole(deck.bottom, at: mirrored([[37.75 mm, 41.7 mm], [58.25 mm, 41.7 mm], [37.75 mm, 17.25 mm], [58.25 mm, 17.25 mm]], across: both), d: 2.4 mm)
+  // Servo plugs come out through these windows
+  sketch plug_plan on deck.top {
+    corner_plugs = repeat(rect(13 mm, 14 mm, corner: 3 mm), at: mirrored([[48 mm, 29.5 mm]], across: both))
+  }
+  plugs = cut(plug_plan)
+  // The arms' turning servos hang through these windows, bolted by their ears with M2 bolts and nuts
+  sketch arm_plan on deck.top { arm_windows = repeat(rect(12.5 mm, 23.7 mm), at: [[25 mm, -87.3 mm], [-25 mm, -87.3 mm]]) }
+  arm_windows = cut(arm_plan)
+  arm_bolts = hole(deck.top.near([20 mm, -86 mm, -16 mm]), at: mirrored([[25 mm, -101.2 mm], [25 mm, -73.4 mm]], across: y), d: 2.3 mm)
+  // Tool rail: a garden tool can still bolt on between the arms with M3 bolts and nuts
+  rail_holes = hole(deck.top.near([20 mm, -86 mm, -16 mm]), at: mirrored([[10 mm, -82 mm], [10 mm, -98 mm]], across: y), d: 3.4 mm)
+  // Battery strap slots
+  sketch strap_plan on deck.top { straps = repeat(rect(3 mm, 16 mm, corner: 1 mm), at: mirrored([[24 mm, 32 mm]], across: both)) }
+  straps = cut(strap_plan)
+
+  // Printed upside down, so the wide deck lies flat on the bed
+  frame print_bed = place(deck.top, at: [0, 0])
+  frame cover = place(origin: [0, 0, -25.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame center = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

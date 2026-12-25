@@ -1,0 +1,70 @@
+{
+ "title": "Knock on arm",
+ "format": "4.156",
+ "target": 2,
+ "body": "shoulder_r",
+ "inputs": [
+  "4.5 kgf cm / (upper_arm_r.length + 64 mm)",
+  "shoulder_r.lift_h"
+ ],
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=difw2432166136261;axis=z;parts=03b7a,4,0 0k3wg,1,0 0l2yt,1,0 2synf,2,0 32ux6,2,0 4h9r5,12,0 52yop,1,0 593pm,2,0 5spd7,1,1 7n5jg,1,1 afa9j,4,0 b5gnn,1,0 blbdd,4,0 cie9w,4,0 ckmjr,1,0 hs7sk,12,0 lz916,1,0 pl2ht,2,1 rddzn,4,0 rvfg0,1,0 sllga,8,2 stak5,1,0 svprk,2,0 tp2r7,1,1;5spd7:contact=-10.5,10.5,-10.5,-2.9 -19.1,10.5,-19.1,10.5 0,41,33.8,41;7n5jg:contact=-10.5,10.5,-10.5,9.1 -19.1,10.5,-19.1,10.5 0,41,29.5,41;pl2ht:contact=-10.5,10.5,-10.5,10.5 -19.1,10.5,-18.9,10.5 0,41,0,41;sllga:contact=-10.5,10.5,-10.5,-8,8,10.5 -19.1,10.5,-12.2,-11.5,10.5,10.5 0,41,0,6.3,0,38.3;tp2r7:contact=-10.5,10.5,-10.5,-2.5 -19.1,10.5,-19.1,10.5 0,41,0,22.5;sllga:material=Servo;4.5 kgf cm / (upper_arm_r.length + 64 mm) @ upper_arm_r.length:mm1:56 @ 441.29925/(upper_arm_r.length+64)=3.677494;shoulder_r.lift_h @ shoulder_r.lift_h:mm1:28 @ shoulder_r.lift_h=28;sllga:layout=7170,52.5,13.8,-37.5,8,21,29.6,41;pl2ht:layout=6030,40.9,9.3,-34.8,26.3,21,29.6,41;#=19c02kk",
+  "touches": "0=0.29;0:sllga=0.29;1=0.29;1:sllga=0.29;2=0.3;2:sllga=0.3;3=0.26;3:sllga=0.26;4=1;4:pl2ht=1;5=1;5:sllga=1;5:pl2ht=0.5",
+  "strength": "formed=",
+  "answer": "source=difw2432166136261;axis=z;solid=1899567466;strength=904678600;up=[0,0,1];asked=957512767;seconds=11",
+  "edges": "1crvf3a=none;103k6hy=none"
+ },
+ "partBox": [
+  [-10.5,-19.1,0],
+  [10.5,10.5,41]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "duration": 0,
+ "clamps": [
+  {
+   "name": "Horn screw 1",
+   "faces": [
+    "horn_screws hole [0,0,1] from [2.74,2.74,0] to [5.04,5.04,6] 0t7z-seke-240-idcu-gtyc-@60kx"
+   ]
+  },
+  {
+   "name": "Horn screw 2",
+   "faces": [
+    "horn_screws hole [0,0,1] from [-5.04,2.74,0] to [-2.74,5.04,6] 0t7z-bkrc-240-knin-zhcz-@yg0q"
+   ]
+  },
+  {
+   "name": "Horn screw 3",
+   "faces": [
+    "horn_screws hole [0,0,1] from [2.74,-5.04,0] to [5.04,-2.74,6] 0t7z-em1k-313-zhcz-knin-@47q4"
+   ]
+  },
+  {
+   "name": "Horn screw 4",
+   "faces": [
+    "horn_screws hole [0,0,1] from [-5.04,-5.04,0] to [-2.74,-2.74,6] 0t7z-lbb2-313-gtyc-idcu-@q28z"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "Claw, inner side",
+   "faces": [
+    "peg convex [0,-1,0] from [-4,-19.1,24] to [4,-15.7,32] 0t7z-lpm3-133-@e6px"
+   ],
+   "through": ["120 mm",0,"28 mm"],
+   "force": [0,"1.5 N","-2.5 N"]
+  },
+  {
+   "name": "Claw, servo ears",
+   "faces": [
+    "ear_bolts hole [0,-1,0] from [-1.15,-2,35.05] to [1.15,4,37.35] 0t7z-bt4j-313-2fug-@gv5g",
+    "ear_bolts hole [0,-1,0] from [-1.15,-2,7.25] to [1.15,4,9.55] 0t7z-m3x4-314-7px2-@700r"
+   ],
+   "through": ["120 mm",0,"28 mm"],
+   "force": [0,"1.5 N","-2.5 N"]
+  }
+ ]
+}

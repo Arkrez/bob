@@ -1,0 +1,17 @@
+partdown 3
+part "Brain tray" {
+  material "PETG"
+  color "#2a2d33"
+  made by print(walls: 3, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+
+  // Holds the computer and servo board, and keeps the battery down
+  sketch tray_plan on xy(27 mm) { tray = rect(68 mm, 74 mm, corner: 5 mm) - rect(8 mm, 40 mm, corner: 3 mm, center: [0.5 mm, 0]) }
+  tray = extrude(tray_plan, 2.5 mm)
+  sketch leg_plan on tray.bottom { legs = repeat(circle(d: 9 mm), at: mirrored([[29 mm, 30 mm]], across: both)) }
+  legs = extrude(leg_plan, 8 mm)
+  bolts = hole(tray.top, at: mirrored([[29 mm, 30 mm]], across: both), d: 3.4 mm)
+  computer_holes = hole(tray.top, at: [[-29 mm, -21 mm], [-29 mm, 21 mm], [-6 mm, -21 mm], [-6 mm, 21 mm]], d: 2.7 mm)
+  frame print_bed = place(tray.top, at: [0, 0])
+  frame center = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
