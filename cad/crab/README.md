@@ -10,7 +10,7 @@ Walking simulation and training: [`rl/crab`](../../rl/crab/README.md).
 
 An earlier version had googly eyes on stalks. Devon asked for them to go; that version is in commit 3adccf4.
 The version with fixed, decorative claws is in 0a8ad99.
-**The six-legged version with the same arms is in 724545d**, for bringing the middle legs back. The leg parts
+**The six-legged version, with upright claws, is in 724545d**, for bringing the middle legs back. The leg parts
 are the same; the belly deck, top deck, shell and arms differ.
 **The version whose claws bent up and down at the elbow is in 278c193.** The elbows now fold sideways, so the claws lie flat and
 curl in toward each other like a real crab's. The belly deck, upper arms and claw palms changed for that.
