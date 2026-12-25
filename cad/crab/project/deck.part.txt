@@ -6,7 +6,7 @@ part "Top deck" {
   or made by print(process: "SLS"), material "PA12"
 
   param thick = 3 mm in 2.4..4 mm "Deck thickness"
-  let axes = [[60 mm, 0], [-60 mm, 0], [48 mm, 50 mm], [-48 mm, 50 mm], [48 mm, -50 mm], [-48 mm, -50 mm]]
+  let axes = [[48 mm, 50 mm], [-48 mm, 50 mm], [48 mm, -50 mm], [-48 mm, -50 mm]]
 
   // Clamps the hip servos from above; the middle is open for the battery
   sketch deck_plan on xy(16 mm) {
@@ -22,12 +22,10 @@ part "Top deck" {
   posts = extrude(post_plan, 31.9 mm)
   body_bolts = hole(deck.top, at: mirrored([[27 mm, 60 mm]], across: both), d: 3.4 mm)
   tray_bolts = hole(deck.top, at: mirrored([[29 mm, 30 mm]], across: both), d: 3.4 mm)
-  mid_screws = hole(deck.top, at: mirrored([[51.7 mm, 10.25 mm], [31 mm, 10.25 mm]], across: both), d: 2.4 mm)
   corner_screws = hole(deck.top, at: mirrored([[37.75 mm, 41.7 mm], [58.25 mm, 41.7 mm], [37.75 mm, 21 mm], [58.25 mm, 21 mm]], across: both), d: 2.4 mm)
   // Windows clear the raised labels on the servos
   sketch label_plan on deck.top {
     corner_labels = repeat(rect(12 mm, 12 mm, corner: 3 mm), at: mirrored([[48 mm, 30 mm]], across: both))
-    mid_labels = repeat(rect(10 mm, 12 mm, corner: 3 mm), at: [[41 mm, 0], [-41 mm, 0]])
     wires = repeat(slot(from: [-10 mm, 0], to: [10 mm, 0], width: 5 mm), at: [[0, 46 mm], [0, -46 mm]])
   }
   labels = cut(label_plan)

@@ -9,10 +9,10 @@
  ],
  "partMaterial": "PETG",
  "madeFor": {
-  "loads": "source=dafxg8q2166136261;axis=z;parts=03b7a,4,0 0k3wg,1,0 0l2yt,1,0 4h9r5,18,0 593pm,2,0 7n5jg,1,0 afa9j,6,1 b5gnn,1,0 blbdd,6,0 cie9w,6,0 hs7sk,18,0 lz916,1,0 pl2ht,2,1 rddzn,6,0 rvfg0,1,0 s550k,2,0 sllga,8,2 stak5,1,0 svprk,2,0 tp2r7,1,0;afa9j:contact=-10.5,10.5,-10.5,0.8 -19.1,10.5,-3,10.5 0,41,0,27;pl2ht:contact=-10.5,10.5,-10.5,10.5 -19.1,10.5,-18.9,10.5 0,41,14.6,41;sllga:contact=-10.5,10.5,-10.5,-8,8,10.3 -19.1,10.5,-11.5,-8,8,10.5 0,41,0,6.3,0,38.3;sllga:material=Servo;4.5 kgf cm / (upper_arm_r.length + 64 mm) @ upper_arm_r.length:mm1:48 @ 441.29925/(upper_arm_r.length+64)=3.940172;shoulder_r.lift_h @ shoulder_r.lift_h:mm1:28 @ shoulder_r.lift_h=28;sllga:layout=7170,53.9,12.8,-30,43.1,21,29.6,41;pl2ht:layout=5150,30.3,17,-30,45,21,29.6,41;#=62gr9o",
+  "loads": "source=d190gu492166136261;axis=z;parts=03b7a,4,0 0k3wg,1,0 0l2yt,1,0 4h9r5,12,0 593pm,2,0 7n5jg,1,0 afa9j,4,1 b5gnn,1,0 blbdd,4,0 cie9w,4,0 hs7sk,12,0 lz916,1,0 pl2ht,2,1 rddzn,4,0 rvfg0,1,0 s550k,2,0 sllga,8,2 stak5,1,0 svprk,2,0 tp2r7,1,0;afa9j:contact=-10.5,10.5,-10.5,0.8 -19.1,10.5,-3,10.5 0,41,0,27;pl2ht:contact=-10.5,10.5,-10.5,10.5 -19.1,10.5,-18.9,10.5 0,41,14.6,41;sllga:contact=-10.5,10.5,-10.5,-8,8,10.3 -19.1,10.5,-11.5,-8,8,10.5 0,41,0,6.3,0,38.3;sllga:material=Servo;4.5 kgf cm / (upper_arm_r.length + 64 mm) @ upper_arm_r.length:mm1:48 @ 441.29925/(upper_arm_r.length+64)=3.940172;shoulder_r.lift_h @ shoulder_r.lift_h:mm1:28 @ shoulder_r.lift_h=28;sllga:layout=7170,53.9,12.8,-30,43.1,21,29.6,41;pl2ht:layout=5150,30.3,17,-30,45,21,29.6,41;#=4grdx6",
   "touches": "0=0.29;0:sllga=0.29;1=0.29;1:sllga=0.29;2=0.3;2:sllga=0.3;3=0.26;3:sllga=0.26;4=1;4:pl2ht=1;5=1;5:sllga=1;5:pl2ht=0.5",
   "strength": "formed=",
-  "answer": "source=dafxg8q2166136261;axis=z;solid=1899567466;strength=904678600;up=[0,0,1];asked=3210877558;seconds=12",
+  "answer": "source=d190gu492166136261;axis=z;solid=1899567466;strength=904678600;up=[0,0,1];asked=3210877558;seconds=12",
   "edges": "da5w2r=x 112~112 -4~4 near max:4 max:4,y 0~0 -19.1~-15.7 near max:-15.7 max:-15.7,z 28~28 24~32 median min0:26.35 max:32|peg_bolt hole [0,1,0] from [-1.65,-19.1,26.35] to [1.65,-14.3,29.65] 0t7z-lpm3-314-@x75f;1j8o9r7=x 112~112 -1.15~1.15 near max:1.15 max:1.15,y 0~0 -2~4 near min:-2 max:4,z 28~28 7.25~37.35 median min0:34.15 min1:10.45|pocket flat [0,0,-1] from [-6.25,-11.7,34.15] to [6.25,4,34.15] 0t7z-lpm3-100-@x769|pocket flat [0,0,1] from [-6.25,-11.7,10.45] to [6.25,4,10.45] 0t7z-lpm3-100-@blav"
  },
  "partBox": [

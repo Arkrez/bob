@@ -16,8 +16,8 @@ from env import CrabEnv, DT   # noqa: E402
 
 PACK_WH = 3 * 3.6 * 5.0            # three 21700 cells, 5000 mAh
 USABLE = .80                       # stop before empty, and cells never quite give their label
-TESTS = {"forward": (.10, 0, 0), "backward": (-.10, 0, 0), "sideways left": (0, .12, 0), "sideways right": (0, -.12, 0),
-         "turn left": (0, 0, .7), "turn right": (0, 0, -.7), "curve": (.06, 0, .35), "stand": (0, 0, 0)}
+TESTS = {"forward": (.10, 0, 0), "backward": (-.10, 0, 0), "sideways left": (0, .10, 0), "sideways right": (0, -.10, 0),
+         "turn left": (0, 0, .6), "turn right": (0, 0, -.6), "curve": (.06, 0, .35), "stand": (0, 0, 0)}
 
 
 class Policy:
@@ -41,9 +41,9 @@ def hour(policy, seed=2024):
     env.EPISODE = 60.
     e = CrabEnv(60, seed=seed)
     o, falls, wh, dist, motor = e.reset(), 0, 0., 0., []
-    tau2 = np.zeros((60, 18))
+    tau2 = np.zeros((60, M.NJ))
     for _ in range(int(60 / DT)):
-        e.step_async(policy(o) if policy else np.zeros((60, 18)))
+        e.step_async(policy(o) if policy else np.zeros((60, M.NJ)))
         o, _, _, _ = e.step_wait()
         falls += int(e.fell.sum())
         wh += watts(e.power).sum() * DT / 3600
@@ -56,7 +56,7 @@ def hour(policy, seed=2024):
 
 
 def watts(motor):
-    return motor + 26 * M.IDLE_SERVO + M.COMPUTER
+    return motor + (M.NJ + 8) * M.IDLE_SERVO + M.COMPUTER
 
 
 def run(policy, command, robots=48, seconds=12., seed=999, **kw):
@@ -64,7 +64,7 @@ def run(policy, command, robots=48, seconds=12., seed=999, **kw):
     o = e.reset()
     v, p, tau, lean, falls, fallen = [], [], [], [], 0, np.zeros(robots, bool)
     for k in range(int(seconds / DT)):
-        e.step_async(policy(o) if policy else np.zeros((robots, 18)))
+        e.step_async(policy(o) if policy else np.zeros((robots, M.NJ)))
         o, _, _, _ = e.step_wait()
         fallen |= e.fell
         if k * DT > 2:

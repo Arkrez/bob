@@ -9,15 +9,17 @@ import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
 K = json.load(open(HERE / "links.json"))
-LEGS = ["LF", "LM", "LR", "RF", "RM", "RR"]
-_x, _y = [.050, 0, -.050], [.048, .060, .048]
+LEGS = ["LF", "LR", "RF", "RR"]
+NJ = 3 * len(LEGS)                                                                    # leg servos
+_x, _y = [.050, -.050], [.048, .048]
 ROOT = np.array([[x, s * y, 0] for s in (1, -1) for x, y in zip(_x, _y)])            # yaw axes
-AZ = np.radians([55, 90, 125, -55, -90, -125])                                        # where each leg points at yaw 0
+AZ = np.radians([55, 125, -55, -125])                                        # where each leg points at yaw 0
 LC, LZ, LF, LT = .035, .008, .050, .090                                              # hip reach, lift-axis height, thigh, shin to the foot's centre
 FOOT_R = .0055
 R = np.radians
-LO = np.array([[R(-12 if n == "LF" else -20), R(-20), R(-130)] for n in LEGS])        # joint limits, as in the CAD
-HI = np.array([[R(12 if n == "RF" else 20), R(80), R(-20)] for n in LEGS])
+YAW = {"LF": (-12, 32), "LR": (-32, 20), "RF": (-32, 12), "RR": (-20, 32)}             # the hips swing furthest toward the middle, where there is room
+LO = np.array([[R(YAW[n][0]), R(-20), R(-130)] for n in LEGS])                        # joint limits, as in the CAD
+HI = np.array([[R(YAW[n][1]), R(80), R(-20)] for n in LEGS])
 # ST3215 on a 3S pack (datasheet at 12 V): stall 30 kg.cm, 45 rpm, 2.7 A
 VOLTS, STALL, FREE, I_STALL, I_IDLE = 12.0, 2.94, 4.71, 2.7, .18   # I_IDLE: no-load current, all gear friction
 KP = 30.0                      # N.m/rad: full drive at about 6 degrees of error

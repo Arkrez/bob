@@ -1,8 +1,8 @@
 # Pocket crab
 
-A small six-legged crab for garden beds. The shell is 6 in (152 mm) across. "6x6 inches" was read as the **body**; with
+A small four-legged crab for garden beds. The shell is 6 in (152 mm) across. "6x6 inches" was read as the **body**; with
 its legs in a walking stance the feet span about 12.7 in (320 mm). It has two powered arms with claws that pick things
-up. The computer model weighs 2.12 kg.
+up. The computer model weighs 1.70 kg.
 
 The live, editable design is the 3D Builds page <https://claude.ai/artifact/RRro4AxNGgFf9wYt8MaTry> (private to Devon).
 `project/` is a copy of its source and `stl/` holds the printed parts, already turned the way they should sit on the bed.
@@ -10,20 +10,22 @@ Walking simulation and training: [`rl/crab`](../../rl/crab/README.md).
 
 An earlier version had googly eyes on stalks. Devon asked for them to go; that version is in commit 3adccf4.
 The version with fixed, decorative claws is in 0a8ad99.
+**The six-legged version with the same arms is in 724545d**, for bringing the middle legs back. Only the belly deck, top deck
+and shell differ; every leg and arm part is the same.
 
 ## Print list
 
 Everything fits a 180 mm bed. The biggest part is the shell at 167 x 153 x 85 mm. The longest is the belly deck at 176 mm, a tight fit on
-a 180 mm bed. Roughly 615 g of PETG in all.
+a 180 mm bed. Roughly 520 g of PETG in all.
 
 | File | Copies | Material |
 |---|---|---|
 | shell, belly_deck, top_deck, brain_tray, coil_cover | 1 each | PETG |
 | shoulder, upper_arm, claw_palm, claw_finger | 1 left and 1 right of each | PETG, 4 walls |
 | grip_pad | 4 | TPU, glued to the claw faces |
-| hip | 6 | PETG, 5 walls, 60% infill (this is the part that takes the stumble load) |
-| thigh, shin | 6 each | PETG, 4 walls |
-| foot | 6 | TPU |
+| hip | 4 | PETG, 5 walls, 60% infill (this is the part that takes the stumble load) |
+| thigh, shin | 4 each | PETG, 4 walls |
+| foot | 4 | TPU |
 | cheek | 2 | PLA in pink |
 
 No screw threads into printed plastic. The shell closes with four M3 bolts into heat-set inserts, the arms and feet use
@@ -35,7 +37,7 @@ Only the servo prices were looked up (December 2026). The rest are estimates.
 
 | Item | Cost |
 |---|---|
-| 18 x Waveshare ST3215 bus servo, 12 V, 30 kg.cm ([product page](https://www.waveshare.com/st3215-servo.htm), $17 to $22 each) | $306 to $396 |
+| 12 x Waveshare ST3215 bus servo, 12 V, 30 kg.cm ([product page](https://www.waveshare.com/st3215-servo.htm), $17 to $22 each) | $204 to $264 |
 | 4 x Feetech STS3032 for the arm lifts and claws, 6 V, 4.5 kg.cm ([shop page](https://aifitlab.com/products/feetech-sts3032-c036-servo-motor), ~$40 each) | ~$160 |
 | 4 x Waveshare SC09 for the arm turns and elbows, 6 V, 2.3 kg.cm ([product page](https://www.waveshare.com/sc09-servo.htm), $9 each) | ~$36 |
 | 6 V, 5 A converter for the arms | ~$10 |
@@ -44,7 +46,7 @@ Only the servo prices were looked up (December 2026). The rest are estimates.
 | Bus servo adapter, IMU, 5 V converter, switch, 10 A fuse | ~$40 |
 | Qi receiver coil and 3-cell charger board (5 V in) | ~$25 |
 | Filament, inserts, bolts, wire | ~$30 |
-| **Total** | **~$680 to $800** |
+| **Total** | **~$580 to $670** |
 
 A wireless pad that delivers about 10 W needs roughly 5 to 7 hours for a full charge.
 
@@ -67,13 +69,13 @@ The four M3 holes between the arms can still hold a small garden tool. No tool h
 
 - **Measure the arm servos too.** Their case, ears and horn sizes come from shop listings.
 - **Measure a real servo first.** The gap between the two horns (40 mm, `horn_span`) is a guess, and so are the camera's
-  hole spacing and the board outlines. Print one hip and one thigh and try them on a servo before printing six.
+  hole spacing and the board outlines. Print one hip and one thigh and try them on a servo before printing four.
 - Strength was estimated for two cases only. An arm shoulder with 5 N down and 3 N sideways at the claw tip has about 3.6x
-  margin. The hip, when 2.3 kg of robot lands on one foot at 1.7 g with a sideways drag, has about 2.2x margin for a typical print, but a poor print could break at about 80% of that load. The claws,
+  margin. The hip, when 1.9 kg of robot lands on one foot at 1.7 g with a sideways drag, has about 2.6x margin for a typical print, but a poor print could break at about that load. The claws,
   thigh, shin and screws were not tested.
 - An arm can bump a front leg or the other arm if both are sent to the wrong place. Each joint was swept on its own and
   found clear, but combinations were not.
-- 18 stalled leg servos could ask for about 48 A, and the arms add more. Use a protected pack and a fuse, and cap servo torque in software.
+- 12 stalled leg servos could ask for about 32 A, and the arms add more. Use a protected pack and a fuse, and cap servo torque in software.
 - The charging coil sits near the lithium pack. Do not leave it charging unattended until its temperature has been checked.
 - It is not waterproof and the legs can pinch.
 - Someone qualified should look over the electrical side before it is used.

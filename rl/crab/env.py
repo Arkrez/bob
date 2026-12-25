@@ -1,6 +1,6 @@
 """The crab in a garden bed, following a walk command. A batched SB3 VecEnv on mujoco.rollout (all cores, no Python per robot).
 
-A footstep plan (kin.py) gives joint targets; the policy adds a correction to all 18, 50 times a second. Zero action = the
+A footstep plan (kin.py) gives joint targets; the policy adds a correction to all 12, 50 times a second. Zero action = the
 plan alone, the baseline in eval.py. The policy only sees what the real robot can measure: tilt and turn rate from the
 IMU, and the servos' own positions and speeds.
 """
@@ -19,10 +19,11 @@ import model as M
 
 DT, SUB = .02, 5
 EPISODE = 14.0
-VMAX = np.array([.12, .13, .8])         # forward, sideways m/s, turn rad/s
-ACT = np.tile([.18, .30, .30], 6)
+VMAX = np.array([.10, .10, .65])         # forward, sideways m/s, turn rad/s
+ACT = np.tile([.18, .30, .30], 4)
 SMOOTH = .3
-OBS = 3 + 3 + 3 + 2 + 18 * 3
+Q, F = 8 + M.NJ, 4 * 4                 # where joint speeds start in the state, and servo torques in the sensors
+OBS = 3 + 3 + 3 + 2 + M.NJ * 3
 W = dict(lin=2.0, yaw=.8, alive=.3, level=-2.0, height=-400., lin_z=-1.5, ang=-.04, power=-.08, rate=-.06, act=-.004, slip=-1.5, clash=-.5)
 
 
@@ -47,7 +48,7 @@ def soil(rng, level):
 
 class CrabEnv(VecEnv):
     def __init__(self, n=256, seed=0, level=1.0, randomize=True, pushes=True, command=None, payload=None, threads=None, slope=10., terrains=48):
-        super().__init__(n, gym.spaces.Box(-np.inf, np.inf, (OBS,), np.float32), gym.spaces.Box(-1, 1, (18,), np.float32))
+        super().__init__(n, gym.spaces.Box(-np.inf, np.inf, (OBS,), np.float32), gym.spaces.Box(-1, 1, (M.NJ,), np.float32))
         self.rng = r = np.random.default_rng(seed)
         self.level, self.randomize, self.pushes, self.command, self.payload, self.slope = level, randomize, pushes, command, payload, slope
         base = mujoco.MjModel.from_xml_string(M.build())
@@ -62,8 +63,8 @@ class CrabEnv(VecEnv):
         z = lambda *s: np.zeros((n,) + s)
         self.field, self.ground_now = np.zeros(n, int), z(101, 101)
         self.t, self.phase, self.next_cmd, self.next_push = z(), z(), z(), z()
-        self.cmd, self.goal, self.last, self.vf, self.grav = z(3), z(3), z(18), z(3), np.tile([0, 0, -1.], (n, 1))
-        self.ep_ret, self.ep_len, self.foot, self.warm = z(), np.zeros(n, int), z(6, 3), z(base.nv)
+        self.cmd, self.goal, self.last, self.vf, self.grav = z(3), z(3), z(M.NJ), z(3), np.tile([0, 0, -1.], (n, 1))
+        self.ep_ret, self.ep_len, self.foot, self.warm = z(), np.zeros(n, int), z(4, 3), z(base.nv)
         self.noise = z(6)
         self.power = z()
 
@@ -112,7 +113,7 @@ class CrabEnv(VecEnv):
                 m.geom_friction[:, 0] = b.geom_friction[:, 0] * r.uniform(.5, 1.2)
                 s = r.uniform(.75, 1.1)                                                                      # battery sag, servo spread
                 m.actuator_forcerange[:] = b.actuator_forcerange * s
-                m.actuator_gainprm[:, 0] = M.KP * s * r.uniform(.85, 1.15, 18)
+                m.actuator_gainprm[:, 0] = M.KP * s * r.uniform(.85, 1.15, M.NJ)
                 m.actuator_biasprm[:, 1] = -m.actuator_gainprm[:, 0]
                 m.dof_frictionloss[6:] = b.dof_frictionloss[6:] * r.uniform(.6, 1.6)
             elif self.payload:
@@ -127,17 +128,17 @@ class CrabEnv(VecEnv):
         self.next_push[idx] = self.rng.uniform(2, 6, len(idx))
         self._new_cmd(idx)
         self._unpack()
-        f = np.einsum("nij,nkj->nki", self.Rm, np.broadcast_to(kin.HOME, (self.num_envs, 6, 3)))
+        f = np.einsum("nij,nkj->nki", self.Rm, np.broadcast_to(kin.HOME, (self.num_envs, 4, 3)))
         top = self.ground(f[..., 0], f[..., 1]).max(1)
         self.state[idx, 3] = kin.STAND + top[idx] + .003
-        self.state[idx, 8:26] = kin.ik(kin.HOME[None])[0].ravel()
+        self.state[idx, 8:Q] = kin.ik(kin.HOME[None])[0].ravel()
         self.foot[idx] = np.nan
         self._unpack()
 
     def _unpack(self):
         s = self.state
-        self.pos, self.quat, self.q = s[:, 1:4], s[:, 4:8], s[:, 8:26]
-        self.v, self.w, self.qd = s[:, 26:29], s[:, 29:32], s[:, 32:50]
+        self.pos, self.quat, self.q = s[:, 1:4], s[:, 4:8], s[:, 8:Q]
+        self.v, self.w, self.qd = s[:, Q:Q + 3], s[:, Q + 3:Q + 6], s[:, Q + 6:]
         self.Rm = rot(self.quat)
         yaw = np.arctan2(self.Rm[:, 1, 0], self.Rm[:, 0, 0])
         c, s_ = np.cos(yaw), np.sin(yaw)
@@ -145,7 +146,7 @@ class CrabEnv(VecEnv):
 
     def _plan(self):
         f, self.swing = kin.feet(self.phase, self.cmd)
-        self.ref = kin.ik(f).reshape(-1, 18)
+        self.ref = kin.ik(f).reshape(-1, M.NJ)
 
     def reset(self):
         self._reset(range(self.num_envs))
@@ -160,25 +161,25 @@ class CrabEnv(VecEnv):
         n, a = self.num_envs, self.a
         if self.pushes:
             p = self.t > self.next_push
-            self.state[p, 26:28] += self.rng.uniform(-.18, .18, (p.sum(), 2))
+            self.state[p, Q:Q + 2] += self.rng.uniform(-.18, .18, (p.sum(), 2))
             self.next_push[p] = self.t[p] + self.rng.uniform(3, 7, p.sum())
         a = self.last + SMOOTH * (a - self.last)            # smoothed, so the servos never see the policy's jitter
         self.target = np.clip(self.ref + ACT * a, M.LO.ravel(), M.HI.ravel())
         ctrl = np.repeat(self.target[:, None], SUB, 1)
         st, sens = self.pool.rollout(self.models, self.data, self.state, ctrl, chunk_size=max(1, n // (4 * self.nt)))
-        qd_mid = st[:, :, 32:50]
+        qd_mid = st[:, :, Q + 6:]
         self.state = st[:, -1].copy()
         self._unpack()
         # battery power: a PWM-driven DC motor takes volts x duty x current, and gives nothing back
-        duty = sens[:, :, 24:42] / M.STALL
+        duty = sens[:, :, F:F + M.NJ] / M.STALL
         amps = M.I_STALL * (duty - qd_mid / M.FREE)
         self.power = np.maximum(M.VOLTS * duty * amps, 0).sum(2).mean(1)
-        self.tau, self.touch = sens[:, -1, 24:42], sens[:, -1, 18:24] > .02
+        self.tau, self.touch = sens[:, -1, F:F + M.NJ], sens[:, -1, F - 4:F] > .02
         self.t += DT
         self.phase = (self.phase + DT / kin.PERIOD) % 1
         self.cmd += np.clip(self.goal - self.cmd, -DT * np.array([.3, .3, 2.]), DT * np.array([.3, .3, 2.]))
         self._new_cmd(np.flatnonzero(self.t > self.next_cmd))
-        foot = sens[:, -1, :18].reshape(n, 6, 3)
+        foot = sens[:, -1, :12].reshape(n, 4, 3)
         slip = np.nan_to_num(np.linalg.norm((foot - self.foot)[..., :2], axis=2) / DT) * self.touch
         self.foot = foot
         self.h = self.pos[:, 2] - self.ground(foot[..., 0], foot[..., 1]).mean(1)

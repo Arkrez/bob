@@ -62,7 +62,7 @@ def main(src):
         T = T.T if abs(T[3, :3]).sum() > 1e-9 else T
         M[name] = T
         part, _, leg = name.rpartition("_")
-        if leg in ("fr", "fl", "mr", "ml", "rr", "rl") and part in where:
+        if leg in ("fr", "fl", "rr", "rl") and part in where:
             if leg == LEG:
                 links[where[part]].append((b, T))
         elif leg in ("r", "l") and part in arm:
@@ -104,7 +104,7 @@ def main(src):
             vis.append([f"{link}_{i}", k])
         out[link] = dict(mass=m, com=c.tolist(), inertia=I.tolist(), visual=vis)
         print(f"{link:10s} {m * 1000:7.1f} g  com {np.round(c * 1000, 1)} mm")
-    out["total"] = out["base"]["mass"] + 6 * sum(out[k]["mass"] for k in ("hip", "thigh", "shin")) + sum(v["mass"] for k, v in out.items() if k[-2:] in ("_r", "_l"))
+    out["total"] = out["base"]["mass"] + 4 * sum(out[k]["mass"] for k in ("hip", "thigh", "shin")) + sum(v["mass"] for k, v in out.items() if k[-2:] in ("_r", "_l"))
     print("total", round(out["total"], 3), "kg")
     json.dump(out, open(HERE / "links.json", "w"), indent=1)
 

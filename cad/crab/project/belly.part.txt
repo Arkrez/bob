@@ -6,16 +6,15 @@ part "Belly deck" {
   or made by print(process: "SLS"), material "PA12"
 
   param thick = 3 mm in 2.4..5 mm "Deck thickness"
-  let axes = [[60 mm, 0], [-60 mm, 0], [48 mm, 50 mm], [-48 mm, 50 mm], [48 mm, -50 mm], [-48 mm, -50 mm]]
   let corner_axes = [[48 mm, 50 mm], [-48 mm, 50 mm], [48 mm, -50 mm], [-48 mm, -50 mm]]
 
-  // The deck carries all six hip servos; round bites clear their horns
+  // The deck carries all four hip servos; round bites clear their horns
   sketch deck_plan on xy(-16 mm - thick) {
     wide = rect(122 mm, 87 mm, corner: 3 mm)
     long = rect(68 mm, 140 mm) & circle(r: 72 mm)
     rail = rect(84 mm, 34 mm, center: [0, -89 mm], corner: 6 mm)
     neck = rect(68 mm, 24 mm, center: [0, -72 mm], corner: 3 mm)
-    outline = wide + long + rail + neck - repeat(circle(r: 10.9 mm), at: axes)
+    outline = wide + long + rail + neck - repeat(circle(r: 10.9 mm), at: corner_axes)
   }
   deck = extrude(deck_plan, thick)
   // The charging coil hangs lowest, so it can rest on a pad
@@ -31,12 +30,10 @@ part "Belly deck" {
   body_bolts = hole(deck.bottom, at: mirrored([[27 mm, 60 mm]], across: both), d: 3.4 mm, counterbore_d: 6.2 mm, counterbore_depth: 1.5 mm)
 
   // M2 screws up into the hip servos' own case holes
-  mid_screws = hole(deck.bottom, at: mirrored([[51.7 mm, 10.25 mm]], across: both), d: 2.4 mm)
   corner_screws = hole(deck.bottom, at: mirrored([[37.75 mm, 41.7 mm], [58.25 mm, 41.7 mm], [37.75 mm, 17.25 mm], [58.25 mm, 17.25 mm]], across: both), d: 2.4 mm)
   // Servo plugs come out through these windows
   sketch plug_plan on deck.top {
     corner_plugs = repeat(rect(13 mm, 14 mm, corner: 3 mm), at: mirrored([[48 mm, 29.5 mm]], across: both))
-    mid_plugs = repeat(rect(12 mm, 13 mm, corner: 3 mm), at: [[39.5 mm, 0], [-39.5 mm, 0]])
   }
   plugs = cut(plug_plan)
   // The arms' turning servos hang through these windows, bolted by their ears with M2 bolts and nuts

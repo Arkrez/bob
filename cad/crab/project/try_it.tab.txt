@@ -10,16 +10,10 @@
   "yaw_fr": {
    "sound": "motor"
   },
-  "yaw_mr": {
-   "sound": "motor"
-  },
   "yaw_rr": {
    "sound": "motor"
   },
   "yaw_fl": {
-   "sound": "motor"
-  },
-  "yaw_ml": {
    "sound": "motor"
   },
   "yaw_rl": {
@@ -28,16 +22,10 @@
   "lift_fr": {
    "sound": "motor"
   },
-  "lift_mr": {
-   "sound": "motor"
-  },
   "lift_rr": {
    "sound": "motor"
   },
   "lift_fl": {
-   "sound": "motor"
-  },
-  "lift_ml": {
    "sound": "motor"
   },
   "lift_rl": {
@@ -46,16 +34,10 @@
   "knee_fr": {
    "sound": "motor"
   },
-  "knee_mr": {
-   "sound": "motor"
-  },
   "knee_rr": {
    "sound": "motor"
   },
   "knee_fl": {
-   "sound": "motor"
-  },
-  "knee_ml": {
    "sound": "motor"
   },
   "knee_rl": {
@@ -237,7 +219,7 @@
    ],
    "at": [
     "30 mm",
-    "-176 mm",
+    "-165 mm",
     "all.zmin"
    ]
   },
@@ -289,55 +271,43 @@
  },
  "electronics": {
   "loop": {
-   "go_x": "smooth(side * 130 mm/s, 0.3 s)",
-   "go_y": "smooth(ahead * -110 mm/s, 0.3 s)",
-   "spin": "smooth(twist * 45 deg/s, 0.3 s)",
+   "go_x": "smooth(side * 100 mm/s, 0.3 s)",
+   "go_y": "smooth(ahead * -100 mm/s, 0.3 s)",
+   "spin": "smooth(twist * 38 deg/s, 0.3 s)",
    "live": "min(1, (abs(go_x) + abs(go_y)) / 20 mm/s + abs(spin) / 8 deg/s)",
    "ph": "mod(ph + dt / 0.85 s * live, 1)",
    "p_A": "mod(ph + 0, 1)",
-   "u_A": "max(0, p_A - 0.55) / 0.45",
-   "k_A": "if(p_A > 0.55, u_A * u_A * (3 - 2 * u_A) - 0.5, 0.5 - p_A / 0.55)",
-   "z_A": "-64.5 mm + 22 mm * live * sin(180 deg * u_A)",
+   "u_A": "max(0, p_A - 0.58) / 0.42",
+   "k_A": "if(p_A > 0.58, u_A * u_A * (3 - 2 * u_A) - 0.5, 0.5 - p_A / 0.58)",
+   "z_A": "-64.5 mm + 20 mm * live * sin(180 deg * u_A)",
    "p_B": "mod(ph + 0.5, 1)",
-   "u_B": "max(0, p_B - 0.55) / 0.45",
-   "k_B": "if(p_B > 0.55, u_B * u_B * (3 - 2 * u_B) - 0.5, 0.5 - p_B / 0.55)",
-   "z_B": "-64.5 mm + 22 mm * live * sin(180 deg * u_B)",
-   "x_fr": "83.15 mm + k_A * 0.4675 s * (go_x - spin * -99.96 mm / 1 rad)",
-   "y_fr": "-49.96 mm + k_A * 0.4675 s * (go_y + spin * 131.15 mm / 1 rad)",
+   "u_B": "max(0, p_B - 0.58) / 0.42",
+   "k_B": "if(p_B > 0.58, u_B * u_B * (3 - 2 * u_B) - 0.5, 0.5 - p_B / 0.58)",
+   "z_B": "-64.5 mm + 20 mm * live * sin(180 deg * u_B)",
+   "x_fr": "83.55 mm + k_A * 0.493 s * (go_x - spin * -108.50 mm / 1 rad)",
+   "y_fr": "-58.50 mm + k_A * 0.493 s * (go_y + spin * 131.55 mm / 1 rad)",
    "a_fr": "atan2(0.81915 * y_fr - -0.57358 * x_fr, 0.81915 * x_fr + -0.57358 * y_fr)",
    "r_fr": "sqrt(x_fr * x_fr + y_fr * y_fr) - 35 mm",
    "b_fr": "acos(clamp((r_fr * r_fr + z_A * z_A - 10600 mm2) / 9000 mm2, -1, 1))",
    "c_fr": "atan2(z_A, r_fr) + atan2(90 mm * sin(b_fr), 50 mm + 90 mm * cos(b_fr))",
-   "x_mr": "97.00 mm + k_B * 0.4675 s * (go_x - spin * 0.00 mm / 1 rad)",
-   "y_mr": "0.00 mm + k_B * 0.4675 s * (go_y + spin * 157.00 mm / 1 rad)",
-   "a_mr": "atan2(1.00000 * y_mr - 0.00000 * x_mr, 1.00000 * x_mr + 0.00000 * y_mr)",
-   "r_mr": "sqrt(x_mr * x_mr + y_mr * y_mr) - 35 mm",
-   "b_mr": "acos(clamp((r_mr * r_mr + z_B * z_B - 10600 mm2) / 9000 mm2, -1, 1))",
-   "c_mr": "atan2(z_B, r_mr) + atan2(90 mm * sin(b_mr), 50 mm + 90 mm * cos(b_mr))",
-   "x_rr": "79.46 mm + k_A * 0.4675 s * (go_x - spin * 105.64 mm / 1 rad)",
-   "y_rr": "55.64 mm + k_A * 0.4675 s * (go_y + spin * 127.46 mm / 1 rad)",
+   "x_rr": "83.55 mm + k_B * 0.493 s * (go_x - spin * 86.50 mm / 1 rad)",
+   "y_rr": "36.50 mm + k_B * 0.493 s * (go_y + spin * 131.55 mm / 1 rad)",
    "a_rr": "atan2(0.81915 * y_rr - 0.57358 * x_rr, 0.81915 * x_rr + 0.57358 * y_rr)",
    "r_rr": "sqrt(x_rr * x_rr + y_rr * y_rr) - 35 mm",
-   "b_rr": "acos(clamp((r_rr * r_rr + z_A * z_A - 10600 mm2) / 9000 mm2, -1, 1))",
-   "c_rr": "atan2(z_A, r_rr) + atan2(90 mm * sin(b_rr), 50 mm + 90 mm * cos(b_rr))",
-   "x_fl": "-83.15 mm + k_B * 0.4675 s * (go_x - spin * -99.96 mm / 1 rad)",
-   "y_fl": "-49.96 mm + k_B * 0.4675 s * (go_y + spin * -131.15 mm / 1 rad)",
+   "b_rr": "acos(clamp((r_rr * r_rr + z_B * z_B - 10600 mm2) / 9000 mm2, -1, 1))",
+   "c_rr": "atan2(z_B, r_rr) + atan2(90 mm * sin(b_rr), 50 mm + 90 mm * cos(b_rr))",
+   "x_fl": "-83.55 mm + k_B * 0.493 s * (go_x - spin * -108.50 mm / 1 rad)",
+   "y_fl": "-58.50 mm + k_B * 0.493 s * (go_y + spin * -131.55 mm / 1 rad)",
    "a_fl": "atan2(-0.81915 * y_fl - -0.57358 * x_fl, -0.81915 * x_fl + -0.57358 * y_fl)",
    "r_fl": "sqrt(x_fl * x_fl + y_fl * y_fl) - 35 mm",
    "b_fl": "acos(clamp((r_fl * r_fl + z_B * z_B - 10600 mm2) / 9000 mm2, -1, 1))",
    "c_fl": "atan2(z_B, r_fl) + atan2(90 mm * sin(b_fl), 50 mm + 90 mm * cos(b_fl))",
-   "x_ml": "-97.00 mm + k_A * 0.4675 s * (go_x - spin * 0.00 mm / 1 rad)",
-   "y_ml": "0.00 mm + k_A * 0.4675 s * (go_y + spin * -157.00 mm / 1 rad)",
-   "a_ml": "atan2(-1.00000 * y_ml - 0.00000 * x_ml, -1.00000 * x_ml + 0.00000 * y_ml)",
-   "r_ml": "sqrt(x_ml * x_ml + y_ml * y_ml) - 35 mm",
-   "b_ml": "acos(clamp((r_ml * r_ml + z_A * z_A - 10600 mm2) / 9000 mm2, -1, 1))",
-   "c_ml": "atan2(z_A, r_ml) + atan2(90 mm * sin(b_ml), 50 mm + 90 mm * cos(b_ml))",
-   "x_rl": "-79.46 mm + k_B * 0.4675 s * (go_x - spin * 105.64 mm / 1 rad)",
-   "y_rl": "55.64 mm + k_B * 0.4675 s * (go_y + spin * -127.46 mm / 1 rad)",
+   "x_rl": "-83.55 mm + k_A * 0.493 s * (go_x - spin * 86.50 mm / 1 rad)",
+   "y_rl": "36.50 mm + k_A * 0.493 s * (go_y + spin * -131.55 mm / 1 rad)",
    "a_rl": "atan2(-0.81915 * y_rl - 0.57358 * x_rl, -0.81915 * x_rl + 0.57358 * y_rl)",
    "r_rl": "sqrt(x_rl * x_rl + y_rl * y_rl) - 35 mm",
-   "b_rl": "acos(clamp((r_rl * r_rl + z_B * z_B - 10600 mm2) / 9000 mm2, -1, 1))",
-   "c_rl": "atan2(z_B, r_rl) + atan2(90 mm * sin(b_rl), 50 mm + 90 mm * cos(b_rl))",
+   "b_rl": "acos(clamp((r_rl * r_rl + z_A * z_A - 10600 mm2) / 9000 mm2, -1, 1))",
+   "c_rl": "atan2(z_A, r_rl) + atan2(90 mm * sin(b_rl), 50 mm + 90 mm * cos(b_rl))",
    "beat": "mod(beat + dt / 0.5 s, 1)",
    "low": "smooth(reach, 0.45 s)",
    "dip": "smooth(down, 0.4 s)",
@@ -360,24 +330,6 @@
    {
     "motor": "knee_fr",
     "to": "-b_fr",
-    "speed": "270 deg/s",
-    "most": "2.4 N·m"
-   },
-   {
-    "motor": "yaw_mr",
-    "to": "a_mr",
-    "speed": "270 deg/s",
-    "most": "2.4 N·m"
-   },
-   {
-    "motor": "lift_mr",
-    "to": "c_mr",
-    "speed": "270 deg/s",
-    "most": "2.4 N·m"
-   },
-   {
-    "motor": "knee_mr",
-    "to": "-b_mr",
     "speed": "270 deg/s",
     "most": "2.4 N·m"
    },
@@ -414,24 +366,6 @@
    {
     "motor": "knee_fl",
     "to": "-b_fl",
-    "speed": "270 deg/s",
-    "most": "2.4 N·m"
-   },
-   {
-    "motor": "yaw_ml",
-    "to": "a_ml",
-    "speed": "270 deg/s",
-    "most": "2.4 N·m"
-   },
-   {
-    "motor": "lift_ml",
-    "to": "c_ml",
-    "speed": "270 deg/s",
-    "most": "2.4 N·m"
-   },
-   {
-    "motor": "knee_ml",
-    "to": "-b_ml",
     "speed": "270 deg/s",
     "most": "2.4 N·m"
    },
