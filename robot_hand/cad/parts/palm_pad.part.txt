@@ -1,0 +1,15 @@
+partdown 3
+part "Soft palm pad" {
+  material "TPU 95A" (density: 1210 kg/m3, modulus: 26 MPa, yield: 8 MPa)
+  color "#565c64"
+  made by print(walls: 3, infill: 30)
+  // Grips what the hand holds, and hides the cover's screws. It presses in, so it peels out for repairs.
+  let plan = formula(is: polygon([[-36 mm, 0], [38 mm, 0], [56 mm, 16 mm], [56 mm, 38 mm], [51 mm, 43.4 mm], [36 mm, 43.6 mm], [39.2 mm, 62 mm], [39.2 mm, 81.6 mm], [-39.2 mm, 81.6 mm], [-47.6 mm, 66 mm], [-47.6 mm, 28 mm]], corner: [10 mm, 9 mm, 11 mm, 7 mm, 3 mm, 2 mm, 5 mm, 2 mm, 3 mm, 8 mm, 12 mm]))
+  sketch pad_plan on xz(17.4 mm) { pad = offset(plan(), -8.4 mm) & rect(200 mm, 200 mm, center: [0, 104.4 mm]) }
+  pad = extrude(pad_plan, 2.4 mm)
+  soft = fillet(edges(pad.end, pad.sides), 1 mm)
+  sketch groove_plan on xz(19.8 mm) { grooves = repeat(rect(200 mm, 1.4 mm), at: row(from: [0, 16 mm], to: [0, 70 mm], count: 7)) & offset(plan(), -11 mm) }
+  grooves = cut(groove_plan, depth: 0.7 mm)
+  frame body = place(origin: [0.000 mm, 0.000 mm, 0.000 mm], z: [0.000000, 0.000000, 1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame print_bed = place(origin: [0.000 mm, -17.400 mm, 40.000 mm], z: [0.000000, 1.000000, 0.000000], x: [1.000000, 0.000000, 0.000000])
+}

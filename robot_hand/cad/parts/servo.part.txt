@@ -1,0 +1,31 @@
+partdown 3
+part "MG90S servo" {
+  bought
+  designation "MG90S metal-gear micro servo, 180 deg"
+  material "Servo case" (density: 1500 kg/m3)
+  mass 13.4 g
+  color "#2f5fa8"
+  // rough: common MG90S sizes. Clones differ by up to 0.5 mm, so measure one before printing all the parts.
+  param case_l = 22.8 mm in 22..24 mm "Case length"
+  param case_w = 12.2 mm in 11..13 mm "Case width"
+  param shaft_in = 6 mm in 5..7 mm "Shaft to the near end"
+  param ear = 4.7 mm in 4..6 mm "Ear length"
+  param hole_gap = 27.8 mm in 27..29 mm "Screw spacing"
+  param below = 16 mm in 15..18 mm "Case behind the ears"
+  param above = 6.8 mm in 5..8 mm "Ear face to gearbox top"
+  let mid = case_l / 2 - shaft_in
+  // Origin: on the shaft, at the ears' underside. Shaft toward +z.
+  sketch case_plan on xy(-below) { outline = rect(case_l, case_w, center: [mid, 0], corner: 0.6 mm) }
+  case = extrude(case_plan, below + above)
+  sketch ear_plan on xy { outline = rect(case_l + 2 * ear, case_w, center: [mid, 0], corner: 1 mm) }
+  ears = extrude(ear_plan, 2.4 mm)
+  sketch tower_plan on xy(above) { outline = circle(d: 11.6 mm) + circle(d: 5 mm, center: [6.5 mm, 0]) }
+  tower = extrude(tower_plan, 1.2 mm)
+  sketch shaft_plan on xy(above) { outline = circle(d: 4.8 mm) }
+  shaft = extrude(shaft_plan, 2.3 mm)
+  ear_holes = hole(ears.end, at: [[mid - hole_gap / 2, 0], [mid + hole_gap / 2, 0]], d: 2.2 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame shaft_seat = place(origin: [0, 0, above + 2.4 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_a = place(origin: [mid - hole_gap / 2, 0, 2.4 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_b = place(origin: [mid + hole_gap / 2, 0, 2.4 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,32 @@
+partdown 3
+part "Thumb root" {
+  material "PETG"
+  color "#33373d"
+  made by print(walls: 6, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  // A hollow post turns in the palm. The push rod runs up its middle, so swinging the thumb doesn't bend it.
+  sketch post_plan on xy(-26.5 mm) { post = circle(d: 9.6 mm) }
+  post = extrude(post_plan, 19.0 mm)
+  sketch upper_post_plan on xy(-19.4 mm) { post = circle(d: 11 mm) }
+  upper_post = extrude(upper_post_plan, 11.899999999999999 mm)
+  // Collar and lever for the swing link, held between two walls of the palm
+  sketch lever_plan on xy(-19.4 mm) { lever = circle(d: 15 mm) + slot(from: [0, 0], to: [5.202 mm, -4.684 mm], width: 4.8 mm) }
+  lever = extrude(lever_plan, 3.4 mm)
+  sketch lever_hole_plan on xy(-24 mm) { lever_hole = circle(d: 1.7 mm, center: [5.202 mm, -4.684 mm]) }
+  lever_hole = cut(lever_hole_plan, depth: 10 mm, from: -10 mm)
+  // Neck and drum
+  sketch neck_plan on xz(-8.5 mm) { neck = polygon([[-5.5 mm, -10 mm], [5.5 mm, -10 mm], [14.6 mm, -4 mm], [9 mm, 6 mm], [2 mm, 3.6 mm], [-6.4 mm, -1 mm], [-6.4 mm, -10 mm]]) + circle(r: 8 mm, center: [9 mm, 0]) }
+  neck = extrude(neck_plan, 11.8 mm)
+  sketch foot_plan on xy(-10 mm) { foot = circle(d: 13 mm) }
+  foot = extrude(foot_plan, 2.2 mm)
+  // The rod's way up: a bore on the swing axis, and an open side where the thumb's lever moves
+  sketch rod_plan on xy(-34 mm) { rod_way = slot(from: [-1 mm, 0], to: [1 mm, 0], width: 3 mm) }
+  rod_way = cut(rod_plan, depth: 60 mm, from: -60 mm)
+  sketch side_plan on xz(4.6 mm) { side_room = circle(r: 12 mm, center: [9 mm, 0]) & rect(14 mm, 19.4 mm, center: [0.2 mm, 3.3 mm]) }
+  side_room = cut(side_plan, depth: 5.8 mm)
+  sketch bore_plan on xz(20 mm) { bore = circle(d: 3.2 mm, center: [9 mm, 0]) }
+  bore = cut(bore_plan, depth: 40 mm)
+  frame swing = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame pivot = place(origin: [9 mm, 2.6 mm, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(origin: [9 mm, 8.5 mm, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

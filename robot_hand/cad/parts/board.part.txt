@@ -1,0 +1,15 @@
+partdown 3
+part "Controller board" {
+  bought
+  designation "XIAO ESP32-C3 on a small carrier with a 1000 uF capacitor"
+  material "FR4" (density: 1900 kg/m3)
+  color "#1f7a4d"
+  // rough: a stand-in for a small soldered carrier board
+  sketch plan on xy { outline = rect(50 mm, 36 mm, corner: 2 mm) - repeat(circle(d: 2.4 mm), at: grid(center: [0, 0], count: [2, 2], step: [44 mm, 30 mm])) }
+  board = extrude(plan, 1.6 mm)
+  sketch xiao_plan on board.top { xiao = rect(21 mm, 17.8 mm, center: [8 mm, 0], corner: 1.5 mm) }
+  xiao = extrude(xiao_plan, 4 mm)
+  sketch cap_plan on board.top { cap = circle(d: 8 mm, center: [-12 mm, 8 mm]) + rect(16 mm, 7.6 mm, center: [-13 mm, -8 mm]) }
+  cap = extrude(cap_plan, 9 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

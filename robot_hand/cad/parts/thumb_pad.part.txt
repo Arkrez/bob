@@ -1,0 +1,12 @@
+partdown 3
+part "Soft thumb pad" {
+  material "TPU 95A" (density: 1210 kg/m3, modulus: 26 MPa, yield: 8 MPa)
+  color "#33373d"
+  made by print(walls: 3, infill: 30)
+  soft_pad = sculpt([group([
+    limb([[0, 0, 0.5 mm], [0, 0.6 mm, 16 mm], [8.5 mm, 0, 31 mm], [25 mm, -2.2 mm, 51 mm]], d: [[18 mm, 17 mm, 17 mm], [18 mm, 17.4 mm, 17 mm], [18 mm, 17.4 mm, 17 mm], [15.6 mm, 13 mm, 15 mm]]),
+    keep(slab(rect(12.2 mm, 24.7 mm, corner: 5 mm), 13.8 mm, on: xz, turn: [0, 38 deg, 0], at: [16.6 mm, -10.6 mm, 40.5 mm]), blend: 0.6 mm)
+  ], blend: 0.6 mm)], blend: 0.2 mm, detail: 0.3 mm)
+  frame pad = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, -3.7 mm, 40 mm], z: [0, 1, 0], x: [1, 0, 0])
+}

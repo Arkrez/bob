@@ -1,0 +1,42 @@
+partdown 3
+part "Middle finger bone" {
+  material "PETG"
+  color "#dfe2e5"
+  made by print(walls: 5, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  param length = 45 mm in 30..50 mm "Knuckle to middle joint"
+  param width = 18.4 mm in 16..19 mm "Width"
+  // One smooth hollow bone. Its two cheeks close over the knuckle and the middle joint.
+  bone = sculpt([slab(path([-8.5 mm, 0], arc([8.5 mm, 0], through: [0, -8.5 mm]), line([8 mm, length / 2]), line([8.5 mm, length]), arc([-8.5 mm, length], through: [0, length + 8.5 mm]), line([-8 mm, length / 2])), width, on: yz, round: 2.8 mm)], blend: 1 mm, detail: 0.3 mm)
+  // Hollow inside, open at the ends for the joints
+  sketch hollow_plan on yz(-6.2 mm) { room = (circle(r: 8.9 mm) + rect(30 mm, 20 mm, center: [0, -10 mm]) + rect(15 mm, 6 mm, center: [-7.5 mm, 3 mm]) + circle(r: 8.9 mm, center: [0, length]) + rect(30 mm, 20 mm, center: [0, length + 10 mm]) + rect(15 mm, 6 mm, center: [-7.5 mm, length - 3 mm]) + rect(12 mm, length, center: [0, length / 2]) + rect(10 mm, 17.8 mm, center: [9 mm, 0]) + rect(10 mm, 17.8 mm, center: [9 mm, length])) }
+  hollow = cut(hollow_plan, depth: 12.4 mm, from: -12.4 mm)
+  // A solid core ties the two cheeks together, beside the hidden link
+  sketch core_plan on yz(-0.7 mm) { core = rect(15 mm, length, center: [0, length / 2]) - circle(r: 9.3 mm) - circle(r: 9.3 mm, center: [0, length]) - rect(16 mm, 18.6 mm, center: [-8 mm, 0]) - rect(16 mm, 18.6 mm, center: [-8 mm, length]) }
+  core = extrude(core_plan, 7.4 mm)
+  // A slot down the inside for the hidden link
+  sketch link_plan on yz(-0.9 mm) { link_way = rect(13.6 mm, length, center: [0, length / 2]) }
+  link_way = cut(link_plan, depth: 3.8 mm)
+  // The lever that the push rod works, on the inside of one cheek
+  sketch lever_plan on yz(3.6 mm) { lever = slot(from: [3.306 mm, -3.306 mm], to: [6.010 mm, -6.010 mm], width: 4.6 mm) - circle(r: 2.2 mm) }
+  lever = extrude(lever_plan, 3.4 mm)
+  sketch rod_plan on yz(0 mm) { rod_hole = circle(d: 1.7 mm, center: [6.010 mm, -6.010 mm]) }
+  rod_hole = cut(rod_plan, depth: 6.6 mm, from: -6.6 mm)
+  // One long axle runs through all four knuckles. A short pin presses in at the middle joint, under a flush cap.
+  sketch pin_plan on yz(width / 2) { pins = circle(d: 3.05 mm, center: [0, length]) }
+  pin_holes = cut(pin_plan, depth: width / 2 + 7.1 mm)
+  sketch axle_plan on yz(width / 2) { axle = circle(d: 3.2 mm) }
+  axle_hole = cut(axle_plan, depth: width + 2 mm)
+  // The link's pin goes in through this hole while the finger is curled right up
+  sketch access_plan on yz(-5 mm) { access = circle(d: 2.5 mm, center: [5.638 mm, length + 2.052 mm]) }
+  access = cut(access_plan, depth: 6 mm)
+  sketch cap_plan on yz(width / 2) { caps = circle(d: 5 mm, center: [0, length]) }
+  cap_seats = cut(cap_plan, depth: 0.9 mm)
+  frame knuckle = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame joint = place(origin: [0, 0, length], z: [1, 0, 0], x: [0, 1, 0])
+  frame pin_a = place(origin: [-7 mm, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame pin_b = place(origin: [-7 mm, 0, length], z: [1, 0, 0], x: [0, 1, 0])
+  frame cap_a = place(origin: [width / 2, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame cap_b = place(origin: [width / 2, 0, length], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(origin: [-width / 2, 0, length / 2], z: [-1, 0, 0], x: [0, 1, 0])
+}

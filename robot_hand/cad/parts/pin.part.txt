@@ -1,0 +1,12 @@
+partdown 3
+part "Steel pin" {
+  bought
+  param d = 3 mm in 2..3 mm "Diameter"
+  param length = 14 mm in 8..80 mm "Length"
+  designation "ISO 2338 {d:mm} x {length:mm}"
+  material "304 stainless"
+  color "#c9ced4"
+  sketch plan on xy { outline = circle(d: d) }
+  body = extrude(plan, length)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

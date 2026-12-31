@@ -1,0 +1,16 @@
+partdown 3
+part "Screw" {
+  bought
+  param d = 2 mm in 2..3 mm "Thread size"
+  param length = 8 mm in 4..20 mm "Length"
+  designation "ISO 7045 M{d:mm} x {length:mm}"
+  material "304 stainless"
+  color "#c9ced4"
+  sketch head_plan on xy { outline = circle(d: 1.9 * d) }
+  head = extrude(head_plan, 0.75 * d)
+  sketch shank_plan on xy { outline = circle(d: 0.97 * d) }
+  shank = extrude(shank_plan, length, down: true)
+  sketch drive_plan on head.top { cross = rect(d, 0.25 * d) + rect(0.25 * d, d) }
+  drive = cut(drive_plan, depth: 0.4 * d)
+  frame under = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

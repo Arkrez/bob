@@ -1,0 +1,44 @@
+partdown 3
+part "Stand" {
+  material "PETG"
+  color "#33373d"
+  made by print(walls: 4, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+  // The wrist flares into a heavy round foot that holds the board. Origin: at the wrist.
+  sketch top_plan on xy(-0.6 mm) { outline = rect(76 mm, 27 mm, center: [0.5 mm, -1.5 mm], corner: 9 mm) }
+  sketch mid_plan on xy(-20 mm) { outline = rect(68 mm, 42 mm, center: [0.5 mm, 0], corner: 13 mm) }
+  sketch low_plan on xy(-42 mm) { outline = rect(104 mm, 104 mm, corner: 50 mm) }
+  sketch foot_plan on xy(-62 mm) { outline = rect(124 mm, 124 mm, corner: 61 mm) }
+  neck = loft([top_plan, mid_plan, low_plan])
+  foot = loft([low_plan, foot_plan])
+  // Hollow for the board and the leads
+  sketch in_top on xy(-6 mm) { outline = rect(62 mm, 21 mm, center: [0 mm, -2.5 mm], corner: 5 mm) }
+  sketch in_mid on xy(-24 mm) { outline = rect(58 mm, 30 mm, center: [0.5 mm, 0], corner: 7 mm) }
+  sketch in_low on xy(-45 mm) { outline = rect(94 mm, 94 mm, corner: 45 mm) }
+  sketch in_foot on xy(-63 mm) { outline = rect(113 mm, 113 mm, corner: 55 mm) }
+  neck_room = cut(loft: [in_top, in_mid, in_low])
+  foot_room = cut(loft: [in_low, in_foot])
+  sketch bolt_plan on xy(0 mm) { bolts = repeat(circle(d: 3.4 mm), at: [[-24 mm, -7 mm], [24 mm, -7 mm], [-24 mm, 0 mm], [24 mm, 0 mm]]) + slot(from: [-10 mm, -4 mm], to: [10 mm, -4 mm], width: 13 mm) }
+  bolt_holes = cut(bolt_plan, depth: 7 mm)
+  // Posts take the bottom plate's screws, and the jack goes in at the back
+  sketch lug_plan on xy(-59 mm) { lugs = repeat(rect(9 mm, 9 mm, corner: 2 mm), at: ring(center: [0, 0], d: 92 mm, count: 4, start: 45 deg)) }
+  lugs = extrude(lug_plan, 16 mm)
+  sketch lug_hole_plan on xy(-59 mm) { holes = repeat(circle(d: 4.4 mm), at: ring(center: [0, 0], d: 92 mm, count: 4, start: 45 deg)) }
+  lug_inserts = cut(lug_hole_plan, depth: 6 mm, from: -6 mm)
+  sketch jack_plan on xz(-40 mm) { jack = circle(d: 8 mm, center: [0, -52 mm]) }
+  jack_hole = cut(jack_plan, depth: 40 mm)
+  sketch jack_face_plan on xz(-57 mm) { face = circle(d: 13 mm, center: [0, -52 mm]) }
+  jack_face = cut(jack_face_plan, depth: 10 mm)
+  frame print_bed = place(origin: [0.000 mm, 0.000 mm, -62.000 mm], z: [0.000000, 0.000000, -1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame jack_seat = place(origin: [0.000 mm, 57.000 mm, -52.000 mm], z: [0.000000, 1.000000, 0.000000], x: [1.000000, 0.000000, 0.000000])
+  frame floor = place(origin: [0.000 mm, 0.000 mm, -62.000 mm], z: [0.000000, 0.000000, 1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame bolt_0 = place(origin: [-24.000 mm, -7.000 mm, -6.000 mm], z: [0.000000, 0.000000, -1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame bolt_1 = place(origin: [24.000 mm, -7.000 mm, -6.000 mm], z: [0.000000, 0.000000, -1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame bolt_2 = place(origin: [-24.000 mm, 0.000 mm, -6.000 mm], z: [0.000000, 0.000000, -1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame bolt_3 = place(origin: [24.000 mm, 0.000 mm, -6.000 mm], z: [0.000000, 0.000000, -1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame lug_0 = place(origin: [32.527 mm, 32.527 mm, -59.000 mm], z: [0.000000, 0.000000, -1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame lug_1 = place(origin: [-32.527 mm, 32.527 mm, -59.000 mm], z: [0.000000, 0.000000, -1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame lug_2 = place(origin: [-32.527 mm, -32.527 mm, -59.000 mm], z: [0.000000, 0.000000, -1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame lug_3 = place(origin: [32.527 mm, -32.527 mm, -59.000 mm], z: [0.000000, 0.000000, -1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame wrist = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

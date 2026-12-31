@@ -1,0 +1,9 @@
+partdown 3
+part "Pin cap" {
+  material "PETG"
+  color "#dfe2e5"
+  made by print(walls: 3, infill: 100)
+  sketch plan on xy { disc = circle(d: 4.95 mm) }
+  disc = extrude(plan, 0.85 mm, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

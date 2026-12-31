@@ -1,0 +1,15 @@
+partdown 3
+part "Swing link" {
+  bought
+  designation "1.5 mm steel wire, both ends bent"
+  material "304 stainless"
+  color "#c9ced4"
+  let span = 49.3352 mm
+  sketch shaft_plan on yz(-0.75 mm) { rod = circle(d: 1.5 mm) }
+  shaft = extrude(shaft_plan, span + 1.5 mm)
+  sketch end_plan on xy(0.75 mm) { end_a = circle(d: 1.5 mm) }
+  horn_foot = extrude(end_plan, 4 mm, down: true)
+  sketch far_plan on xy(-0.75 mm) { end_b = circle(d: 1.5 mm, center: [span, 0]) }
+  lever_foot = extrude(far_plan, 5.4 mm)
+  frame horn_end = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

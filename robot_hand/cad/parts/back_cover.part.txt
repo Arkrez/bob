@@ -1,0 +1,53 @@
+partdown 3
+part "Back of the hand" {
+  material "PETG"
+  color "#d0262e"
+  made by print(walls: 4, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+  // One smooth cover with no screws in sight. It also closes the thumb's bearing.
+  let plan = formula(is: polygon([[-36 mm, 0], [38 mm, 0], [56 mm, 16 mm], [56 mm, 38 mm], [51 mm, 43.4 mm], [36 mm, 43.6 mm], [39.2 mm, 62 mm], [39.2 mm, 81.6 mm], [-39.2 mm, 81.6 mm], [-47.6 mm, 66 mm], [-47.6 mm, 28 mm]], corner: [10 mm, 9 mm, 11 mm, 7 mm, 3 mm, 2 mm, 5 mm, 2 mm, 3 mm, 8 mm, 12 mm]))
+  let hull = formula(g, is: slab(offset(plan(), -g), 35.8 mm - 2 * g, on: xz, round: 8 mm - g, at: [0, -0.700 mm, 0]))
+  cover_body = sculpt([
+    hull(0),
+    cut(hull(2.4 mm), blend: 0.2 mm),
+    group([slab(circle(d: 7.4 mm, center: [-5.2 mm, 50 mm]) + circle(d: 7.4 mm, center: [-25.2 mm, 40 mm]) + circle(d: 7.4 mm, center: [-31 mm, 13 mm]) + circle(d: 7.4 mm, center: [11.4 mm, 28.2 mm]), 30 mm, on: xz, at: [0, 12 mm, 0]), keep(hull(1 mm))], blend: 0.3 mm),
+    group([slab(rect(16 mm, 15.5 mm, center: [46 mm, 35.25 mm]), 40 mm, on: xz, at: [0, 12 mm, 0]), slab(rect(8 mm, 11 mm, center: [6.1 mm, 22.5 mm]) + rect(8 mm, 11 mm, center: [-20.9 mm, 22.5 mm]), 30 mm, on: xz, at: [0, 17.6 mm, 0]), keep(hull(1 mm))], blend: 0.3 mm)
+  ], blend: 0.4 mm, detail: 0.45 mm)
+  sketch front_plan on xz(-6.0 mm) { all = rect(300 mm, 300 mm) }
+  open_front = cut(front_plan, depth: 60 mm, from: -60 mm)
+  sketch collar_plan on xy(34.3 mm) { gap = circle(r: 8.2 mm, center: [46 mm, 8.4 mm]) }
+  collar_gap = cut(collar_plan, depth: 4 mm, from: -4 mm)
+  sketch swing_plan on xy(32.6 mm) { gap = (circle(r: 11 mm, center: [46 mm, 8.4 mm]) & rect(60 mm, 40 mm, center: [46 mm, -11.6 mm]) & rect(40 mm, 80 mm, center: [31.6 mm, 0])) + rect(30 mm, 22 mm, center: [26 mm, 0.40000000000000036 mm]) + (circle(r: 10.3 mm, center: [46 mm, 8.4 mm]) & rect(60 mm, 40 mm, center: [46 mm, -11.6 mm])) }
+  swing_room = cut(swing_plan, depth: 5.7 mm, from: -5.7 mm)
+  sketch thumb_plan on xy(60 mm) { post = circle(d: 11.3 mm, center: [46 mm, 8.4 mm]) }
+  thumb_bore = cut(thumb_plan, depth: 25.7 mm)
+  sketch thumb_low_plan on xy(35 mm) { post = circle(d: 9.9 mm, center: [46 mm, 8.4 mm]) }
+  thumb_low_bore = cut(thumb_low_plan, depth: 9 mm)
+  sketch head_plan on xy(60 mm) { head = circle(r: 7.3 mm, center: [46 mm, 8.4 mm]) }
+  head_room = cut(head_plan, depth: 16.5 mm)
+  // Room for the knuckles, close round each finger
+  sketch index_neck_plan on yz(23.8 mm) { neck = rect(12.6 mm, 30 mm, center: [4.3 mm, 87 mm]) + circle(r: 9 mm, center: [4.3 mm, 92 mm]) }
+  index_neck = cut(index_neck_plan, depth: 12.4 mm, from: -12.4 mm)
+  sketch index_rod_plan on yz(30.4 mm) { way = rect(14 mm, 30 mm, center: [7.4 mm, 82 mm]) }
+  index_rod_way = cut(index_rod_plan, depth: 5.8 mm, from: -5.8 mm)
+  sketch middle_neck_plan on yz(3.8 mm) { neck = rect(12.6 mm, 30 mm, center: [4.3 mm, 87 mm]) + circle(r: 9 mm, center: [4.3 mm, 92 mm]) }
+  middle_neck = cut(middle_neck_plan, depth: 12.4 mm, from: -12.4 mm)
+  sketch middle_rod_plan on yz(10.4 mm) { way = rect(14 mm, 30 mm, center: [7.4 mm, 82 mm]) }
+  middle_rod_way = cut(middle_rod_plan, depth: 5.8 mm, from: -5.8 mm)
+  sketch ring_neck_plan on yz(-16.2 mm) { neck = rect(12.6 mm, 30 mm, center: [4.3 mm, 87 mm]) + circle(r: 9 mm, center: [4.3 mm, 92 mm]) }
+  ring_neck = cut(ring_neck_plan, depth: 12.4 mm, from: -12.4 mm)
+  sketch ring_rod_plan on yz(-9.6 mm) { way = rect(14 mm, 30 mm, center: [7.4 mm, 82 mm]) }
+  ring_rod_way = cut(ring_rod_plan, depth: 5.8 mm, from: -5.8 mm)
+  sketch pinky_neck_plan on yz(-36.2 mm) { neck = rect(12.6 mm, 30 mm, center: [4.3 mm, 87 mm]) + circle(r: 9 mm, center: [4.3 mm, 92 mm]) }
+  pinky_neck = cut(pinky_neck_plan, depth: 12.4 mm, from: -12.4 mm)
+  sketch pinky_rod_plan on yz(-29.6 mm) { way = rect(14 mm, 30 mm, center: [7.4 mm, 82 mm]) }
+  pinky_rod_way = cut(pinky_rod_plan, depth: 5.8 mm, from: -5.8 mm)
+  sketch insert_plan on xz(-6.0 mm) { inserts = repeat(circle(d: 3.2 mm), at: [[-5.2 mm, 50 mm], [-25.2 mm, 40 mm], [-31 mm, 13 mm], [11.4 mm, 28.2 mm]]) }
+  inserts = cut(insert_plan, depth: 5 mm)
+  frame body = place(origin: [0.000 mm, 0.000 mm, 0.000 mm], z: [0.000000, 0.000000, 1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame print_bed = place(origin: [0.000 mm, 6.000 mm, 40.000 mm], z: [0.000000, -1.000000, 0.000000], x: [1.000000, 0.000000, 0.000000])
+  frame insert_0 = place(origin: [-5.200 mm, 6.000 mm, 50.000 mm], z: [0.000000, -1.000000, 0.000000], x: [1.000000, 0.000000, 0.000000])
+  frame insert_1 = place(origin: [-25.200 mm, 6.000 mm, 40.000 mm], z: [0.000000, -1.000000, 0.000000], x: [1.000000, 0.000000, 0.000000])
+  frame insert_2 = place(origin: [-31.000 mm, 6.000 mm, 13.000 mm], z: [0.000000, -1.000000, 0.000000], x: [1.000000, 0.000000, 0.000000])
+  frame insert_3 = place(origin: [11.400 mm, 6.000 mm, 28.200 mm], z: [0.000000, -1.000000, 0.000000], x: [1.000000, 0.000000, 0.000000])
+}

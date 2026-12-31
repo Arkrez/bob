@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hand fleet</title>
+<style>
+:root{--bg:#f3f4f5;--card:#fff;--ink:#1b1e22;--dim:#60686f;--line:#d5d9dc;--red:#c1222a;--sel:#1f5fbf;--ok:#1d7a45;--warn:#9a5b00;--hand:#33373d;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#15171a;--card:#1f2327;--ink:#eceff1;--dim:#a2aab1;--line:#3a4046;--red:#d8343c;--sel:#7fb0ff;--ok:#5fcf8d;--warn:#f0b25a;--hand:#c9ced4;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;display:flex;gap:12px;align-items:center;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0}#sum{color:var(--dim);font-size:14px;flex:1;min-width:0}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+#stop{background:var(--red);border-color:var(--red);color:#fff;font-weight:700;padding:8px 20px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:16px;max-width:1400px;margin:auto;align-items:start}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#fleet{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.hand{display:block;text-align:left;padding:10px;border-width:2px;width:100%}
+.hand[aria-pressed=true]{border-color:var(--sel)}.hand b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hand svg{display:block;width:100%;height:96px;margin:4px 0}.hand small{color:var(--dim)}.hand small.W{color:var(--ok)}.hand small.S,.hand small.L{color:var(--warn)}
+.hand.X{opacity:.5}
+aside{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;position:sticky;top:78px}
+h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:18px 0 8px;color:var(--dim);font-weight:600}
+.poses{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+label.s{display:grid;grid-template-columns:104px 1fr 52px;gap:8px;align-items:center;min-height:38px;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--sel);min-height:28px}output{text-align:right;font-variant-numeric:tabular-nums;color:var(--dim)}
+input[type=text],select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:44px;min-width:0}
+#msg{color:var(--warn);min-height:1.4em;margin:10px 0 0;font-size:14px}.empty{color:var(--dim);max-width:52ch}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer;min-height:32px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}aside{position:static}#fleet{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:140px;overflow-x:auto;padding:4px}.empty{width:80vw}}
+</style></head><body>
+<header><h1>Hand fleet</h1><div id="sum" role="status">Connecting</div><button id="stop" title="Esc">Stop all</button></header>
+<main>
+<section aria-label="Hands">
+  <div class="row"><button id="all">Select all</button><button id="none">Select none</button><span id="groups" class="row"></span><button id="savegroup">Save as group</button></div>
+  <div id="fleet"></div>
+</section>
+<aside aria-label="Controls">
+  <h2 id="who">No hand selected</h2>
+  <div class="row"><button id="wake">Wake</button><button id="rest">Rest</button><button id="identify">Wiggle to find it</button></div>
+  <h3>Poses</h3><div class="poses" id="poses"></div>
+  <h3>Joints</h3><div id="sliders"></div>
+  <label class="s"><span>Speed</span><input type="range" id="speed" min="20" max="300" step="10" value="180"><output id="speedo">180°/s</output></label>
+  <p id="msg" role="alert"></p>
+  <details id="setup"><summary>Set up one hand</summary>
+    <div class="row" style="margin-top:8px"><input type="text" id="name" maxlength="20" aria-label="Name" style="flex:1"><button id="rename">Rename</button></div>
+    <h3>Trim a joint until it matches the slider</h3>
+    <div class="row"><select id="tj" aria-label="Joint"></select><button id="tm">−1°</button><output id="tv">0°</output><button id="tp">+1°</button><button id="tr">Reverse</button></div>
+  </details>
+</aside>
+</main>
+<script>
+"use strict";
+const $=i=>document.getElementById(i),J=["index","middle","ring","pinky","swing","curl"];
+const LABEL={index:"Index",middle:"Middle",ring:"Ring",pinky:"Pinky",swing:"Thumb across",curl:"Thumb close"};
+// Thumb close runs 0 (away) to 36 (in) on screen, and -66 to -30 at the joint
+const RANGE={index:[0,88],middle:[0,88],ring:[0,88],pinky:[0,88],swing:[0,82],curl:[-66,-30]};
+const POSES={"Open":[4,4,4,4,20,-40],"Fist":[85,85,85,85,60,-62],"Point":[4,85,85,85,60,-62],"Peace":[4,4,85,85,78,-50],"Pinch":[56,56,10,10,78,-50],"Ready to grip":[20,20,20,20,78,-66],"Grip":[80,80,80,80,78,-46],"Thumb up":[85,85,85,85,5,-40],"Hook":[70,70,70,70,10,-40]};
+const STATE={W:"Awake",R:"Resting",S:"Stopped",L:"Link lost, frozen",X:"Offline"};
+let fleet=[],picked=new Set,groups={},token=location.hash.slice(1),fails=0,touched=0;
+try{groups=JSON.parse(localStorage.getItem("groups"))||{}}catch{}
+const say=t=>{$("msg").textContent=t||""};
+async function ask(path,body){
+  const r=await fetch(path,{method:body?"POST":"GET",headers:{"X-Token":token},body:body&&JSON.stringify(body),signal:AbortSignal.timeout(2000)});
+  const d=await r.json();if(!r.ok)throw Error(d.error);return d}
+const act=(op,more)=>{say();return ask("/do",{op,ids:[...picked],...more}).catch(e=>say(e.message||"The hub didn't answer."))};
+// One pose request at a time, and always the newest one, so a slow link never builds up a queue
+let next=null,busy=false;
+async function pose(angles){next={...next,...angles};if(busy)return;busy=true;
+  while(next){const a=next;next=null;await act("pose",{angles:a,speed:+$("speed").value});await new Promise(r=>setTimeout(r,40))}busy=false}
+const chosen=()=>fleet.filter(h=>picked.has(h.id));
+for(const j of J){const l=document.createElement("label");l.className="s";const s=document.createElement("span");s.textContent=LABEL[j];
+  const i=document.createElement("input");i.type="range";i.id="s_"+j;[i.min,i.max]=RANGE[j];i.value=RANGE[j][0];const o=document.createElement("output");o.id="o_"+j;
+  i.addEventListener("input",()=>{touched=Date.now();show(j);pose({[j]:+i.value})});l.append(s,i,o);$("sliders").append(l);show(j);
+  const p=document.createElement("option");p.value=j;p.textContent=LABEL[j];$("tj").append(p)}
+function show(j){$("o_"+j).textContent=(j=="curl"?+$("s_curl").value+66:$("s_"+j).value)+"°"}
+for(const [n,a] of Object.entries(POSES)){const b=document.createElement("button");b.textContent=n;b.addEventListener("click",()=>{touched=Date.now();
+  J.forEach((j,i)=>{$("s_"+j).value=a[i];show(j)});pose(Object.fromEntries(J.map((j,i)=>[j,a[i]])))});$("poses").append(b)}
+$("speed").addEventListener("input",()=>$("speedo").textContent=$("speed").value+"°/s");
+function stop(){next=null;ask("/do",{op:"stop"}).then(()=>say("Everything stopped. Press Wake to carry on.")).catch(()=>say("The hub didn't answer. The hands freeze by themselves when the link is lost. If one is still moving, unplug it."))}
+$("stop").addEventListener("click",stop);addEventListener("keydown",e=>{if(e.key=="Escape"){e.preventDefault();stop()}});
+for(const o of["wake","rest","identify"])$(o).addEventListener("click",()=>{next=null;act(o)});
+$("all").addEventListener("click",()=>{picked=new Set(fleet.map(h=>h.id));draw(true)});$("none").addEventListener("click",()=>{picked.clear();draw(true)});
+$("savegroup").addEventListener("click",()=>{const n=(prompt("Name this group")||"").trim().slice(0,20);if(n&&picked.size){groups[n]=[...picked];keep()}});
+function keep(){localStorage.setItem("groups",JSON.stringify(groups));drawGroups()}
+function drawGroups(){$("groups").replaceChildren(...Object.keys(groups).flatMap(n=>{const b=document.createElement("button");b.textContent=n;b.addEventListener("click",()=>{picked=new Set(groups[n]);draw(true)});
+  const x=document.createElement("button");x.textContent="×";x.setAttribute("aria-label","Delete group "+n);x.addEventListener("click",()=>{delete groups[n];keep()});return[b,x]}))}
+$("rename").addEventListener("click",()=>act("name",{name:$("name").value}));
+const one=()=>chosen().length==1?chosen()[0]:null;
+function trim(d,flip){const h=one();if(!h)return;const i=J.indexOf($("tj").value);act("trim",{joint:J[i],trim:Math.max(-20,Math.min(20,h.trim[i]+d)),reversed:flip?!h.reversed[i]:!!h.reversed[i]})}
+$("tm").addEventListener("click",()=>trim(-1));$("tp").addEventListener("click",()=>trim(1));$("tr").addEventListener("click",()=>trim(0,true));$("tj").addEventListener("change",()=>draw());
+const NS="http://www.w3.org/2000/svg",cards=new Map;
+function card(h){let c=cards.get(h.id);if(c)return c;const b=document.createElement("button");b.className="hand";const n=document.createElement("b"),s=document.createElementNS(NS,"svg"),t=document.createElement("small");
+  s.setAttribute("viewBox","0 0 100 96");s.setAttribute("aria-hidden","true");
+  const line=(w,col)=>{const l=document.createElementNS(NS,"line");l.setAttribute("stroke-width",w);l.setAttribute("stroke-linecap","round");l.setAttribute("stroke",col);s.append(l);return l};
+  const f=[0,1,2,3].map(()=>line(9,"currentColor"));const palm=document.createElementNS(NS,"rect");for(const[k,v]of Object.entries({x:27,y:50,width:44,height:40,rx:8,fill:"var(--hand)"}))palm.setAttribute(k,v);s.append(palm);const th=line(9,"currentColor");
+  b.append(n,s,t);b.addEventListener("click",()=>{picked.has(h.id)?picked.delete(h.id):picked.add(h.id);draw(true)});c={b,n,t,f,th};cards.set(h.id,c);return c}
+const set=(l,a,b,c,d)=>{l.setAttribute("x1",a);l.setAttribute("y1",b);l.setAttribute("x2",c);l.setAttribute("y2",d)};
+function draw(sel){const ids=new Set(fleet.map(h=>h.id));for(const[i,c]of cards)if(!ids.has(i)){c.b.remove();cards.delete(i)}
+  const box=$("fleet");if(!fleet.length){box.innerHTML='<p class="empty">No hands yet. Power one up on the same Wi-Fi, with the fleet key that the hub printed in its config.h. It should appear here within a few seconds.</p>'}else box.querySelector(".empty")?.remove();
+  fleet.forEach((h,k)=>{const c=card(h);if(box.children[k]!==c.b)box.insertBefore(c.b,box.children[k]||null);c.b.className="hand "+h.state;c.b.setAttribute("aria-pressed",picked.has(h.id));c.n.textContent=h.name;c.t.className=h.state;c.t.textContent=STATE[h.state]||"";
+    // palm view of a right hand: index next to the thumb, on the right
+    [65,54.5,44,33].forEach((x,i)=>{const len=[38,42,38,31][i]*Math.cos(Math.min(h.pos[i],80)*Math.PI/180);set(c.f[i],x,50,x,50-len)});
+    const s=h.pos[4]/82,u=(h.pos[5]+66)/36;set(c.th,73,74,73+18-38*s,74-14-14*u)});
+  const w=chosen(),up=fleet.filter(h=>h.state!="X"),wake=fleet.filter(h=>h.state=="W").length;
+  $("sum").textContent=fails>2?"The hub isn't answering":`${up.length} online, ${wake} awake, ${w.length} selected`;
+  $("who").textContent=!w.length?"No hand selected":w.length==1?w[0].name:`${w.length} hands together`;
+  const can=w.some(h=>h.state=="W"||h.state=="L");for(const b of $("poses").children)b.disabled=!can;for(const j of J)$("s_"+j).disabled=!can;
+  for(const o of["wake","rest","identify","savegroup"])$(o).disabled=!w.length;
+  const h=one();$("setup").hidden=!h;if(h){if(sel)$("name").value=h.name;const i=J.indexOf($("tj").value);$("tv").textContent=h.trim[i]+"°"+(h.reversed[i]?" reversed":"")}
+  if(w.length&&(sel||Date.now()-touched>1500)&&!busy&&!J.some(j=>document.activeElement===$("s_"+j)&&!sel))J.forEach((j,i)=>{$("s_"+j).value=w[0].pos[i];show(j)})}
+async function poll(){try{fleet=await ask("/fleet");fails=0;if($("msg").dataset.link){say();delete $("msg").dataset.link}}catch(e){if(++fails>2){say(e.message?.startsWith("Open")?e.message:"The hub isn't answering. The hands freeze by themselves, then go limp.");$("msg").dataset.link=1}}draw();setTimeout(poll,document.hidden?900:200)}
+addEventListener("hashchange",()=>{token=location.hash.slice(1)});drawGroups();poll();
+</script></body></html>
