@@ -1,0 +1,147 @@
+partdown 3
+part "Palm" {
+  material "PETG"
+  color "#33373d"
+  made by print(walls: 4, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+  use servo = part("servo.part")
+  // The front half of the hand's hollow body. Origin: middle of the wrist. z runs to the fingers, -y is the palm's face.
+  let plan = formula(is: polygon([[-36 mm, 0], [38 mm, 0], [56 mm, 16 mm], [56 mm, 38 mm], [51 mm, 43.4 mm], [36 mm, 43.6 mm], [39.2 mm, 62 mm], [39.2 mm, 81.6 mm], [-39.2 mm, 81.6 mm], [-47.6 mm, 66 mm], [-47.6 mm, 28 mm]], corner: [10 mm, 9 mm, 11 mm, 7 mm, 3 mm, 2 mm, 5 mm, 2 mm, 3 mm, 8 mm, 12 mm]))
+  let hull = formula(g, is: slab(offset(plan(), -g), 35.8 mm - 2 * g, on: xz, round: 8 mm - g, at: [0, -0.700 mm, 0]))
+  palm_body = sculpt([
+    hull(0),
+    cut(hull(2.4 mm), blend: 0.2 mm),
+    // Posts for the servos' ears, a stiff foot under each cover screw, and the front half of the thumb's bearing
+    group([
+      slab(rect(12.6 mm, 8.4 mm, center: [22.800 mm, 70.500 mm]) + rect(12.6 mm, 8.4 mm, center: [22.800 mm, 42.700 mm]) + rect(12.6 mm, 8.4 mm, center: [4.800 mm, 70.500 mm]) + rect(12.6 mm, 8.4 mm, center: [4.800 mm, 42.700 mm]) + rect(12.6 mm, 8.4 mm, center: [-15.200 mm, 70.500 mm]) + rect(12.6 mm, 8.4 mm, center: [-15.200 mm, 42.700 mm]) + rect(12.6 mm, 8.4 mm, center: [-35.200 mm, 70.500 mm]) + rect(12.6 mm, 8.4 mm, center: [-35.200 mm, 42.700 mm]) + rect(8.4 mm, 12.6 mm, center: [45.500 mm, 16 mm]) + rect(8.4 mm, 12.6 mm, center: [17.700 mm, 16 mm]), 18.5 mm, on: xz, at: [0, -9.25 mm, 0]),
+      keep(hull(1 mm))], blend: 0.3 mm),
+    group([
+      slab(circle(d: 7.2 mm, center: [-5.2 mm, 50 mm]) + circle(d: 7.2 mm, center: [-25.2 mm, 40 mm]) + circle(d: 7.2 mm, center: [-31 mm, 13 mm]) + circle(d: 7.2 mm, center: [11.4 mm, 28.2 mm]), 30 mm, on: xz, at: [0, -5 mm, 0]),
+      slab(rect(16 mm, 15.5 mm, center: [46 mm, 35.25 mm]), 20 mm, on: xz, at: [0, 5 mm, 0]),
+      keep(hull(1 mm))], blend: 0.3 mm)
+  ], blend: 0.4 mm, detail: 0.45 mm)
+  sketch back_plan on xz(-6.0 mm) { all = rect(300 mm, 300 mm) }
+  open_back = cut(back_plan, depth: 40 mm)
+  sketch wrist_plan on xy(1 mm) { blocks = (rect(10 mm, 17 mm, center: [-24 mm, -6.5 mm]) + rect(10 mm, 17 mm, center: [24 mm, -6.5 mm])) }
+  wrist_blocks = extrude(wrist_plan, 7 mm)
+  // The swing servo stands in a rack that its ears slide into; the back cover holds it there
+  sketch rack_plan on xy(17 mm) { rack = rect(38 mm, 20 mm, center: [-7.4 mm, -8 mm]) - rect(23.4 mm, 30 mm, center: [-7.4 mm, 5.65 mm]) }
+  rack = extrude(rack_plan, 11 mm)
+  sketch rack_slot_plan on xy(21.85 mm) { slot = rect(32.9 mm, 30 mm, center: [-7.4 mm, 5.65 mm]) }
+  rack_slot = cut(rack_slot_plan, depth: 2.8 mm, from: -2.8 mm)
+  // A gap in the thumb's bearing for its collar and lever
+  sketch collar_plan on xy(34.3 mm) { gap = circle(r: 8.2 mm, center: [46 mm, 8.4 mm]) }
+  collar_gap = cut(collar_plan, depth: 4 mm, from: -4 mm)
+  sketch swing_plan on xy(32.6 mm) { gap = (circle(r: 11 mm, center: [46 mm, 8.4 mm]) & rect(60 mm, 40 mm, center: [46 mm, -11.6 mm]) & rect(40 mm, 80 mm, center: [31.6 mm, 0])) + rect(30 mm, 22 mm, center: [26 mm, 0.40000000000000036 mm]) + (circle(r: 10.3 mm, center: [46 mm, 8.4 mm]) & rect(60 mm, 40 mm, center: [46 mm, -11.6 mm])) }
+  swing_room = cut(swing_plan, depth: 5.7 mm, from: -5.7 mm)
+  sketch thumb_plan on xy(60 mm) { post = circle(d: 11.3 mm, center: [46 mm, 8.4 mm]) }
+  thumb_bore = cut(thumb_plan, depth: 25.7 mm)
+  sketch thumb_low_plan on xy(35 mm) { post = circle(d: 9.9 mm, center: [46 mm, 8.4 mm]) }
+  thumb_low_bore = cut(thumb_low_plan, depth: 9 mm)
+  sketch head_plan on xy(60 mm) { head = circle(r: 7.3 mm, center: [46 mm, 8.4 mm]) }
+  head_room = cut(head_plan, depth: 16.5 mm)
+  // Index knuckle: a drum on a neck, with a slot for the curl link and an open side for the push rod
+  sketch index_drum_plan on yz(24.1 mm) { drum = circle(r: 8 mm, center: [4.3 mm, 92 mm]) + rect(12 mm, 16 mm, center: [4.3 mm, 84 mm]) }
+  index_drum = extrude(index_drum_plan, 11.8 mm)
+  sketch index_bore_plan on yz(20 mm) { bore = circle(d: 3.2 mm, center: [4.3 mm, 92 mm]) }
+  index_bore = cut(index_bore_plan, depth: 20 mm, from: -20 mm)
+  sketch index_link_plan on yz(25.7 mm) { room = rect(20 mm, 17.4 mm, center: [-7.7 mm, 92 mm]) + rect(20 mm, 10 mm, center: [-3.2 mm, 99 mm]) }
+  index_link_slot = cut(index_link_plan, depth: 3 mm, from: -3 mm)
+  sketch index_pin_plan on yz(35.9 mm) { pin = circle(d: 2.05 mm, center: [-0.896 mm, 89.000 mm]) }
+  index_link_pin_hole = cut(index_pin_plan, depth: 11.5 mm)
+  sketch index_rod_plan on yz(30.9 mm) { room = rect(20 mm, 40 mm, center: [16.3 mm, 82 mm]) + (circle(r: 12 mm, center: [4.3 mm, 92 mm]) & rect(30 mm, 30 mm, center: [17.3 mm, 92 mm])) }
+  index_rod_way = cut(index_rod_plan, depth: 5.3 mm, from: -5.3 mm)
+  // Middle knuckle: a drum on a neck, with a slot for the curl link and an open side for the push rod
+  sketch middle_drum_plan on yz(4.1 mm) { drum = circle(r: 8 mm, center: [4.3 mm, 92 mm]) + rect(12 mm, 16 mm, center: [4.3 mm, 84 mm]) }
+  middle_drum = extrude(middle_drum_plan, 11.8 mm)
+  sketch middle_bore_plan on yz(0 mm) { bore = circle(d: 3.2 mm, center: [4.3 mm, 92 mm]) }
+  middle_bore = cut(middle_bore_plan, depth: 20 mm, from: -20 mm)
+  sketch middle_link_plan on yz(5.7 mm) { room = rect(20 mm, 17.4 mm, center: [-7.7 mm, 92 mm]) + rect(20 mm, 10 mm, center: [-3.2 mm, 99 mm]) }
+  middle_link_slot = cut(middle_link_plan, depth: 3 mm, from: -3 mm)
+  sketch middle_pin_plan on yz(15.9 mm) { pin = circle(d: 2.05 mm, center: [-0.896 mm, 89.000 mm]) }
+  middle_link_pin_hole = cut(middle_pin_plan, depth: 11.5 mm)
+  sketch middle_rod_plan on yz(10.9 mm) { room = rect(20 mm, 40 mm, center: [16.3 mm, 82 mm]) + (circle(r: 12 mm, center: [4.3 mm, 92 mm]) & rect(30 mm, 30 mm, center: [17.3 mm, 92 mm])) }
+  middle_rod_way = cut(middle_rod_plan, depth: 5.3 mm, from: -5.3 mm)
+  // Ring knuckle: a drum on a neck, with a slot for the curl link and an open side for the push rod
+  sketch ring_drum_plan on yz(-15.9 mm) { drum = circle(r: 8 mm, center: [4.3 mm, 92 mm]) + rect(12 mm, 16 mm, center: [4.3 mm, 84 mm]) }
+  ring_drum = extrude(ring_drum_plan, 11.8 mm)
+  sketch ring_bore_plan on yz(-20 mm) { bore = circle(d: 3.2 mm, center: [4.3 mm, 92 mm]) }
+  ring_bore = cut(ring_bore_plan, depth: 20 mm, from: -20 mm)
+  sketch ring_link_plan on yz(-14.3 mm) { room = rect(20 mm, 17.4 mm, center: [-7.7 mm, 92 mm]) + rect(20 mm, 10 mm, center: [-3.2 mm, 99 mm]) }
+  ring_link_slot = cut(ring_link_plan, depth: 3 mm, from: -3 mm)
+  sketch ring_pin_plan on yz(-4.1 mm) { pin = circle(d: 2.05 mm, center: [-0.896 mm, 89.000 mm]) }
+  ring_link_pin_hole = cut(ring_pin_plan, depth: 11.5 mm)
+  sketch ring_rod_plan on yz(-9.1 mm) { room = rect(20 mm, 40 mm, center: [16.3 mm, 82 mm]) + (circle(r: 12 mm, center: [4.3 mm, 92 mm]) & rect(30 mm, 30 mm, center: [17.3 mm, 92 mm])) }
+  ring_rod_way = cut(ring_rod_plan, depth: 5.3 mm, from: -5.3 mm)
+  // Pinky knuckle: a drum on a neck, with a slot for the curl link and an open side for the push rod
+  sketch pinky_drum_plan on yz(-35.9 mm) { drum = circle(r: 8 mm, center: [4.3 mm, 92 mm]) + rect(12 mm, 16 mm, center: [4.3 mm, 84 mm]) }
+  pinky_drum = extrude(pinky_drum_plan, 11.8 mm)
+  sketch pinky_bore_plan on yz(-40 mm) { bore = circle(d: 3.2 mm, center: [4.3 mm, 92 mm]) }
+  pinky_bore = cut(pinky_bore_plan, depth: 20 mm, from: -20 mm)
+  sketch pinky_link_plan on yz(-34.3 mm) { room = rect(20 mm, 17.4 mm, center: [-7.7 mm, 92 mm]) + rect(20 mm, 10 mm, center: [-3.2 mm, 99 mm]) }
+  pinky_link_slot = cut(pinky_link_plan, depth: 3 mm, from: -3 mm)
+  sketch pinky_pin_plan on yz(-24.1 mm) { pin = circle(d: 2.05 mm, center: [-0.896 mm, 89.000 mm]) }
+  pinky_link_pin_hole = cut(pinky_pin_plan, depth: 11.5 mm)
+  sketch pinky_rod_plan on yz(-29.1 mm) { room = rect(20 mm, 40 mm, center: [16.3 mm, 82 mm]) + (circle(r: 12 mm, center: [4.3 mm, 92 mm]) & rect(30 mm, 30 mm, center: [17.3 mm, 92 mm])) }
+  pinky_rod_way = cut(pinky_rod_plan, depth: 5.3 mm, from: -5.3 mm)
+  // Round seats, so each finger bone turns close to the palm with no gap to see through
+  // Servo pockets, down to the front wall
+  sketch case_plan on xz(16.2 mm) { cases = rect(12.7 mm, 23.3 mm, center: [22.800 mm, 56.600 mm]) + rect(12.7 mm, 23.3 mm, center: [4.800 mm, 56.600 mm]) + rect(12.7 mm, 23.3 mm, center: [-15.200 mm, 56.600 mm]) + rect(12.7 mm, 23.3 mm, center: [-35.200 mm, 56.600 mm]) + rect(23.3 mm, 12.7 mm, center: [31.600 mm, 16 mm]) }
+  servo_pockets = cut(case_plan, depth: 60 mm)
+  sketch ears_plan on xz(0 mm) { ears = rect(12.8 mm, 32.8 mm, center: [22.800 mm, 56.600 mm]) + rect(12.8 mm, 32.8 mm, center: [4.800 mm, 56.600 mm]) + rect(12.8 mm, 32.8 mm, center: [-15.200 mm, 56.600 mm]) + rect(12.8 mm, 32.8 mm, center: [-35.200 mm, 56.600 mm]) + rect(32.8 mm, 12.8 mm, center: [31.6 mm, 16 mm]) }
+  ear_pockets = cut(ears_plan, depth: 30 mm)
+  sketch insert_plan on xz(0 mm) { inserts = repeat(circle(d: 3.2 mm), at: [[22.800 mm, 70.500 mm], [22.800 mm, 42.700 mm], [4.800 mm, 70.500 mm], [4.800 mm, 42.700 mm], [-15.200 mm, 70.500 mm], [-15.200 mm, 42.700 mm], [-35.200 mm, 70.500 mm], [-35.200 mm, 42.700 mm], [45.500 mm, 16.000 mm], [17.700 mm, 16.000 mm]]) }
+  ear_inserts = cut(insert_plan, depth: 5 mm, from: -5 mm)
+  // Cover screws go in from the palm's face, under the soft pad
+  sketch pad_plan on xz(18.6 mm) { pad = offset(plan(), -8 mm) & rect(200 mm, 200 mm, center: [0, 104 mm]) }
+  pad_seat = cut(pad_plan, depth: 1.2 mm)
+  sketch cover_hole_plan on xz(30 mm) { holes = repeat(circle(d: 2.4 mm), at: [[-5.2 mm, 50 mm], [-25.2 mm, 40 mm], [-31 mm, 13 mm], [11.4 mm, 28.2 mm]]) }
+  cover_holes = cut(cover_hole_plan, depth: 60 mm)
+  sketch cover_head_plan on xz(30 mm) { heads = repeat(circle(d: 4.6 mm), at: [[-5.2 mm, 50 mm], [-25.2 mm, 40 mm], [-31 mm, 13 mm], [11.4 mm, 28.2 mm]]) }
+  cover_heads = cut(cover_head_plan, depth: 24 mm)
+  // Four M3 inserts take the stand, or a robot arm. The leads leave between them.
+  sketch wrist_hole_plan on xy(-5 mm) { holes = repeat(circle(d: 4.4 mm), at: [[-24 mm, -7 mm], [24 mm, -7 mm], [-24 mm, 0 mm], [24 mm, 0 mm]]) }
+  wrist_inserts = cut(wrist_hole_plan, depth: 11.5 mm, from: -11.5 mm)
+  sketch lead_plan on xy(-5 mm) { leads = slot(from: [-10 mm, -4 mm], to: [10 mm, -4 mm], width: 13 mm) }
+  lead_way = cut(lead_plan, depth: 12 mm, from: -12 mm)
+  frame body = place(origin: [0.000 mm, 0.000 mm, 0.000 mm], z: [0.000000, 0.000000, 1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame axle = place(origin: [-37.000 mm, 4.300 mm, 92.000 mm], z: [1.000000, 0.000000, 0.000000], x: [0.000000, 1.000000, 0.000000])
+  frame print_bed = place(origin: [0.000 mm, -18.600 mm, 40.000 mm], z: [0.000000, -1.000000, 0.000000], x: [1.000000, 0.000000, 0.000000])
+  frame index_knuckle = place(origin: [30.000 mm, 4.300 mm, 92.000 mm], z: [1.000000, 0.000000, 0.000000], x: [0.000000, 1.000000, 0.000000])
+  frame index_link_pin = place(origin: [24.500 mm, -0.896 mm, 89.000 mm], z: [1.000000, 0.000000, 0.000000], x: [0.000000, 1.000000, 0.000000])
+  frame index_link_at = place(origin: [27.200 mm, -0.896 mm, 89.000 mm], z: [1.000000, 0.000000, 0.000000], x: [0.000000, 1.000000, 0.000000])
+  frame index_servo = place(origin: [22.800 mm, 0.000 mm, 62.000 mm], z: [0.000000, 1.000000, 0.000000], x: [0.000000, 0.000000, -1.000000])
+  frame middle_knuckle = place(origin: [10.000 mm, 4.300 mm, 92.000 mm], z: [1.000000, 0.000000, 0.000000], x: [0.000000, 1.000000, 0.000000])
+  frame middle_link_pin = place(origin: [4.500 mm, -0.896 mm, 89.000 mm], z: [1.000000, 0.000000, 0.000000], x: [0.000000, 1.000000, 0.000000])
+  frame middle_link_at = place(origin: [7.200 mm, -0.896 mm, 89.000 mm], z: [1.000000, 0.000000, 0.000000], x: [0.000000, 1.000000, 0.000000])
+  frame middle_servo = place(origin: [4.800 mm, 0.000 mm, 62.000 mm], z: [0.000000, 1.000000, 0.000000], x: [0.000000, 0.000000, -1.000000])
+  frame ring_knuckle = place(origin: [-10.000 mm, 4.300 mm, 92.000 mm], z: [1.000000, 0.000000, 0.000000], x: [0.000000, 1.000000, 0.000000])
+  frame ring_link_pin = place(origin: [-15.500 mm, -0.896 mm, 89.000 mm], z: [1.000000, 0.000000, 0.000000], x: [0.000000, 1.000000, 0.000000])
+  frame ring_link_at = place(origin: [-12.800 mm, -0.896 mm, 89.000 mm], z: [1.000000, 0.000000, 0.000000], x: [0.000000, 1.000000, 0.000000])
+  frame ring_servo = place(origin: [-15.200 mm, 0.000 mm, 62.000 mm], z: [0.000000, 1.000000, 0.000000], x: [0.000000, 0.000000, -1.000000])
+  frame pinky_knuckle = place(origin: [-30.000 mm, 4.300 mm, 92.000 mm], z: [1.000000, 0.000000, 0.000000], x: [0.000000, 1.000000, 0.000000])
+  frame pinky_link_pin = place(origin: [-35.500 mm, -0.896 mm, 89.000 mm], z: [1.000000, 0.000000, 0.000000], x: [0.000000, 1.000000, 0.000000])
+  frame pinky_link_at = place(origin: [-32.800 mm, -0.896 mm, 89.000 mm], z: [1.000000, 0.000000, 0.000000], x: [0.000000, 1.000000, 0.000000])
+  frame pinky_servo = place(origin: [-35.200 mm, 0.000 mm, 62.000 mm], z: [0.000000, 1.000000, 0.000000], x: [0.000000, 0.000000, -1.000000])
+  frame curl_servo = place(origin: [37.000 mm, 0.000 mm, 16.000 mm], z: [0.000000, 1.000000, 0.000000], x: [-1.000000, 0.000000, 0.000000])
+  frame swing_servo = place(origin: [-2.000 mm, -3.000 mm, 22.000 mm], z: [0.000000, 0.000000, 1.000000], x: [-1.000000, 0.000000, 0.000000])
+  frame thumb_swing = place(origin: [46.000 mm, 8.400 mm, 54.000 mm], z: [0.000000, 0.000000, -1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame ear_0 = place(origin: [22.800 mm, 0.000 mm, 70.500 mm], z: [0.000000, 1.000000, 0.000000], x: [1.000000, 0.000000, 0.000000])
+  frame ear_1 = place(origin: [22.800 mm, 0.000 mm, 42.700 mm], z: [0.000000, 1.000000, 0.000000], x: [1.000000, 0.000000, 0.000000])
+  frame ear_2 = place(origin: [4.800 mm, 0.000 mm, 70.500 mm], z: [0.000000, 1.000000, 0.000000], x: [1.000000, 0.000000, 0.000000])
+  frame ear_3 = place(origin: [4.800 mm, 0.000 mm, 42.700 mm], z: [0.000000, 1.000000, 0.000000], x: [1.000000, 0.000000, 0.000000])
+  frame ear_4 = place(origin: [-15.200 mm, 0.000 mm, 70.500 mm], z: [0.000000, 1.000000, 0.000000], x: [1.000000, 0.000000, 0.000000])
+  frame ear_5 = place(origin: [-15.200 mm, 0.000 mm, 42.700 mm], z: [0.000000, 1.000000, 0.000000], x: [1.000000, 0.000000, 0.000000])
+  frame ear_6 = place(origin: [-35.200 mm, 0.000 mm, 70.500 mm], z: [0.000000, 1.000000, 0.000000], x: [1.000000, 0.000000, 0.000000])
+  frame ear_7 = place(origin: [-35.200 mm, 0.000 mm, 42.700 mm], z: [0.000000, 1.000000, 0.000000], x: [1.000000, 0.000000, 0.000000])
+  frame ear_8 = place(origin: [45.500 mm, 0.000 mm, 16.000 mm], z: [0.000000, 1.000000, 0.000000], x: [1.000000, 0.000000, 0.000000])
+  frame ear_9 = place(origin: [17.700 mm, 0.000 mm, 16.000 mm], z: [0.000000, 1.000000, 0.000000], x: [1.000000, 0.000000, 0.000000])
+  frame cover_screw_0 = place(origin: [-5.200 mm, -6.000 mm, 50.000 mm], z: [0.000000, -1.000000, 0.000000], x: [1.000000, 0.000000, 0.000000])
+  frame cover_screw_1 = place(origin: [-25.200 mm, -6.000 mm, 40.000 mm], z: [0.000000, -1.000000, 0.000000], x: [1.000000, 0.000000, 0.000000])
+  frame cover_screw_2 = place(origin: [-31.000 mm, -6.000 mm, 13.000 mm], z: [0.000000, -1.000000, 0.000000], x: [1.000000, 0.000000, 0.000000])
+  frame cover_screw_3 = place(origin: [11.400 mm, -6.000 mm, 28.200 mm], z: [0.000000, -1.000000, 0.000000], x: [1.000000, 0.000000, 0.000000])
+  frame wrist_0 = place(origin: [-24.000 mm, -7.000 mm, 0.000 mm], z: [0.000000, 0.000000, -1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame wrist_1 = place(origin: [24.000 mm, -7.000 mm, 0.000 mm], z: [0.000000, 0.000000, -1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame wrist_2 = place(origin: [-24.000 mm, 0.000 mm, 0.000 mm], z: [0.000000, 0.000000, -1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame wrist_3 = place(origin: [24.000 mm, 0.000 mm, 0.000 mm], z: [0.000000, 0.000000, -1.000000], x: [1.000000, 0.000000, 0.000000])
+}

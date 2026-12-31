@@ -1,0 +1,14 @@
+partdown 3
+part "Thumb push rod" {
+  bought
+  designation "1.5 mm steel wire, one end bent, with two 1.5 mm wheel collars"
+  material "304 stainless"
+  color "#c9ced4"
+  param length = 38 mm in 20..60 mm "Lever to horn"
+  // The bottom stays straight, so the rod can turn in its connector as the thumb swings
+  sketch shaft_plan on xy(-2.5 mm) { rod = circle(d: 1.5 mm) }
+  shaft = extrude(shaft_plan, length + 3.25 mm)
+  sketch top_plan on xz(-3.85 mm) { top_end = circle(d: 1.5 mm, center: [0, length]) }
+  top_end = extrude(top_plan, 4.6 mm)
+  frame foot_back = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+}

@@ -1,0 +1,14 @@
+partdown 3
+part "Boot" {
+  made by print(walls: 3, infill: 100)
+  material "TPU"
+  color "#ef6a45"
+  // Origin: top of the boot. It slips on the leg's peg, and the soft plastic stretches to hold.
+  sketch plan on xy { outline = rect(6.4 mm, 6.2 mm, corner: 2 mm) }
+  body = extrude(plan, 8 mm, down: true)
+  round_toe = fillet(edges(body.end), 1.9 mm)
+  sketch socket_plan on xy { outline = rect(3.2 mm, 3.2 mm) }
+  socket = cut(socket_plan, depth: 6.4 mm)
+  frame print_bed = place(body.start, at: [0, 0])
+  frame mouth = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

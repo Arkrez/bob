@@ -1,0 +1,44 @@
+partdown 3
+part "Claw palm" {
+  made by print(walls: 4, infill: 60)
+  or made by print(process: "SLS"), material "PA12"
+  material "PETG"
+  color "#ef6a45"
+
+  use servo = part("servo.part")
+  param reach = 59.5 mm in 55..64 mm "Deck center to claw joint"
+  param plate_t = 4 mm in 3.5..6 mm "Plate thickness"
+  let mid = servo.case_l / 2 - servo.shaft_in
+
+  // Origin: on the claw joint, level with the deck's top. -y is forward. The still finger is part of this piece.
+  sketch plan on xy {
+    tongue = rect(12.6 mm, 24 mm, center: [-0.3 mm, reach - 32 mm], corner: 2 mm)
+    palm = rect(17 mm, 35 mm, center: [0, 4.5 mm], corner: 3 mm)
+    finger = path([0, -8 mm], line([8.5 mm, 6 mm]), spline([[9.4 mm, -6 mm], [9.6 mm, -16 mm], [7 mm, -27 mm], [0.7 mm, -36 mm]], smooth: start), spline([[2.8 mm, -30 mm], [3.8 mm, -24 mm], [2.9 mm, -18 mm], [0, -8 mm]]))
+    window = rect(servo.case_w + 0.6 mm, servo.case_l + 0.6 mm, center: [0, mid])
+    outline = tongue + palm + finger - window
+  }
+  plate = extrude(plan, plate_t)
+  // The finger hangs down, so it can close round things on the floor when the crab squats
+  sketch finger_plan on xy {
+    outline = path([8.4 mm, -1 mm], spline([[9.4 mm, -6 mm], [9.6 mm, -16 mm], [7 mm, -27 mm], [0.7 mm, -36 mm]]), spline([[2.8 mm, -30 mm], [3.8 mm, -24 mm], [2.9 mm, -18 mm], [3.4 mm, -12 mm], [8.4 mm, -1 mm]]))
+  }
+  finger = extrude(finger_plan, 11.6 mm, down: true)
+  // Rails under both sides carry a knock on the finger back past the servo opening to the tongue
+  sketch rail_plan on xy {
+    outline = rect(17 mm, 35 mm, center: [0, 4.5 mm], corner: 3 mm) + rect(11.6 mm, 7 mm, center: [0, 22 mm]) - rect(servo.case_w + 0.6 mm, 31 mm, center: [0, mid], corner: 0.5 mm)
+  }
+  rails = extrude(rail_plan, 2.8 mm, down: true)
+  deck_screws = hole(plate.end, at: [[-3.5 mm, reach - 23 mm], [3 mm, reach - 30 mm]], d: 2.3 mm)
+  ear_screws = hole(plate.end, at: [[0, mid - servo.hole_gap / 2], [0, mid + servo.hole_gap / 2]], d: 2.3 mm)
+  sketch nut_plan on plate.start { nuts = repeat(ngon(6, across: 4.3 mm), at: [[0, -mid + servo.hole_gap / 2], [0, -mid - servo.hole_gap / 2]]) }
+  nut_traps = cut(nut_plan, depth: 1.7 mm)
+
+  frame print_bed = place(plate.end, at: [0, 0])
+  frame root = place(origin: [0, reach, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame servo_seat = place(origin: [0, 0, plate_t], z: [0, 0, -1], x: [0, 1, 0])
+  frame cap_seat = place(origin: [0, 0, plate_t], z: [0, 0, 1], x: [1, 0, 0])
+  frame nut_seats = axis(ear_screws, at: plate.start)
+  frame claw_joint = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame deck_screw_seats = axis(deck_screws, at: plate.end)
+}

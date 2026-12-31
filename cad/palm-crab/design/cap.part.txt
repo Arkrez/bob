@@ -1,0 +1,35 @@
+partdown 3
+part "Claw cap" {
+  made by print(walls: 3, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+  material "PETG"
+  color "#1f7396"
+
+  use servo = part("servo.part")
+  let mid = servo.case_l / 2 - servo.shaft_in
+  // Origin: on the claw joint, at the servo's ears. The cap clamps the ears, so two screws hold the whole claw.
+  dome = sculpt([
+    limb([[0, 18 mm, 5 mm], [0, 6 mm, 6 mm], [0, -7 mm, 4 mm]], d: [[15 mm, 9 mm, 22 mm], [19.5 mm, 16 mm, 26.5 mm], [16.5 mm, 10 mm, 20 mm]]),
+    ball([3.5 mm, 4 mm, 14.5 mm], d: [6 mm, 9 mm, 7 mm]),
+    raise(ball([4 mm, 12 mm, 15 mm], d: 2.4 mm), by: 0.5 mm, blend: 0.8 mm),
+    raise(ball([-4.5 mm, 9 mm, 15.5 mm], d: 2.4 mm), by: 0.5 mm, blend: 0.8 mm)
+  ], blend: 4 mm, detail: 0.35 mm)
+  sketch trim on xy { all = rect(60 mm, 80 mm) }
+  flat = cut(trim, depth: 30 mm)
+  // Pocket for the servo, and a lower step for its ears
+  sketch case_plan on xy(servo.below + 0.4 mm) { outline = rect(servo.case_w + 0.5 mm, servo.case_l + 0.5 mm, center: [0, mid]) }
+  pocket = cut(case_plan, depth: 20 mm)
+  sketch ear_plan on xy(1.1 mm) { outline = rect(servo.case_w + 0.5 mm, servo.case_l + 2 * servo.ear + 0.6 mm, center: [0, mid]) }
+  ear_step = cut(ear_plan, depth: 5 mm)
+  // The lead comes out at the back, over the screw
+  sketch lead_plan on xz(-13 mm) { outline = rect(5 mm, 4.5 mm, center: [0, 11.4 mm]) }
+  lead = cut(lead_plan, from: -20 mm, depth: 20 mm)
+  sketch bolt_plan on xy(40 mm) { outline = repeat(circle(d: 2.3 mm), at: [[0, mid - servo.hole_gap / 2], [0, mid + servo.hole_gap / 2]]) }
+  bolts = cut(bolt_plan, depth: 60 mm)
+  sketch head_plan on xy(40 mm) { outline = repeat(circle(d: 4.4 mm), at: [[0, mid - servo.hole_gap / 2], [0, mid + servo.hole_gap / 2]]) }
+  heads = cut(head_plan, depth: 36 mm)
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_front = place(origin: [0, mid - servo.hole_gap / 2, 4 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_back = place(origin: [0, mid + servo.hole_gap / 2, 4 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,17 @@
+partdown 3
+part "Push rod" {
+  bought
+  designation "1.5 mm steel wire, both ends bent"
+  material "304 stainless"
+  color "#c9ced4"
+  param length = 30 mm in 20..60 mm "Between the bends"
+  // Origin: on the horn's hole. The foot goes through the horn, the top end into the finger's lever.
+  sketch shaft_plan on xy(-0.75 mm) { rod = circle(d: 1.5 mm, center: [0, 0]) }
+  shaft = extrude(shaft_plan, length + 1.5 mm)
+  sketch foot_plan on xz(-0.75 mm) { foot = circle(d: 1.5 mm) }
+  foot = extrude(foot_plan, 4 mm)
+  sketch top_plan on yz(-0.75 mm) { top_end = circle(d: 1.5 mm, center: [0, length]) }
+  top_end = extrude(top_plan, 4.6 mm)
+  frame foot_at = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame foot_back = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+}

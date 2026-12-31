@@ -1,0 +1,29 @@
+partdown 3
+part "Thumb" {
+  material "PETG"
+  color "#dfe2e5"
+  made by print(walls: 5, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  // One smooth thumb. Its cheeks close over the root's drum.
+  thumb = sculpt([
+    slab(circle(r: 8.6 mm), 18 mm, on: yz, round: 4 mm),
+    slab(rect(16.6 mm, 16 mm, center: [0, 8 mm], corner: 1 mm), 18 mm, on: yz, round: 4 mm),
+    limb([[0, 0.3 mm, 14 mm], [8.5 mm, 0, 31 mm], [25 mm, -2.2 mm, 51 mm]], d: [[18 mm, 17 mm, 15 mm], [18 mm, 17.2 mm, 17 mm], [15.6 mm, 13 mm, 15 mm]]),
+    cut(slab(rect(12.5 mm, 25 mm, corner: 5 mm), 14 mm, on: xz, turn: [0, 38 deg, 0], at: [16.6 mm, -10.6 mm, 40.5 mm]), blend: 0.2 mm)
+  ], blend: 2 mm, detail: 0.3 mm)
+  sketch hollow_plan on yz(-6.2 mm) { room = circle(r: 9 mm) + rect(40 mm, 20 mm, center: [0, -10 mm]) }
+  hollow = cut(hollow_plan, depth: 12.4 mm, from: -12.4 mm)
+  sketch lever_plan on yz(3.6 mm) { lever = slot(from: [-3.439 mm, -3.561 mm], to: [-6.252 mm, -6.474 mm], width: 4.6 mm) - circle(r: 2.2 mm) }
+  lever = extrude(lever_plan, 3.4 mm)
+  sketch rod_plan on yz(0 mm) { rod_hole = circle(d: 1.7 mm, center: [-6.252 mm, -6.474 mm]) }
+  rod_hole = cut(rod_plan, depth: 6.8 mm, from: -6.8 mm)
+  sketch pin_plan on yz(9.0 mm) { pin = circle(d: 3.05 mm) }
+  pin_hole = cut(pin_plan, depth: 16.1 mm)
+  sketch cap_plan on yz(9.0 mm) { cap = circle(d: 5 mm) }
+  cap_seat = cut(cap_plan, depth: 0.9 mm)
+  frame pivot = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame pin_a = place(origin: [-7 mm, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame cap_a = place(origin: [9.0 mm, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame pad = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [-9.0 mm, 0, 30.0 mm], z: [-1, 0, 0], x: [0, 1, 0])
+}

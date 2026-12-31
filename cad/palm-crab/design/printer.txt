@@ -1,0 +1,1 @@
+{"name":"Flashforge Adventurer 5M","bed":["220 mm","220 mm","220 mm"]}

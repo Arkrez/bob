@@ -1,0 +1,41 @@
+{
+ "title": "Thumb shoved",
+ "format": "5.163",
+ "target": 2,
+ "body": "thumb_root",
+ "inputs": [],
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=d1wyvcwx2166136261;axis=z;parts=155qd,4,0 1y3aj,6,0 2gtxh,1,0 33ng9,1,0 4a245,1,0 4h9r5,6,0 4t135,1,0 593pm,1,1 a4z66,1,0 bz74c,1,0 czyni,26,0 dsygp,1,1 f2qc2,1,0 fqvky,6,1 hn77o,1,0 i9g2s,1,1 k78i2,1,0 kxi44,1,0 m2hhw,1,0 m9tu1,1,0 mq4jl,1,0 p067k,1,0 qpf90,1,0 qusya,1,0 r43lr,1,0 sifb3,1,0 svprk,1,1 swv55,1,0 talwn,14,1 u63yu,1,0 ul53g,1,0 wdz90,1,0 wi3sj,22,0 xmf11,1,1;593pm:contact=-7.5,17,-3.469,17 -7.485,8.5,-7.485,8.5 -26.5,8,-12.578,8;dsygp:contact=-7.5,17,-7.5,6.218 -7.485,8.5,-7.485,-3.668 -26.5,8,-23.65,-15.75;fqvky:contact=-7.5,17,5.513,12.487 -7.485,8.5,-6.4,-5.55 -26.5,8,-3.487,3.487;i9g2s:contact=-7.5,17,-0.966,1.673 -7.485,8.5,-3.926,0.906 -26.5,8,-26.5,-0.191;svprk:contact=-7.5,17,-7.5,16.659 -7.485,8.5,-7.485,6.359 -26.5,8,-26.5,8;talwn:contact=-7.5,17,6.891,11.112 -7.485,8.5,-4.4,8.5 -26.5,8,-2.112,2.109;xmf11:contact=-7.5,17,-7.5,10.29 -7.485,8.5,-7.485,8.5 -26.5,8,-26.5,8;svprk:material=PETG;xmf11:material=PETG;svprk:layout=10400,0,-37.4,-22,-4,24.5,16,34.5;xmf11:layout=8460,0,-41.2,-7.7,-13.2,24.5,16,34.5;talwn:layout=563,32.7,-38.3,-22.5,55.5,24.5,16,34.5;593pm:layout=2850,0,25.1,-9,19,24.5,16,34.5;#=j3pyvs",
+  "touches": "0=1;0:svprk=0.93;0:xmf11=0.73;1=1;1:svprk=0.81;1:xmf11=0.7;1:talwn=1;1:593pm=1",
+  "strength": "formed=",
+  "answer": "source=d1wyvcwx2166136261;axis=z;solid=835335219;strength=754614945;up=[0,0,1];asked=3421787582;seconds=4",
+  "edges": "1dhmghd=x 20~20 7.4~10.6 near max:10.6 max:10.6,y 0~0 -3.3~8.5 near min:-3.3 max:8.5,z 45~45 -1.6~1.6 near max:1.6 max:1.6"
+ },
+ "partBox": [
+  [-7.5,-7.5,-26.5],
+  [17,8.5,8]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,0],
+ "loadDuration": "3600 s",
+ "clamps": [
+  {
+   "name": "Palm bearing",
+   "faces": [
+    "upper_post convex [0,0,1] from [-5.5,-5.5,-16] to [5.5,5.5,-10] 0t7z-o4ff-171-5vos-@6yns",
+    "post convex [0,0,1] from [-4.8,-4.8,-26.5] to [4.8,4.8,-19.4] 0t7z-lpm3-232-@idif"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "Thumb pin",
+   "faces": [
+    "bore hole [0,1,0] from [7.4,-3.3,-1.6] to [10.6,8.5,1.6] 0t7z-lpm3-314-@jxgg"
+   ],
+   "through": ["20 mm",0,"45 mm"],
+   "force": [0,"10 N",0]
+  }
+ ]
+}

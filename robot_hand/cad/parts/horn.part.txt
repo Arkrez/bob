@@ -1,0 +1,16 @@
+partdown 3
+part "Servo horn" {
+  bought
+  designation "Single-arm horn supplied with the MG90S, tip snipped off"
+  material "PA12"
+  color "#f4f1ea"
+  // rough: measure the supplied horn. The rod goes in the hole nearest to 9 mm from the shaft. Snip the arm off just past that hole.
+  sketch plan on xy { outline = circle(d: 7 mm) + slot(from: [0, 0], to: [9.6 mm, 0], width: 5.4 mm, end_width: 4 mm) - circle(d: 1.7 mm, center: [9 mm, 0]) - circle(d: 1.7 mm, center: [7 mm, 0]) - circle(d: 2.2 mm) }
+  arm = extrude(plan, 1.6 mm)
+  sketch hub_plan on xy { hub = circle(d: 7 mm) - circle(d: 4.9 mm) }
+  hub = extrude(hub_plan, 1.2 mm, down: true)
+  frame servo_side = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame pin_in = place(origin: [9 mm, 0, -0.8 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame pin_7 = place(origin: [7 mm, 0, 2.4 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame pin = place(origin: [9 mm, 0, 2.4 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,31 @@
+partdown 3
+part "Ring fingertip" {
+  material "PETG"
+  color "#dfe2e5"
+  made by print(walls: 5, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  param length = 40 mm in 30..48 mm "Joint to tip"
+  // Rounded tip above the joint, with a pocket for the soft pad
+  tip = sculpt([
+    limb([[0, 0, 13 mm], [0, -0.3 mm, 20.0 mm], [0, -1.6 mm, 32.5 mm]], d: [[18.4 mm, 17 mm, 14 mm], [17.799999999999997 mm, 16 mm, 16 mm], [15.799999999999999 mm, 12.5 mm, 15 mm]]),
+    slab(rect(18.4 mm, 15 mm, center: [0, 12 mm], corner: 1 mm), 17 mm, on: xz, round: 2.4 mm),
+    cut(slab(rect(12.899999999999999 mm, 21.0 mm, center: [0, 24.00 mm], corner: 5 mm), 14 mm, on: xz, at: [0, -9.6 mm, 0]), blend: 0.2 mm)
+  ], blend: 2.5 mm, detail: 0.3 mm)
+  // Its foot is hollowed round, so the first bone turns in it with no gap to see through
+  sketch round_plan on yz(-15 mm) { round_seat = circle(r: 9 mm) + rect(40 mm, 20 mm, center: [0, -10 mm]) + rect(20 mm, 20 mm, center: [-10 mm, -0.7 mm]) }
+  round_seat = cut(round_plan, depth: 30 mm, from: -30 mm)
+  // The drum that fills the joint
+  sketch drum_plan on yz(-5.9 mm) { drum = circle(r: 8 mm) + rect(11 mm, 13 mm, center: [0, 6.5 mm]) }
+  drum = extrude(drum_plan, 11.8 mm)
+  sketch bore_plan on yz(-10 mm) { bore = circle(d: 3.2 mm) }
+  bore = cut(bore_plan, depth: 20 mm, from: -20 mm)
+  // A slot for the hidden link that makes the tip curl with the first bone
+  sketch link_plan on yz(-4.3 mm) { link_room = rect(20 mm, 12 mm, center: [-4.4 mm, -6.6 mm]) }
+  link_slot = cut(link_plan, depth: 3 mm, from: -3 mm)
+  sketch link_pin_plan on yz(5.9 mm) { link_pin = circle(d: 2.05 mm, center: [3.0 mm, -5.196 mm]) }
+  link_pin_hole = cut(link_pin_plan, depth: 12 mm)
+  frame joint = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame link_pin_at = place(origin: [-5.5 mm, 3.0 mm, -5.196 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame pad = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, length], z: [0, 0, 1], x: [1, 0, 0])
+}

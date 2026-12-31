@@ -1,0 +1,12 @@
+partdown 3
+part "Power jack" {
+  bought
+  designation "5.5 x 2.1 mm panel-mount barrel jack"
+  material "Jack" (density: 2000 kg/m3)
+  color "#26282c"
+  sketch flange_plan on xy { outline = circle(d: 11 mm) - circle(d: 5.5 mm) }
+  flange = extrude(flange_plan, 1.5 mm)
+  sketch body_plan on xy { outline = circle(d: 7.8 mm) - circle(d: 5.5 mm) }
+  body = extrude(body_plan, 13 mm, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

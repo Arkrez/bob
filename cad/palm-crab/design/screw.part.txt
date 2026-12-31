@@ -1,0 +1,16 @@
+partdown 3
+part "M2 screw" {
+  bought
+  param length = 5 mm in 4..20 mm "Length"
+  designation "ISO 7045 M2 x {length:mm}"
+  material "304 stainless"
+  color "#c9ced4"
+  sketch head_plan on xy { outline = circle(d: 3.8 mm) }
+  head = extrude(head_plan, 1.5 mm)
+  soft = fillet(edges(head.end, head.sides), 0.6 mm)
+  sketch shank_plan on xy { outline = circle(d: 1.95 mm) }
+  shank = extrude(shank_plan, length, down: true)
+  sketch drive_plan on head.top { cross = rect(2 mm, 0.5 mm) + rect(0.5 mm, 2 mm) }
+  drive = cut(drive_plan, depth: 0.8 mm)
+  frame under = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

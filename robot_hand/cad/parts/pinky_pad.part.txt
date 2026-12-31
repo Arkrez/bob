@@ -1,0 +1,13 @@
+partdown 3
+part "Soft tip pad" {
+  material "TPU 95A" (density: 1210 kg/m3, modulus: 26 MPa, yield: 8 MPa)
+  color "#33373d"
+  made by print(walls: 3, infill: 30)
+  // Grippy pad, glued into the fingertip's pocket
+  soft_pad = sculpt([group([
+    limb([[0, 0, 13 mm], [0, -0.3 mm, 17.0 mm], [0, -1.6 mm, 26.5 mm]], d: [[18.4 mm, 17 mm, 14 mm], [17.799999999999997 mm, 16 mm, 16 mm], [15.799999999999999 mm, 12.5 mm, 15 mm]]),
+    keep(slab(rect(12.599999999999998 mm, 14.7 mm, center: [0, 21.00 mm], corner: 5 mm), 13.8 mm, on: xz, at: [0, -9.6 mm, 0]), blend: 0.6 mm)
+  ], blend: 0.6 mm)], blend: 0.2 mm, detail: 0.3 mm)
+  frame pad = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, -2.7 mm, 21.0  mm], z: [0, 1, 0], x: [1, 0, 0])
+}

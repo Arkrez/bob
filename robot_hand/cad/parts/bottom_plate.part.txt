@@ -1,0 +1,27 @@
+partdown 3
+part "Bottom plate" {
+  material "PETG"
+  color "#d0262e"
+  made by print(walls: 4, infill: 40)
+  // Closes the foot. Origin: its middle, at the stand's lower rim.
+  sketch plan on xy { outline = circle(d: 108 mm) }
+  plate = extrude(plan, 3 mm)
+  sketch ring_plan on xy { ring = circle(d: 124 mm) }
+  rim = extrude(ring_plan, 2.4 mm, down: true)
+  soft = chamfer(edges(rim.end, rim.sides), 1 mm)
+  screws = hole(rim.end, at: ring(center: [0, 0], d: 92 mm, count: 4, start: 45 deg), d: 3.4 mm, counterbore_d: 6.4 mm, counterbore_depth: 2.4 mm)
+  sketch post_plan on plate.end { posts = repeat(circle(d: 6 mm), at: grid(center: [0, 8 mm], count: [2, 2], step: [44 mm, 30 mm])) }
+  posts = extrude(post_plan, 5 mm)
+  board_inserts = hole(posts.end, at: grid(center: [0, 8 mm], count: [2, 2], step: [44 mm, 30 mm]), d: 3.2 mm, depth: 5 mm)
+  frame floor = place(origin: [0.000 mm, 0.000 mm, 0.000 mm], z: [0.000000, 0.000000, 1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame board_seat = place(origin: [0.000 mm, 8.000 mm, 8.000 mm], z: [0.000000, 0.000000, 1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame print_bed = place(origin: [0.000 mm, 0.000 mm, -2.400 mm], z: [0.000000, 0.000000, -1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame screw_0 = place(origin: [32.527 mm, 32.527 mm, 0.000 mm], z: [0.000000, 0.000000, -1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame screw_1 = place(origin: [-32.527 mm, 32.527 mm, 0.000 mm], z: [0.000000, 0.000000, -1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame screw_2 = place(origin: [-32.527 mm, -32.527 mm, 0.000 mm], z: [0.000000, 0.000000, -1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame screw_3 = place(origin: [32.527 mm, -32.527 mm, 0.000 mm], z: [0.000000, 0.000000, -1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame board_0 = place(origin: [22.000 mm, 23.000 mm, 9.600 mm], z: [0.000000, 0.000000, 1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame board_1 = place(origin: [-22.000 mm, 23.000 mm, 9.600 mm], z: [0.000000, 0.000000, 1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame board_2 = place(origin: [22.000 mm, -7.000 mm, 9.600 mm], z: [0.000000, 0.000000, 1.000000], x: [1.000000, 0.000000, 0.000000])
+  frame board_3 = place(origin: [-22.000 mm, -7.000 mm, 9.600 mm], z: [0.000000, 0.000000, 1.000000], x: [1.000000, 0.000000, 0.000000])
+}

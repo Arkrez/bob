@@ -1,0 +1,204 @@
+{
+ "title": "Try it",
+ "about": "Copy an operator, then hold a ball",
+ "show": "world",
+ "format": "4.163",
+ "physics": 8,
+ "result": "simulated",
+ "place": "desk",
+ "scenes": [
+  {
+   "title": "Follow the operator",
+   "duration": "12 s",
+   "expect": [
+    "design stays upright"
+   ],
+   "electronics": {
+    "loop": {
+     "step": "mod(floor(time / 1.5 s), 7)"
+    },
+    "outputs": [
+     {
+      "motor": "index",
+      "to": "if(is(step, 0), 4 deg, if(is(step, 1), 4 deg, if(is(step, 2), 4 deg, if(is(step, 3), 4 deg, if(is(step, 4), 4 deg, if(is(step, 5), 84 deg, 4 deg))))))",
+      "speed": "240 deg/s",
+      "most": "0.12 N·m"
+     },
+     {
+      "motor": "middle",
+      "to": "if(is(step, 0), 4 deg, if(is(step, 1), 82 deg, if(is(step, 2), 4 deg, if(is(step, 3), 4 deg, if(is(step, 4), 4 deg, if(is(step, 5), 84 deg, 84 deg))))))",
+      "speed": "240 deg/s",
+      "most": "0.12 N·m"
+     },
+     {
+      "motor": "ring",
+      "to": "if(is(step, 0), 4 deg, if(is(step, 1), 82 deg, if(is(step, 2), 82 deg, if(is(step, 3), 4 deg, if(is(step, 4), 4 deg, if(is(step, 5), 84 deg, 84 deg))))))",
+      "speed": "240 deg/s",
+      "most": "0.12 N·m"
+     },
+     {
+      "motor": "pinky",
+      "to": "if(is(step, 0), 4 deg, if(is(step, 1), 82 deg, if(is(step, 2), 82 deg, if(is(step, 3), 82 deg, if(is(step, 4), 4 deg, if(is(step, 5), 84 deg, 4 deg))))))",
+      "speed": "240 deg/s",
+      "most": "0.12 N·m"
+     },
+     {
+      "motor": "swing",
+      "to": "if(is(step, 0), 10 deg, if(is(step, 1), 80 deg, if(is(step, 2), 80 deg, if(is(step, 3), 80 deg, if(is(step, 4), 80 deg, if(is(step, 5), 85 deg, 5 deg))))))",
+      "speed": "200 deg/s",
+      "most": "0.12 N·m"
+     },
+     {
+      "motor": "thumb_joint",
+      "to": "if(is(step, 0), -40 deg, if(is(step, 1), -45 deg, if(is(step, 2), -45 deg, if(is(step, 3), -45 deg, if(is(step, 4), -45 deg, if(is(step, 5), -56 deg, -50 deg))))))",
+      "speed": "200 deg/s",
+      "most": "0.12 N·m"
+     }
+    ]
+   },
+   "camera": {
+    "from": [
+     "28 deg",
+     "10 deg"
+    ],
+    "at": [
+     0,
+     0,
+     "125 mm"
+    ],
+    "span": "400 mm"
+   },
+   "steps": []
+  },
+  {
+   "title": "Hold a ball",
+   "duration": "7 s",
+   "expect": [
+    "ball on design",
+    "rise of ball over -30 mm",
+    "design stays upright"
+   ],
+   "design": {
+    "hollow": [
+     "thumb",
+     "thumb_pad",
+     "index_tip",
+     "index_pad",
+     "middle_tip",
+     "middle_pad",
+     "ring_tip",
+     "ring_pad",
+     "pinky_tip",
+     "pinky_pad"
+    ]
+   },
+   "props": {
+    "ball": {
+     "shapes": [
+      {
+       "ball": "50 mm",
+       "color": "#e0a526"
+      }
+     ],
+     "material": "rubber",
+     "mass": "60 g",
+     "at": [
+      "150 mm",
+      "-120 mm",
+      "20 mm"
+     ]
+    }
+   },
+   "electronics": {
+    "loop": {
+     "shut": "time > 2 s"
+    },
+    "outputs": [
+     {
+      "motor": "index",
+      "to": "if(shut, 78 deg, 8 deg)",
+      "speed": "120 deg/s",
+      "most": "0.12 N·m"
+     },
+     {
+      "motor": "middle",
+      "to": "if(shut, 78 deg, 8 deg)",
+      "speed": "120 deg/s",
+      "most": "0.12 N·m"
+     },
+     {
+      "motor": "ring",
+      "to": "if(shut, 78 deg, 8 deg)",
+      "speed": "120 deg/s",
+      "most": "0.12 N·m"
+     },
+     {
+      "motor": "pinky",
+      "to": "if(shut, 78 deg, 8 deg)",
+      "speed": "120 deg/s",
+      "most": "0.12 N·m"
+     },
+     {
+      "motor": "swing",
+      "to": "if(time > 0.1 s, 78 deg, 70 deg)",
+      "speed": "90 deg/s",
+      "most": "0.12 N·m"
+     },
+     {
+      "motor": "thumb_joint",
+      "to": "if(shut, -50 deg, -66 deg)",
+      "speed": "90 deg/s",
+      "most": "0.12 N·m"
+     }
+    ]
+   },
+   "grips": {
+    "ball": {
+     "kind": "pinch",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "from": [
+      0,
+      -1,
+      0
+     ],
+     "thumb": [
+      0,
+      0,
+      -1
+     ]
+    }
+   },
+   "camera": {
+    "from": [
+     "40 deg",
+     "12 deg"
+    ],
+    "at": [
+     "20 mm",
+     "-30 mm",
+     "130 mm"
+    ],
+    "span": "380 mm"
+   },
+   "steps": [
+    {
+     "t": "0.4 s",
+     "for": "1.4 s",
+     "carry": "ball",
+     "to": [
+      "palm",
+      "21 mm",
+      "-54 mm",
+      "103 mm"
+     ],
+     "hold": "0.9 s",
+     "button": "Hand it a ball"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+partdown 3
+part "Brass insert" {
+  bought
+  param d = 2 mm in 2..3 mm "Thread size"
+  param length = 4 mm in 3..6 mm "Length"
+  designation "M{d:mm} heat-set insert"
+  material "360 brass"
+  color "#d2a94a"
+  sketch plan on xy { outline = circle(d: 1.25 * d + 0.65 mm) - circle(d: d) }
+  body = extrude(plan, length, down: true)
+  frame mouth = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

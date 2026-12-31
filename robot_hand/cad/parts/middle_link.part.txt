@@ -1,0 +1,12 @@
+partdown 3
+part "Middle curl link" {
+  material "PETG"
+  color "#33373d"
+  made by print(walls: 4, infill: 100)
+  // Hidden in the finger: ties the palm's pin to the tip's pin, so the tip bends as far as the knuckle
+  param length = 43.582 mm in 25..50 mm "Between the pins"
+  sketch plan on yz(-1.2 mm) { outline = slot(from: [0, 0], to: [0, length], width: 4.2 mm) - circle(d: 2.15 mm) - circle(d: 2.15 mm, center: [0, length]) }
+  bar = extrude(plan, 2.4 mm)
+  frame palm_pin = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(bar.start, at: [0, length / 2])
+}

@@ -1,0 +1,41 @@
+{
+ "title": "Dropped on a leg",
+ "format": "5.163",
+ "target": 1.5,
+ "body": "leg_fr",
+ "inputs": [
+  "leg_fr.foot_x",
+  "leg_fr.foot_z"
+ ],
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=dcglihn2166136261;axis=z;parts=1y3aj,10,1 4h9r5,10,1 5fuj1,2,0 7n5jg,1,1 7w25x,1,0 afa9j,4,1 czyni,31,0 fqvky,2,0 gzcab,28,0 ow00m,3,0 qusya,1,0 stak5,1,0 svprk,2,1 tp2r7,1,0 wi3sj,3,0 zicc8,4,1;1y3aj:contact=-5.4,26.755,-2.7,8.5 -31.25,9.707,-2.7,2.7 0,5,0,1.5;4h9r5:contact=-5.4,26.755,-4.375,4.375 -31.25,9.707,-20.2,9.707 0,5,0,0;7n5jg:contact=-5.4,26.755,-5.4,6.695 -31.25,9.707,-13.2,9.707 0,5,0,5;afa9j:contact=-5.4,26.755,-5.4,7.6 -31.25,9.707,-21.6,9.707 0,5,0,5;svprk:contact=-5.4,26.755,-5.4,26.755 -31.25,9.707,-21.6,-6 0,5,1.935,5;zicc8:contact=-5.4,26.755,20.8,26.755 -31.25,9.707,-31.25,-25 0,5,0,5;7n5jg:material=PETG;1y3aj:material=PA12;afa9j:material=PETG;leg_fr.foot_x @ leg_fr.foot_x:mm1:24 @ leg_fr.foot_x=24;leg_fr.foot_z @ leg_fr.foot_z:mm1:33 @ leg_fr.foot_z=33;zicc8:layout=205,81.2,-57,-29,8.9,32.2,41,5;#=1yoe5qj",
+  "touches": "0=1;0:7n5jg=0.81;0:1y3aj=1;0:afa9j=1;1=1;1:zicc8=1",
+  "strength": "formed=",
+  "answer": "source=dcglihn2166136261;axis=z;solid=3642178576;strength=2225384777;up=[0,1,0];asked=1620350772;seconds=7"
+ },
+ "partBox": [
+  [-5.4,-31.25,0],
+  [26.76,9.7,5]
+ ],
+ "partUp": [0,1,0],
+ "down": [0,0,0],
+ "loadDuration": "1 s",
+ "clamps": [
+  {
+   "name": "Servo horn",
+   "faces": [
+    "horn_pocket flat [0,0,-1] from [-2.85,-2.85,1.5] to [8.65,2.85,1.5] 0t7z-lpm3-62-@2tz3"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "Foot, hard landing",
+   "faces": [
+    "peg flat [0,-1,0] from [23.2,-31.25,0.9] to [24.8,-31.25,4.1] 0t7z-lpm3-100-@l7o2"
+   ],
+   "force": ["7 N","10 N","3 N"]
+  }
+ ]
+}

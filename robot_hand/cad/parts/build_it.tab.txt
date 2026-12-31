@@ -1,0 +1,811 @@
+{
+ "title": "Build it",
+ "about": "Print the parts, then put one hand together",
+ "show": "build",
+ "format": "4.163",
+ "tools": [
+  "PH0 and PH1 screwdrivers",
+  "Soldering iron with a fine tip",
+  "Flush cutters",
+  "Small pliers, to bend the rods"
+ ],
+ "buy": [
+  {
+   "name": "5 V 5 A power supply, 5.5 x 2.1 mm plug, center positive",
+   "count": 1
+  },
+  {
+   "name": "Schottky diode, 1N5819",
+   "count": 1
+  },
+  {
+   "name": "Pushrod connector for 1.5 mm wire",
+   "note": "For the bottom of the thumb's long rod, with two 1.5 mm wheel collars",
+   "count": 1
+  },
+  {
+   "name": "Hook-up wire, 22 AWG, and a 3-pin header strip"
+  },
+  {
+   "name": "Plastic glue",
+   "note": "For the soft pads and the pin caps"
+  }
+ ],
+ "making": [],
+ "steps": [
+  {
+   "title": "Melt the inserts into the palm",
+   "note": "Set the iron to about 230 °C and work in fresh air. Push each insert in slowly until it's flush.\nTen M2 go under the servo ears, four M3 in the wrist.",
+   "moves": [
+    {
+     "on": "palm",
+     "up": "+y"
+    },
+    {
+     "add": "ear_inserts",
+     "on": "palm",
+     "by": "press",
+     "with": "soldering_iron",
+     "from": "+y"
+    },
+    {
+     "add": "wrist_inserts",
+     "on": "palm",
+     "by": "press",
+     "with": "soldering_iron",
+     "from": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Load the program and center the servos",
+   "note": "Do this before any horn goes on. Fill in config.h, upload the program, and open the control page.\nPlug in each servo, press Wake, and set its slider to the middle: 44° for a finger, 41° for Thumb across, 18° for Thumb close. Leave the servo there.",
+   "moves": [
+    {
+     "on": "palm"
+    }
+   ]
+  },
+  {
+   "title": "Fit the index finger's servo",
+   "note": "The case drops into its pocket and two M2 x 6 screws hold the ears. Lead the cable down to the wrist. Leave the horn off for now.",
+   "moves": [
+    {
+     "add": "index_servo",
+     "on": "palm",
+     "from": "+y"
+    },
+    {
+     "add": "index_screws",
+     "on": "index_servo",
+     "by": "screw",
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Fit the middle finger's servo",
+   "moves": [
+    {
+     "add": "middle_servo",
+     "on": "palm",
+     "from": "+y"
+    },
+    {
+     "add": "middle_screws",
+     "on": "middle_servo",
+     "by": "screw",
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Fit the ring finger's servo",
+   "moves": [
+    {
+     "add": "ring_servo",
+     "on": "palm",
+     "from": "+y"
+    },
+    {
+     "add": "ring_screws",
+     "on": "ring_servo",
+     "by": "screw",
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Fit the pinky finger's servo",
+   "moves": [
+    {
+     "add": "pinky_servo",
+     "on": "palm",
+     "from": "+y"
+    },
+    {
+     "add": "pinky_screws",
+     "on": "pinky_servo",
+     "by": "screw",
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Pin the four links to the palm",
+   "note": "Slide each 8 mm pin into the gap between two knuckles, then sideways into its hole with small pliers. The links must swing freely.",
+   "moves": [
+    {
+     "add": "pinky_link",
+     "on": "palm",
+     "from": "+z"
+    },
+    {
+     "add": "pinky_link_pins[0]",
+     "on": "palm",
+     "by": "press",
+     "past": [
+      "palm"
+     ],
+     "from": "+x"
+    },
+    {
+     "add": "ring_link",
+     "on": "palm",
+     "from": "+z"
+    },
+    {
+     "add": "ring_link_pins[0]",
+     "on": "palm",
+     "by": "press",
+     "past": [
+      "palm"
+     ],
+     "from": "+x"
+    },
+    {
+     "add": "middle_link",
+     "on": "palm",
+     "from": "+z"
+    },
+    {
+     "add": "middle_link_pins[0]",
+     "on": "palm",
+     "by": "press",
+     "past": [
+      "palm"
+     ],
+     "from": "+x"
+    },
+    {
+     "add": "index_link",
+     "on": "palm",
+     "from": "+z"
+    },
+    {
+     "add": "index_link_pins[0]",
+     "on": "palm",
+     "by": "press",
+     "past": [
+      "palm"
+     ],
+     "from": "+x"
+    }
+   ]
+  },
+  {
+   "title": "Build the pinky finger",
+   "note": "Glue the soft pad into the fingertip and let it dry. Hook the bent rod into the bone's small lever.\nLower the bone over the link and the rod into the palm, then add the fingertip and its 14 mm pin.\nCurl the finger right up. Push the link's 8 mm pin in through the small hole in the other side, then glue on the cap.",
+   "moves": [
+    {
+     "on": "pinky_bone"
+    },
+    {
+     "add": "pinky_rod",
+     "on": "pinky_bone",
+     "past": [
+      "pinky_bone",
+      "palm"
+     ],
+     "from": "-x"
+    },
+    {
+     "add": "pinky_bone",
+     "on": "palm",
+     "past": [
+      "palm",
+      "pinky_link_pins"
+     ],
+     "from": [
+      0,
+      -0.4384,
+      0.8988
+     ]
+    },
+    {
+     "add": "pinky_pad",
+     "on": "pinky_tip",
+     "from": [
+      0,
+      -0.6157,
+      -0.788
+     ]
+    },
+    {
+     "add": "pinky_tip",
+     "on": "pinky_bone",
+     "from": [
+      0,
+      -0.4384,
+      0.8988
+     ]
+    },
+    {
+     "add": "pinky_pins",
+     "on": "pinky_bone",
+     "by": "press",
+     "past": [
+      "pinky_bone"
+     ],
+     "from": "+x"
+    },
+    {
+     "add": "pinky_link_pins[1]",
+     "on": "pinky_tip",
+     "by": "press",
+     "past": [
+      "index_bone",
+      "index_link",
+      "index_tip",
+      "middle_bone",
+      "middle_link",
+      "middle_tip",
+      "ring_bone",
+      "ring_link",
+      "ring_tip",
+      "pinky_bone",
+      "pinky_link",
+      "pinky_tip"
+     ],
+     "from": "-x"
+    },
+    {
+     "add": "pinky_caps",
+     "on": "pinky_bone",
+     "by": "press",
+     "from": "+x"
+    }
+   ]
+  },
+  {
+   "title": "Build the ring finger",
+   "note": "As before. Tape the finished fingers to the palm until the axle goes in.",
+   "moves": [
+    {
+     "on": "ring_bone"
+    },
+    {
+     "add": "ring_rod",
+     "on": "ring_bone",
+     "past": [
+      "ring_bone",
+      "palm"
+     ],
+     "from": "-x"
+    },
+    {
+     "add": "ring_bone",
+     "on": "palm",
+     "past": [
+      "palm",
+      "ring_link_pins"
+     ],
+     "from": [
+      0,
+      -0.342,
+      0.9397
+     ]
+    },
+    {
+     "add": "ring_pad",
+     "on": "ring_tip",
+     "from": [
+      0,
+      -0.766,
+      -0.6428
+     ]
+    },
+    {
+     "add": "ring_tip",
+     "on": "ring_bone",
+     "from": [
+      0,
+      -0.342,
+      0.9397
+     ]
+    },
+    {
+     "add": "ring_pins",
+     "on": "ring_bone",
+     "by": "press",
+     "past": [
+      "ring_bone"
+     ],
+     "from": "+x"
+    },
+    {
+     "add": "ring_link_pins[1]",
+     "on": "ring_tip",
+     "by": "press",
+     "past": [
+      "index_bone",
+      "index_link",
+      "index_tip",
+      "middle_bone",
+      "middle_link",
+      "middle_tip",
+      "ring_bone",
+      "ring_link",
+      "ring_tip",
+      "pinky_bone",
+      "pinky_link",
+      "pinky_tip"
+     ],
+     "from": "-x"
+    },
+    {
+     "add": "ring_caps",
+     "on": "ring_bone",
+     "by": "press",
+     "from": "+x"
+    }
+   ]
+  },
+  {
+   "title": "Build the middle finger",
+   "moves": [
+    {
+     "on": "middle_bone"
+    },
+    {
+     "add": "middle_rod",
+     "on": "middle_bone",
+     "past": [
+      "middle_bone",
+      "palm"
+     ],
+     "from": "-x"
+    },
+    {
+     "add": "middle_bone",
+     "on": "palm",
+     "past": [
+      "palm",
+      "middle_link_pins"
+     ],
+     "from": [
+      0,
+      -0.2756,
+      0.9613
+     ]
+    },
+    {
+     "add": "middle_pad",
+     "on": "middle_tip",
+     "from": [
+      0,
+      -0.848,
+      -0.5299
+     ]
+    },
+    {
+     "add": "middle_tip",
+     "on": "middle_bone",
+     "from": [
+      0,
+      -0.2756,
+      0.9613
+     ]
+    },
+    {
+     "add": "middle_pins",
+     "on": "middle_bone",
+     "by": "press",
+     "past": [
+      "middle_bone"
+     ],
+     "from": "+x"
+    },
+    {
+     "add": "middle_link_pins[1]",
+     "on": "middle_tip",
+     "by": "press",
+     "past": [
+      "index_bone",
+      "index_link",
+      "index_tip",
+      "middle_bone",
+      "middle_link",
+      "middle_tip",
+      "ring_bone",
+      "ring_link",
+      "ring_tip",
+      "pinky_bone",
+      "pinky_link",
+      "pinky_tip"
+     ],
+     "from": "-x"
+    },
+    {
+     "add": "middle_caps",
+     "on": "middle_bone",
+     "by": "press",
+     "from": "+x"
+    }
+   ]
+  },
+  {
+   "title": "Build the index finger",
+   "moves": [
+    {
+     "on": "index_bone"
+    },
+    {
+     "add": "index_rod",
+     "on": "index_bone",
+     "past": [
+      "index_bone",
+      "palm"
+     ],
+     "from": "-x"
+    },
+    {
+     "add": "index_bone",
+     "on": "palm",
+     "past": [
+      "palm",
+      "index_link_pins"
+     ],
+     "from": [
+      0,
+      -0.3746,
+      0.9272
+     ]
+    },
+    {
+     "add": "index_pad",
+     "on": "index_tip",
+     "from": [
+      0,
+      -0.7193,
+      -0.6947
+     ]
+    },
+    {
+     "add": "index_tip",
+     "on": "index_bone",
+     "from": [
+      0,
+      -0.3746,
+      0.9272
+     ]
+    },
+    {
+     "add": "index_pins",
+     "on": "index_bone",
+     "by": "press",
+     "past": [
+      "index_bone"
+     ],
+     "from": "+x"
+    },
+    {
+     "add": "index_link_pins[1]",
+     "on": "index_tip",
+     "by": "press",
+     "past": [
+      "index_bone",
+      "index_link",
+      "index_tip",
+      "middle_bone",
+      "middle_link",
+      "middle_tip",
+      "ring_bone",
+      "ring_link",
+      "ring_tip",
+      "pinky_bone",
+      "pinky_link",
+      "pinky_tip"
+     ],
+     "from": "-x"
+    },
+    {
+     "add": "index_caps[0]",
+     "on": "index_bone",
+     "by": "press",
+     "from": "+x"
+    }
+   ]
+  },
+  {
+   "title": "Slide the axle through all four knuckles",
+   "note": "Cut the 3 mm rod to 75 mm and smooth its ends. Push it in from the index side until it stops in the little finger, then glue on the last cap.\nEvery finger should flop freely.",
+   "moves": [
+    {
+     "add": "axle",
+     "on": "palm",
+     "by": "press",
+     "past": [
+      "index_bone",
+      "middle_bone",
+      "ring_bone",
+      "pinky_bone"
+     ],
+     "from": "+x"
+    },
+    {
+     "add": "index_caps[1]",
+     "on": "index_bone",
+     "by": "press",
+     "from": "+x"
+    }
+   ]
+  },
+  {
+   "title": "Fit the finger horns",
+   "note": "Snip each horn just past the hole nearest 9 mm. Hook it onto its rod, hold the finger half curled, and press the horn on so that it points sideways toward the thumb. Then drive its screw.",
+   "moves": [
+    {
+     "add": [
+      "index_horn",
+      "middle_horn",
+      "ring_horn",
+      "pinky_horn"
+     ],
+     "on": "palm",
+     "by": "press",
+     "past": [
+      "index_rod",
+      "middle_rod",
+      "ring_rod",
+      "pinky_rod"
+     ],
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Fit the thumb's lower servo",
+   "note": "It lies across the wrist, with its shaft toward the thumb side.",
+   "moves": [
+    {
+     "add": "curl_servo",
+     "on": "palm",
+     "from": "+y"
+    },
+    {
+     "add": "curl_screws",
+     "on": "curl_servo",
+     "by": "screw",
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Put the thumb's drive together",
+   "note": "Work on the bench. Join the hollow post's small lever to the swing servo's horn with the short wire.\nSlide it all into the palm together. The servo's ears go into the rack.",
+   "moves": [
+    {
+     "on": "thumb_root"
+    },
+    {
+     "add": "swing_link",
+     "on": "thumb_root",
+     "from": "-z"
+    },
+    {
+     "add": "swing_horn",
+     "on": "swing_servo",
+     "by": "press",
+     "past": [
+      "swing_link"
+     ],
+     "from": "+z"
+    },
+    {
+     "add": [
+      "thumb_root",
+      "swing_servo"
+     ],
+     "on": "palm",
+     "past": [
+      "swing_link"
+     ],
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Hang the thumb",
+   "note": "Glue in its soft pad first. Hook the long rod's bent end into the lever inside the thumb.\nLower the straight end down through the hollow post as the thumb goes on. Then press in the pin and glue the cap.",
+   "moves": [
+    {
+     "add": "thumb_pad",
+     "on": "thumb",
+     "by": "press",
+     "from": [
+      -0.7399,
+      0.1983,
+      0.6428
+     ]
+    },
+    {
+     "add": "thumb_rod",
+     "on": "thumb",
+     "past": [
+      "thumb",
+      "thumb_root"
+     ],
+     "from": [
+      -0.2588,
+      -0.9659,
+      0
+     ]
+    },
+    {
+     "add": "thumb",
+     "on": "thumb_root",
+     "from": "+z"
+    },
+    {
+     "add": "thumb_pins",
+     "on": "thumb",
+     "by": "press",
+     "past": [
+      "thumb"
+     ],
+     "from": [
+      -0.2588,
+      -0.9659,
+      0
+     ]
+    },
+    {
+     "add": "thumb_caps",
+     "on": "thumb",
+     "by": "press",
+     "past": [
+      "thumb"
+     ],
+     "from": [
+      -0.2588,
+      -0.9659,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Connect the long rod",
+   "note": "Clamp a pushrod connector in the horn's hole. The rod goes through it, with a collar on each side, so it can turn but not slide.",
+   "moves": [
+    {
+     "add": "curl_horn",
+     "on": "curl_servo",
+     "by": "press",
+     "past": [
+      "thumb_rod"
+     ],
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Try every joint before closing",
+   "note": "Move each finger by hand through its whole swing. It has to run smoothly, with no rod rubbing.\nThen wake the hand and move one slider at a time. If a joint goes the wrong way, use Reverse. If it's a few degrees off, use Trim. Keep your fingers out of the hand.",
+   "moves": [
+    {
+     "on": "palm"
+    }
+   ]
+  },
+  {
+   "title": "Close the back",
+   "note": "Melt the four inserts into the cover. Check that no cable is trapped, then drive the four M2 x 16 screws from the palm's face.\nPress the soft pad over the screw heads.",
+   "moves": [
+    {
+     "add": "cover_inserts",
+     "on": "back_cover",
+     "by": "press",
+     "with": "soldering_iron",
+     "from": "-y"
+    },
+    {
+     "add": "back_cover",
+     "on": "palm",
+     "from": "+y"
+    },
+    {
+     "add": "cover_screws",
+     "on": "palm",
+     "by": "screw",
+     "from": "-y"
+    },
+    {
+     "add": "palm_pad",
+     "on": "palm",
+     "by": "press",
+     "from": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Wire the board",
+   "note": "Unplug the power before you solder.\nThe servos' red wires and the capacitor's plus go straight to the jack's 5 V, not through the XIAO. All the brown wires join the XIAO's GND. The XIAO's 5V pad takes 5 V too, through a Schottky diode, so a USB cable can't feed the servos.\nSignals: index D1, middle D2, ring D3, pinky D4, Thumb across D5, Thumb close D10.",
+   "moves": [
+    {
+     "on": "bottom_plate",
+     "up": "+z"
+    },
+    {
+     "add": "board",
+     "on": "bottom_plate",
+     "from": "+z"
+    },
+    {
+     "add": "board_screws",
+     "on": "board",
+     "by": "screw",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Bolt the hand onto the stand",
+   "note": "Feed the cables down through the wrist first. The four M3 x 10 screws go in from inside the stand.",
+   "moves": [
+    {
+     "add": "lug_inserts",
+     "on": "stand",
+     "by": "press",
+     "with": "soldering_iron",
+     "from": "-z"
+    },
+    {
+     "add": "jack",
+     "on": "stand",
+     "by": "screw",
+     "from": "+y"
+    },
+    {
+     "add": "stand",
+     "on": "palm",
+     "from": "-z"
+    },
+    {
+     "add": "wrist_screws",
+     "on": "stand",
+     "by": "screw",
+     "from": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Close the stand",
+   "note": "Plug the six servos into the board, then fit the bottom with four M3 x 8 screws.\nPower it only from a 5 V supply. A 12 V one has the same plug and would burn out every servo.",
+   "moves": [
+    {
+     "add": "bottom_plate",
+     "on": "stand",
+     "from": "-z"
+    },
+    {
+     "add": "plate_screws",
+     "on": "bottom_plate",
+     "by": "screw",
+     "from": "-z"
+    }
+   ]
+  }
+ ]
+}

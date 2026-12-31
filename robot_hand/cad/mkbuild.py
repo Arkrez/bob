@@ -1,0 +1,36 @@
+import json,sys
+P=sys.argv[1]
+F=['index','middle','ring','pinky'];st=[]
+import math
+C=dict(index=22,middle=16,ring=20,pinky=26);D=math.pi/180
+PAD={f:[0,round(-math.cos(2*C[f]*D),4),round(-math.sin(2*C[f]*D),4)] for f in F}
+TX=[round(-math.sin(15*D),4),round(-math.cos(15*D),4),0];TP=[-0.7399,0.1983,0.6428]
+S=lambda t,n,m,**k: st.append({a:b for a,b in dict(title=t,note=n,moves=m,**k).items() if b})
+def fix(a,on,fr,**k):
+    d=dict(add=a,on=on,**k);d["from"]=fr;return d
+hot={"by":"press","with":"soldering_iron"}
+S("Melt the inserts into the palm","Set the iron to about 230 °C and work in fresh air. Push each insert in slowly until it's flush.\nTen M2 go under the servo ears, four M3 in the wrist.",[{"on":"palm","up":"+y"},fix("ear_inserts","palm","+y",**hot),fix("wrist_inserts","palm","-z",**hot)])
+S("Load the program and center the servos","Do this before any horn goes on. Fill in config.h, upload the program, and open the control page.\nPlug in each servo, press Wake, and set its slider to the middle: 44° for a finger, 41° for Thumb across, 18° for Thumb close. Leave the servo there.",[{"on":"palm"}])
+for f in F:
+    S(f"Fit the {f} finger's servo","The case drops into its pocket and two M2 x 6 screws hold the ears. Lead the cable down to the wrist. Leave the horn off for now." if f=='index' else "",
+      [fix(f"{f}_servo","palm","+y"),fix(f"{f}_screws",f"{f}_servo","+y",by="screw")])
+S("Pin the four links to the palm","Slide each 8 mm pin into the gap between two knuckles, then sideways into its hole with small pliers. The links must swing freely.",[x for f in F[::-1] for x in (fix(f"{f}_link","palm","+z"),fix(f"{f}_link_pins[0]","palm","+x",by="press",past=["palm"]))])
+for f in F[::-1]:
+    S(f"Build the {f} finger",("Glue the soft pad into the fingertip and let it dry. Hook the bent rod into the bone's small lever.\nLower the bone over the link and the rod into the palm, then add the fingertip and its 14 mm pin.\nCurl the finger right up. Push the link's 8 mm pin in through the small hole in the other side, then glue on the cap." if f=='pinky' else "As before. Tape the finished fingers to the palm until the axle goes in." if f=='ring' else ""),
+      [{"on":f"{f}_bone"},fix(f"{f}_rod",f"{f}_bone","-x",past=[f"{f}_bone","palm"]),fix(f"{f}_bone","palm",[0,round(-math.sin(C[f]*D),4),round(math.cos(C[f]*D),4)],past=["palm",f"{f}_link_pins"]),fix(f"{f}_pad",f"{f}_tip",PAD[f]),fix(f"{f}_tip",f"{f}_bone",[0,round(-math.sin(C[f]*D),4),round(math.cos(C[f]*D),4)]),fix(f"{f}_pins",f"{f}_bone","+x",by="press",past=[f"{f}_bone"]),fix(f"{f}_link_pins[1]",f"{f}_tip","-x",by="press",past=[x for g in F for x in (f"{g}_bone",f"{g}_link",f"{g}_tip")]),fix(f"{f}_caps[0]" if f=="index" else f"{f}_caps",f"{f}_bone","+x",by="press")])
+S("Slide the axle through all four knuckles","Cut the 3 mm rod to 75 mm and smooth its ends. Push it in from the index side until it stops in the little finger, then glue on the last cap.\nEvery finger should flop freely.",[fix("axle","palm","+x",by="press",past=[f"{f}_bone" for f in F]),fix("index_caps[1]","index_bone","+x",by="press")])
+S("Fit the finger horns","Snip each horn just past the hole nearest 9 mm. Hook it onto its rod, hold the finger half curled, and press the horn on so that it points sideways toward the thumb. Then drive its screw.",[fix([f"{f}_horn" for f in F],"palm","+y",by="press",past=[f"{f}_rod" for f in F])])
+S("Fit the thumb's lower servo","It lies across the wrist, with its shaft toward the thumb side.",[fix("curl_servo","palm","+y"),fix("curl_screws","curl_servo","+y",by="screw")])
+S("Put the thumb's drive together","Work on the bench. Join the hollow post's small lever to the swing servo's horn with the short wire.\nSlide it all into the palm together. The servo's ears go into the rack.",[{"on":"thumb_root"},fix("swing_link","thumb_root","-z"),fix("swing_horn","swing_servo","+z",by="press",past=["swing_link"]),fix(["thumb_root","swing_servo"],"palm","+y",past=["swing_link"])])
+S("Hang the thumb","Glue in its soft pad first. Hook the long rod's bent end into the lever inside the thumb.\nLower the straight end down through the hollow post as the thumb goes on. Then press in the pin and glue the cap.",[fix("thumb_pad","thumb",TP,by="press"),fix("thumb_rod","thumb",TX,past=["thumb","thumb_root"]),fix("thumb","thumb_root","+z"),fix("thumb_pins","thumb",TX,by="press",past=["thumb"]),fix("thumb_caps","thumb",TX,by="press",past=["thumb"])])
+S("Connect the long rod","Clamp a pushrod connector in the horn's hole. The rod goes through it, with a collar on each side, so it can turn but not slide.",[fix("curl_horn","curl_servo","+y",by="press",past=["thumb_rod"])])
+S("Try every joint before closing","Move each finger by hand through its whole swing. It has to run smoothly, with no rod rubbing.\nThen wake the hand and move one slider at a time. If a joint goes the wrong way, use Reverse. If it's a few degrees off, use Trim. Keep your fingers out of the hand.",[{"on":"palm"}])
+S("Close the back","Melt the four inserts into the cover. Check that no cable is trapped, then drive the four M2 x 16 screws from the palm's face.\nPress the soft pad over the screw heads.",[fix("cover_inserts","back_cover","-y",**hot),fix("back_cover","palm","+y"),fix("cover_screws","palm","-y",by="screw"),fix("palm_pad","palm","-y",by="press")])
+S("Wire the board","Unplug the power before you solder.\nThe servos' red wires and the capacitor's plus go straight to the jack's 5 V, not through the XIAO. All the brown wires join the XIAO's GND. The XIAO's 5V pad takes 5 V too, through a Schottky diode, so a USB cable can't feed the servos.\nSignals: index D1, middle D2, ring D3, pinky D4, Thumb across D5, Thumb close D10.",[{"on":"bottom_plate","up":"+z"},fix("board","bottom_plate","+z"),fix("board_screws","board","+z",by="screw")])
+S("Bolt the hand onto the stand","Feed the cables down through the wrist first. The four M3 x 10 screws go in from inside the stand.",[fix("lug_inserts","stand","-z",**hot),fix("jack","stand","+y",by="screw"),fix("stand","palm","-z"),fix("wrist_screws","stand","-z",by="screw")])
+S("Close the stand","Plug the six servos into the board, then fit the bottom with four M3 x 8 screws.\nPower it only from a 5 V supply. A 12 V one has the same plug and would burn out every servo.",[fix("bottom_plate","stand","-z"),fix("plate_screws","bottom_plate","-z",by="screw")])
+json.dump({"title":"Build it","about":"Print the parts, then put one hand together","show":"build","format":"4.163",
+ "tools":["PH0 and PH1 screwdrivers","Soldering iron with a fine tip","Flush cutters","Small pliers, to bend the rods"],
+ "buy":[{"name":"5 V 5 A power supply, 5.5 x 2.1 mm plug, center positive","count":1},{"name":"Schottky diode, 1N5819","count":1},{"name":"Pushrod connector for 1.5 mm wire","note":"For the bottom of the thumb's long rod, with two 1.5 mm wheel collars","count":1},{"name":"Hook-up wire, 22 AWG, and a 3-pin header strip"},{"name":"Plastic glue","note":"For the soft pads and the pin caps"}],
+ "making":[],"steps":st},open(P+'/build_it.tab.txt','w'),indent=1,ensure_ascii=False)
+json.dump({"name":"Bambu Lab A1 mini","bed":["180 mm","180 mm","180 mm"]},open(P+'/printer.txt','w'))

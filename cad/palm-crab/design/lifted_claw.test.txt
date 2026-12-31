@@ -1,0 +1,45 @@
+{
+ "title": "Dropped on a claw",
+ "format": "5.163",
+ "target": 1.5,
+ "body": "palm_r",
+ "inputs": [
+  "palm_r.reach"
+ ],
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=dcglihn2166136261;axis=z;parts=1y3aj,10,2 4h9r5,10,2 5fuj1,2,1 7n5jg,1,1 7w25x,1,0 afa9j,4,1 czyni,31,6 fqvky,2,1 gzcab,28,5 ow00m,4,0 qusya,1,0 stak5,1,0 svprk,1,0 tp2r7,1,1 wi3sj,3,1 zicc8,4,0;1y3aj:contact=-8.5,9.8,-6.6,3.1,3.7,9.8 -36,39.5,-8.7,29.6,3.7,39.5 -11.6,4,-8.6,-4.6,-4.4,-0.4;4h9r5:contact=-8.5,9.8,-4.4,6.6,4.4,9.8 -36,39.5,-10.2,27.3,20.2,39.5 -11.6,4,-7,-3,4,4;5fuj1:contact=-8.5,9.8,-8.5,8.2 -36,39.5,-36,9.2 -11.6,4,-11.6,3;7n5jg:contact=-8.5,9.8,-8.5,9.8 -36,39.5,21.2,39.5 -11.6,4,-3.2,4;afa9j:contact=-8.5,9.8,0.4,9.8 -36,39.5,13,39.5 -11.6,4,-11.6,4;czyni:contact=-8.5,9.8,-8.5,-5.4,-1.9,-1.9,1.1,9.1,-8.5,-1.6,1.9,1.9,4.9,9.8 -36,39.5,-9.8,16,27.6,27.7,29.1,34.6,-6,19.8,31.4,31.5,32.9,38.4 -11.6,4,-4.7,-4,-4,-3.8,0,0,2.7,2.8,4,4,4,4;fqvky:contact=-8.5,9.8,-8.5,9.8 -36,39.5,-12,22.5 -11.6,4,4,4;gzcab:contact=-8.5,9.8,-5.8,-2.3,-2.3,0.7,8.7,-1.2,2.3,2.3,5.3,9.8 -36,39.5,-9.9,15.9,27.5,27.6,34.5,-5.9,19.9,31.5,31.6,38.5 -11.6,4,-3.2,-3.2,-3.2,0,0,-1.6,-1.6,-1.6,1.6,1.6;tp2r7:contact=-8.5,9.8,-8.5,9.8 -36,39.5,26.1,39.5 -11.6,4,-3.2,4;wi3sj:contact=-8.5,9.8,-8.5,-8.5 -36,39.5,29.4,32.6 -11.6,4,0,4;tp2r7:material=PETG;7n5jg:material=PETG;czyni:material=304 stainless;palm_r.reach @ palm_r.reach:mm1:59.5 @ palm_r.reach=59.5;#=yxdyy2",
+  "touches": "0=1;0:tp2r7=1;0:7n5jg=1;0:czyni=0.38;1=0",
+  "strength": "formed=",
+  "answer": "source=dcglihn2166136261;axis=z;solid=2082995787;strength=617354564;up=[0,0,1];asked=2853159935;seconds=9",
+  "edges": "6yj3fq=y 26.5~39 21.79~39.5 near max0:30.65 min1:35.35|deck_screws hole [0,0,-1] from [1.85,28.35,0] to [4.15,30.65,4] 0t7z-s0yb-314-v1d5-@7t4r|deck_screws hole [0,0,-1] from [-4.65,35.35,0] to [-2.35,37.65,4] 0t7z-o4ff-314-i3c1-@kc2c;113e9k8=x 4.5~4.5 0.7~9.75 near min:0.7 max:9.75,y -31~-31 -36~-1 near min:-36 max:-1,z -11.6~-11.6 -11.6~-11.6 near min:-11.6 min:-11.6"
+ },
+ "partBox": [
+  [-8.5,-36,-11.6],
+  [9.8,39.5,4]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "loadDuration": "1 s",
+ "clamps": [
+  {
+   "name": "Deck screws",
+   "faces": [
+    "plate flat [0,0,-1] from [-6.6,21.79,0] to [6,39.5,0] 0t7z-cbij-76-zdcb-3a4k-@cva5"
+   ],
+   "between": {
+    "y": ["26.5 mm","39 mm"]
+   }
+  }
+ ],
+ "forces": [
+  {
+   "name": "Finger tip",
+   "faces": [
+    "finger flat [0,0,-1] from [0.7,-36,-11.6] to [9.75,-1,-11.6] 0t7z-lpm3-45-@crn7"
+   ],
+   "spot": ["4.5 mm","-31 mm","-11.6 mm"],
+   "force": [0,0,"10 N"]
+  }
+ ]
+}
