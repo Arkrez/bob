@@ -1,0 +1,26 @@
+partdown 3
+part "Servo horn" {
+  bought
+  designation "Horn supplied with the servo"
+  material "PA12"
+  color "#f4f1ea"
+
+  // rough: a typical two-arm horn for a 3.7 g servo. Measure the supplied one.
+  param reach = 8.5 mm in 6..12 mm "Arm length from the shaft"
+  param thick = 1.4 mm in 1..2 mm "Arm thickness"
+  param tail = 8.5 mm in 2.7..12 mm "Second arm (2.7 = trimmed off)"
+  // Origin: on the shaft, at the arm's servo side. +z points away from the servo.
+  sketch arm_plan on xy {
+    hub = circle(d: 5.4 mm)
+    arm_a = slot(from: [0, 0], to: [reach - 1.4 mm, 0], width: 4.2 mm, end_width: 2.8 mm)
+    arm_b = slot(from: [0, 0], to: [-max(tail - 1.4 mm, 0.1 mm), 0], width: 4.2 mm, end_width: 2.8 mm)
+    outline = hub + arm_a + arm_b
+  }
+  arm = extrude(arm_plan, thick)
+  sketch hub_plan on xy { outline = circle(d: 5.4 mm) }
+  hub = extrude(hub_plan, 2.8 mm, down: true)
+  bore = hole(hub.end, at: [0, 0], d: 3.9 mm, depth: 2.9 mm)
+  pilot = hole(arm.end, at: [0, 0], d: 2 mm)
+  frame servo_side = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame link_side = place(origin: [0, 0, thick], z: [0, 0, 1], x: [1, 0, 0])
+}

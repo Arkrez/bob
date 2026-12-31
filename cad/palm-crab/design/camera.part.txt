@@ -1,0 +1,15 @@
+partdown 3
+part "Camera" {
+  bought
+  designation "OV2640 module that comes with the XIAO Sense"
+  material "Camera" (density: 1500 kg/m3)
+  mass 0.8 g
+  color "#22282c"
+  // Origin: middle of the lens base, looking toward +z
+  sketch base_plan on xy { outline = rect(8.5 mm, 8.5 mm, corner: 0.5 mm) }
+  base = extrude(base_plan, 2.5 mm, down: true)
+  sketch lens_plan on xy { outline = circle(d: 6.4 mm) }
+  lens = extrude(lens_plan, 2.6 mm)
+  soft = fillet(edges(lens.end, lens.sides), 0.6 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

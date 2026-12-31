@@ -1,0 +1,296 @@
+{
+ "title": "Try it",
+ "about": "Walk it in any direction, then pick up a cork",
+ "show": "world",
+ "format": "4.163",
+ "physics": 8,
+ "result": "simulated",
+ "place": "desk",
+ "scenes": [
+  {
+   "title": "Sideways walk",
+   "duration": "9 s",
+   "expect": [
+    "travel of deck over 150 mm",
+    "design stays upright"
+   ],
+   "inputs": [
+    "deck.leg_x < 36 mm"
+   ],
+   "design": {
+    "at": [
+     "-140 mm",
+     0,
+     0
+    ]
+   },
+   "sliders": [
+    {
+     "name": "Heading",
+     "id": "way",
+     "range": [
+      "-180 deg",
+      "180 deg"
+     ],
+     "value": "0 deg",
+     "step": "15 deg",
+     "shownAs": "angle (deg)"
+    }
+   ],
+   "props": {
+    "coin": {
+     "model": "coin",
+     "at": [
+      "20 mm",
+      "-125 mm",
+      0
+     ]
+    },
+    "pencil": {
+     "model": "pencil",
+     "at": [
+      "-30 mm",
+      "120 mm",
+      0
+     ],
+     "turn": [
+      0,
+      0,
+      "8 deg"
+     ]
+    }
+   },
+   "readouts": [
+    {
+     "name": "Walked",
+     "travel": "deck"
+    }
+   ],
+   "electronics": {
+    "loop": {
+     "pa": "mod(time / 0.5 s, 1)",
+     "pb": "mod(pa + 0.5, 1)",
+     "sa": "if(pa < 0.55, 0.5 - pa / 0.55, (pa - 0.55) / 0.45 - 0.5)",
+     "sb": "if(pb < 0.55, 0.5 - pb / 0.55, (pb - 0.55) / 0.45 - 0.5)",
+     "ha": "if(pa < 0.55, 0, sin(180 deg * (pa - 0.55) / 0.45))",
+     "hb": "if(pb < 0.55, 0, sin(180 deg * (pb - 0.55) / 0.45))",
+     "go": "clamp((time - 0.4 s) / 0.5 s, 0, 1)",
+     "ax": "cos(way)",
+     "ay": "sin(way)"
+    },
+    "outputs": [
+     {
+      "motor": "turn_fr",
+      "to": "go * 20 deg * sa * (ax + ay)",
+      "speed": "500 deg/s",
+      "most": "0.03 N·m"
+     },
+     {
+      "motor": "lift_fr",
+      "to": "22 deg * go * ha",
+      "speed": "500 deg/s",
+      "most": "0.03 N·m"
+     },
+     {
+      "motor": "turn_fl",
+      "to": "go * 20 deg * sb * (ax - ay)",
+      "speed": "500 deg/s",
+      "most": "0.03 N·m"
+     },
+     {
+      "motor": "lift_fl",
+      "to": "-22 deg * go * hb",
+      "speed": "500 deg/s",
+      "most": "0.03 N·m"
+     },
+     {
+      "motor": "turn_br",
+      "to": "go * 20 deg * sb * (ay - ax)",
+      "speed": "500 deg/s",
+      "most": "0.03 N·m"
+     },
+     {
+      "motor": "lift_br",
+      "to": "-22 deg * go * hb",
+      "speed": "500 deg/s",
+      "most": "0.03 N·m"
+     },
+     {
+      "motor": "turn_bl",
+      "to": "go * 20 deg * sa * (0 - ax - ay)",
+      "speed": "500 deg/s",
+      "most": "0.03 N·m"
+     },
+     {
+      "motor": "lift_bl",
+      "to": "22 deg * go * ha",
+      "speed": "500 deg/s",
+      "most": "0.03 N·m"
+     },
+     {
+      "motor": "claw_r",
+      "to": "-14 deg - 14 deg * sin(360 deg * time / 1.6 s)",
+      "speed": "300 deg/s",
+      "most": "0.03 N·m"
+     },
+     {
+      "motor": "claw_l",
+      "to": "14 deg - 14 deg * sin(360 deg * time / 1.6 s)",
+      "speed": "300 deg/s",
+      "most": "0.03 N·m"
+     }
+    ]
+   },
+   "camera": {
+    "from": [
+     "22 deg",
+     "24 deg"
+    ],
+    "at": [
+     "deck",
+     0,
+     0,
+     "5 mm"
+    ],
+    "span": "330 mm"
+   },
+   "steps": []
+  },
+  {
+   "title": "Grab a cork",
+   "duration": "7 s",
+   "expect": [
+    "cork on palm_r or pincer_r",
+    "rise of cork over 7 mm",
+    "design stays upright"
+   ],
+   "inputs": [
+    "deck.claw_x < 22 mm",
+    "59 mm <= palm_r.reach <= 60 mm"
+   ],
+   "design": {
+    "hollow": [
+     "palm_r",
+     "pincer_r"
+    ]
+   },
+   "joints": {
+    "claw_r": {
+     "start": "-30 deg"
+    }
+   },
+   "props": {
+    "cork": {
+     "shapes": [
+      {
+       "cylinder": [
+        "13 mm",
+        "15 mm"
+       ],
+       "at": [
+        0,
+        0,
+        "7.5 mm"
+       ]
+      }
+     ],
+     "mass": "1.5 g",
+     "material": "cork",
+     "color": "#c99a66",
+     "at": [
+      "16.5 mm",
+      "-84 mm",
+      0
+     ]
+    }
+   },
+   "electronics": {
+    "loop": {
+     "squat": "if(time < 1 s, 0 deg, if(time < 4 s, 18 deg, 0 deg))",
+     "shut": "time > 2.4 s"
+    },
+    "outputs": [
+     {
+      "motor": "turn_fr",
+      "to": "0 deg",
+      "speed": "500 deg/s",
+      "most": "0.03 N·m"
+     },
+     {
+      "motor": "lift_fr",
+      "to": "1 * squat",
+      "speed": "120 deg/s",
+      "most": "0.03 N·m"
+     },
+     {
+      "motor": "turn_fl",
+      "to": "0 deg",
+      "speed": "500 deg/s",
+      "most": "0.03 N·m"
+     },
+     {
+      "motor": "lift_fl",
+      "to": "-1 * squat",
+      "speed": "120 deg/s",
+      "most": "0.03 N·m"
+     },
+     {
+      "motor": "turn_br",
+      "to": "0 deg",
+      "speed": "500 deg/s",
+      "most": "0.03 N·m"
+     },
+     {
+      "motor": "lift_br",
+      "to": "-1 * squat",
+      "speed": "120 deg/s",
+      "most": "0.03 N·m"
+     },
+     {
+      "motor": "turn_bl",
+      "to": "0 deg",
+      "speed": "500 deg/s",
+      "most": "0.03 N·m"
+     },
+     {
+      "motor": "lift_bl",
+      "to": "1 * squat",
+      "speed": "120 deg/s",
+      "most": "0.03 N·m"
+     },
+     {
+      "motor": "claw_r",
+      "to": "if(shut, 0 deg, -30 deg)",
+      "speed": "90 deg/s",
+      "most": "0.03 N·m"
+     },
+     {
+      "motor": "claw_l",
+      "to": "15 deg",
+      "speed": "90 deg/s",
+      "most": "0.03 N·m"
+     }
+    ]
+   },
+   "camera": {
+    "from": [
+     "35 deg",
+     "18 deg"
+    ],
+    "at": [
+     "10 mm",
+     "-50 mm",
+     "20 mm"
+    ],
+    "span": "210 mm"
+   },
+   "readouts": [
+    {
+     "name": "Lifted",
+     "rise": "cork"
+    }
+   ],
+   "steps": []
+  }
+ ]
+}

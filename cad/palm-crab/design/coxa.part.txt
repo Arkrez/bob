@@ -1,0 +1,48 @@
+partdown 3
+part "Hip" {
+  made by print(walls: 4, infill: 60)
+  or made by print(process: "SLS"), material "PA12"
+  material "PETG"
+  color "#efe3cc"
+
+  use servo = part("servo.part")
+  use horn = part("horn.part")
+  param lift_x = 19.5 mm in 18..26 mm "Turn joint to lift joint"
+  param lift_z = 10 mm in 6..16 mm "Lift joint above the deck"
+  param plate_t = 3.2 mm in 2.8..5 mm "Servo plate thickness"
+  // The arm starts under the hip horn
+  let top = -(servo.above + 3.4 mm - 0.1 mm)
+  let arm_t = 4.5 mm
+  let face = servo.above + 3.4 mm + 2.4 mm
+  let mid = servo.case_l / 2 - servo.shaft_in
+
+  // Origin: on the turn axis, level with the deck's top. x points out along the leg.
+  sketch arm_plan on xy(top) {
+    outline = round(circle(r: 7.5 mm) + polygon([[-7.5 mm, 0], [-7.5 mm, face], [lift_x + 7.6 mm, face], [lift_x + 7.6 mm, face - plate_t], [13 mm, face - plate_t], [11.5 mm, -5 mm], [0, -7.5 mm]]), 1 mm)
+  }
+  arm = extrude(arm_plan, arm_t, down: true)
+  // Upright plate that carries the lift servo by its ears
+  sketch plate_plan on xz(-face) {
+    outline = rect(15.2 mm, lift_z + 11.4 mm - top + arm_t, center: [lift_x, (lift_z + 11.4 mm + top - arm_t) / 2], corner: [1 mm, 1 mm, 4 mm, 4 mm])
+  }
+  plate = extrude(plate_plan, plate_t)
+  sketch window_plan on xz(-face) { window = rect(servo.case_w + 0.6 mm, servo.case_l + 0.6 mm, center: [lift_x, lift_z - mid]) }
+  window = cut(window_plan)
+  // The horn drops into this pocket, so its arms carry the turning force
+  sketch horn_plan on arm.start {
+    outline = offset(circle(d: 5.4 mm) + slot(from: [0, 0], to: [horn.reach - 1.4 mm, 0], width: 4.2 mm, end_width: 2.8 mm) + slot(from: [0, 0], to: [-horn.reach + 1.4 mm, 0], width: 4.2 mm, end_width: 2.8 mm), 0.15 mm)
+  }
+  horn_pocket = cut(horn_plan, depth: 1.5 mm)
+  // The horn screw clamps a 1.2 mm floor
+  horn_screw = hole(arm.end, at: [0, 0], d: 2.4 mm, counterbore_d: 4.8 mm, counterbore_depth: 1.8 mm)
+  ear_screws = hole(plate.end, at: [[lift_x, lift_z - mid - servo.hole_gap / 2], [lift_x, lift_z - mid + servo.hole_gap / 2]], d: 2.3 mm)
+  sketch nut_plan on plate.end { nuts = repeat(ngon(6, across: 4.3 mm, turn: 0 deg), at: [[lift_x, lift_z - mid - servo.hole_gap / 2], [lift_x, lift_z - mid + servo.hole_gap / 2]]) }
+  nut_traps = cut(nut_plan, depth: 1.7 mm)
+
+  frame print_bed = place(origin: [0, face, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame horn_seat = place(origin: [0, 0, top - 1.5 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame turn_axis = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame lift_axis = place(origin: [lift_x, face + top, lift_z], z: [0, -1, 0], x: [1, 0, 0])
+  frame nut_seats = axis(ear_screws, at: plate.end)
+  frame lift_seat = place(origin: [lift_x, face, lift_z], z: [0, -1, 0], x: [0, 0, -1])
+}

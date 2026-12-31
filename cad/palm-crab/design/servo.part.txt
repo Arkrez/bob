@@ -1,0 +1,33 @@
+partdown 3
+part "Micro servo 3.7 g" {
+  bought
+  designation "GH-S37D micro servo"
+  material "Servo case" (density: 1100 kg/m3)
+  mass 4.6 g
+  color "#3f6fd1"
+
+  // rough: shop pages give only 20 x 8.75 x 22 overall. The ears, hole spacing and shaft height are guesses to measure on a real servo.
+  param case_l = 20 mm in 19..24 mm "Case length"
+  param case_w = 8.75 mm in 8..13 mm "Case width"
+  param shaft_in = 5 mm in 4..7 mm "Shaft to the near end"
+  param ear = 5.2 mm in 3..6 mm "Ear length"
+  param hole_gap = 25.8 mm in 22..29 mm "Screw spacing"
+  param below = 13.7 mm in 10..17 mm "Case behind the ears"
+  param above = 3.8 mm in 2..7 mm "Gearbox in front of the ears"
+  let mid = case_l / 2 - shaft_in
+
+  // Origin: on the shaft, at the face of the ears that sits on the mount. Shaft toward +z.
+  sketch case_plan on xy(-below) { outline = rect(case_l, case_w, center: [mid, 0], corner: 0.6 mm) }
+  case = extrude(case_plan, below + above)
+  sketch ear_plan on xy { outline = rect(case_l + 2 * ear, case_w, center: [mid, 0], corner: 1.5 mm) }
+  ears = extrude(ear_plan, 1.2 mm, down: true)
+  // The shaft the horn pushes on to
+  sketch shaft_plan on xy(above) { outline = circle(d: 3.8 mm) }
+  shaft = extrude(shaft_plan, 3.2 mm)
+  ear_holes = hole(ears.end, at: [[mid - hole_gap / 2, 0], [mid + hole_gap / 2, 0]], d: 2.1 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame shaft_seat = place(origin: [0, 0, above + 3.4 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_a = place(origin: [mid - hole_gap / 2, 0, -1.2 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame screw_b = place(origin: [mid + hole_gap / 2, 0, -1.2 mm], z: [0, 0, -1], x: [1, 0, 0])
+}

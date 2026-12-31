@@ -1,0 +1,534 @@
+{
+ "title": "Build it",
+ "about": "Print the parts, then put the crab together",
+ "show": "build",
+ "format": "4.163",
+ "tools": [
+  "PH0 screwdriver",
+  "Soldering iron with a fine tip",
+  "Flush cutters",
+  "Tweezers"
+ ],
+ "buy": [
+  {
+   "name": "Horn screws, one more thread long than supplied",
+   "note": "The printed floor under each horn is 1.2 mm thick",
+   "count": 10
+  },
+  {
+   "name": "Double-sided tape",
+   "note": "For the camera"
+  }
+ ],
+ "inputs": [
+  "deck.thick = 3.2 mm"
+ ],
+ "making": [],
+ "steps": [
+  {
+   "title": "Melt the inserts into the shell",
+   "note": "Soldering iron at about 220 °C. Push each one in slowly until it is flush.",
+   "moves": [
+    {
+     "on": "shell",
+     "up": "-z"
+    },
+    {
+     "add": "inserts",
+     "on": "shell",
+     "from": "-z",
+     "by": "press",
+     "with": "soldering_iron"
+    }
+   ]
+  },
+  {
+   "title": "Center every servo",
+   "note": "Before any horn goes on, plug each servo into the board and send it to its middle position.\nLeave it there until its horn is screwed down.",
+   "moves": [
+    {
+     "on": "deck"
+    }
+   ],
+   "show": [
+    "turn_servo_fr"
+   ]
+  },
+  {
+   "title": "Drop in the four turning servos",
+   "note": "Shafts point down, short end toward the outside.",
+   "moves": [
+    {
+     "add": [
+      "turn_servo_fr",
+      "turn_servo_fl",
+      "turn_servo_br",
+      "turn_servo_bl"
+     ],
+     "on": "deck",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Seat the nuts under the deck",
+   "note": "Twelve small hexagon pockets.",
+   "moves": [
+    {
+     "on": "deck",
+     "up": "-z"
+    },
+    {
+     "add": [
+      "deck_nuts",
+      "claw_nuts"
+     ],
+     "on": "deck",
+     "from": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Screw the turning servos down",
+   "note": "M2 x 5 screws. Stop as soon as they are snug.",
+   "moves": [
+    {
+     "add": [
+      "turn_screws_fr",
+      "turn_screws_fl",
+      "turn_screws_br",
+      "turn_screws_bl"
+     ],
+     "on": "deck",
+     "from": "+z",
+     "up": "+z",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Build the front right hip",
+   "note": "The nuts sit in the pockets on the leg side.",
+   "moves": [
+    {
+     "add": "turn_horn_fr",
+     "on": "hip_fr",
+     "from": "+z"
+    },
+    {
+     "add": "lift_nuts_fr",
+     "on": "hip_fr",
+     "from": [
+      -1,
+      -1,
+      0
+     ]
+    },
+    {
+     "add": "lift_servo_fr",
+     "on": "hip_fr",
+     "from": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "add": "lift_screws_fr",
+     "on": "lift_servo_fr",
+     "from": [
+      1,
+      1,
+      0
+     ],
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Build the front left hip",
+   "moves": [
+    {
+     "add": "turn_horn_fl",
+     "on": "hip_fl",
+     "from": "+z"
+    },
+    {
+     "add": "lift_nuts_fl",
+     "on": "hip_fl",
+     "from": [
+      1,
+      -1,
+      0
+     ]
+    },
+    {
+     "add": "lift_servo_fl",
+     "on": "hip_fl",
+     "from": [
+      -1,
+      1,
+      0
+     ]
+    },
+    {
+     "add": "lift_screws_fl",
+     "on": "lift_servo_fl",
+     "from": [
+      -1,
+      1,
+      0
+     ],
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Build the back right hip",
+   "moves": [
+    {
+     "add": "turn_horn_br",
+     "on": "hip_br",
+     "from": "+z"
+    },
+    {
+     "add": "lift_nuts_br",
+     "on": "hip_br",
+     "from": [
+      -1,
+      1,
+      0
+     ]
+    },
+    {
+     "add": "lift_servo_br",
+     "on": "hip_br",
+     "from": [
+      1,
+      -1,
+      0
+     ]
+    },
+    {
+     "add": "lift_screws_br",
+     "on": "lift_servo_br",
+     "from": [
+      1,
+      -1,
+      0
+     ],
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Build the back left hip",
+   "moves": [
+    {
+     "add": "turn_horn_bl",
+     "on": "hip_bl",
+     "from": "+z"
+    },
+    {
+     "add": "lift_nuts_bl",
+     "on": "hip_bl",
+     "from": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "add": "lift_servo_bl",
+     "on": "hip_bl",
+     "from": [
+      -1,
+      -1,
+      0
+     ]
+    },
+    {
+     "add": "lift_screws_bl",
+     "on": "lift_servo_bl",
+     "from": [
+      -1,
+      -1,
+      0
+     ],
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Push the hips onto their servos",
+   "note": "Point each hip out at 45 degrees. Then drive the horn screw in from below.",
+   "moves": [
+    {
+     "add": [
+      "hip_fr",
+      "hip_fl",
+      "hip_br",
+      "hip_bl"
+     ],
+     "on": "deck",
+     "from": "-z",
+     "up": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Fit the legs and boots",
+   "note": "Trim one arm off each leg horn. Push the horn into the leg, the leg onto the servo, and drive the horn screw.",
+   "moves": [
+    {
+     "add": "lift_horn_fr",
+     "on": "leg_fr",
+     "from": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "add": "leg_fr",
+     "on": "hip_fr",
+     "from": [
+      -1,
+      -1,
+      0
+     ]
+    },
+    {
+     "add": "boot_fr",
+     "on": "leg_fr",
+     "from": "-z",
+     "by": "press",
+     "with": "hand"
+    },
+    {
+     "add": "lift_horn_fl",
+     "on": "leg_fl",
+     "from": [
+      -1,
+      1,
+      0
+     ]
+    },
+    {
+     "add": "leg_fl",
+     "on": "hip_fl",
+     "from": [
+      1,
+      -1,
+      0
+     ]
+    },
+    {
+     "add": "boot_fl",
+     "on": "leg_fl",
+     "from": "-z",
+     "by": "press",
+     "with": "hand"
+    },
+    {
+     "add": "lift_horn_br",
+     "on": "leg_br",
+     "from": [
+      1,
+      -1,
+      0
+     ]
+    },
+    {
+     "add": "leg_br",
+     "on": "hip_br",
+     "from": [
+      -1,
+      1,
+      0
+     ]
+    },
+    {
+     "add": "boot_br",
+     "on": "leg_br",
+     "from": "-z",
+     "by": "press",
+     "with": "hand"
+    },
+    {
+     "add": "lift_horn_bl",
+     "on": "leg_bl",
+     "from": [
+      -1,
+      -1,
+      0
+     ]
+    },
+    {
+     "add": "leg_bl",
+     "on": "hip_bl",
+     "from": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "add": "boot_bl",
+     "on": "leg_bl",
+     "from": "-z",
+     "by": "press",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "Build the right claw",
+   "note": "Two screws clamp the cap, the servo and the palm together.",
+   "moves": [
+    {
+     "add": "claw_servo_r",
+     "on": "palm_r",
+     "from": "+z",
+     "up": "+z"
+    },
+    {
+     "add": "cap_nuts_r",
+     "on": "palm_r",
+     "from": "-z"
+    },
+    {
+     "add": "cap_r",
+     "on": "palm_r",
+     "from": "+z"
+    },
+    {
+     "add": "cap_bolts_r",
+     "on": "cap_r",
+     "from": "+z",
+     "by": "screw"
+    },
+    {
+     "add": "claw_horn_r",
+     "on": "pincer_r",
+     "from": "+z"
+    },
+    {
+     "add": "pincer_r",
+     "on": "palm_r",
+     "from": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Build the left claw",
+   "moves": [
+    {
+     "add": "claw_servo_l",
+     "on": "palm_l",
+     "from": "+z",
+     "up": "+z"
+    },
+    {
+     "add": "cap_nuts_l",
+     "on": "palm_l",
+     "from": "-z"
+    },
+    {
+     "add": "cap_l",
+     "on": "palm_l",
+     "from": "+z"
+    },
+    {
+     "add": "cap_bolts_l",
+     "on": "cap_l",
+     "from": "+z",
+     "by": "screw"
+    },
+    {
+     "add": "claw_horn_l",
+     "on": "pincer_l",
+     "from": "+z"
+    },
+    {
+     "add": "pincer_l",
+     "on": "palm_l",
+     "from": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Bolt both claws to the deck",
+   "note": "M2 x 8 screws into the nuts already under the deck.",
+   "moves": [
+    {
+     "add": [
+      "palm_r",
+      "palm_l"
+     ],
+     "on": "deck",
+     "from": "+z",
+     "up": "+z"
+    },
+    {
+     "add": [
+      "claw_bolts_r",
+      "claw_bolts_l"
+     ],
+     "on": "deck",
+     "from": "+z",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Lay in the battery and the board",
+   "note": "Never pinch, bend or puncture the battery. Keep it unplugged for now.\nRun the servo leads up through the slots and plug them in.",
+   "moves": [
+    {
+     "add": "battery",
+     "on": "deck",
+     "from": "+z"
+    },
+    {
+     "add": "board",
+     "on": "deck",
+     "from": "+z"
+    },
+    {
+     "add": "board_bolts",
+     "on": "deck",
+     "from": "-z",
+     "by": "screw"
+    },
+    {
+     "add": "board_nuts",
+     "on": "board",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Close the shell",
+   "note": "Tape the camera behind its hole first. Check that no lead is trapped, then drive the three M2 x 6 screws from below.",
+   "moves": [
+    {
+     "add": "camera",
+     "on": "shell",
+     "from": "-z"
+    },
+    {
+     "add": "shell",
+     "on": "deck",
+     "from": "+z"
+    },
+    {
+     "add": "shell_bolts",
+     "on": "deck",
+     "from": "-z",
+     "by": "screw"
+    }
+   ]
+  }
+ ]
+}

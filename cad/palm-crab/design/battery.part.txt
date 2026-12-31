@@ -1,0 +1,12 @@
+partdown 3
+part "Battery, 1 cell 600 mAh" {
+  bought
+  designation "3.7 V 600 mAh 25C LiPo, 802540 size"
+  material "LiPo cell" (density: 2000 kg/m3)
+  mass 15 g
+  color "#9aa3ab"
+  // rough: maker's nominal size, without the lead
+  sketch plan on xy { outline = rect(42 mm, 25 mm, corner: 1.5 mm) }
+  cell = extrude(plan, 8 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

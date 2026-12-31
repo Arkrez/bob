@@ -1,0 +1,62 @@
+partdown 3
+part "Deck" {
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+  material "PETG"
+  color "#efe3cc"
+
+  use servo = part("servo.part")
+  param thick = 3.2 mm in 2.8..5 mm "Thickness"
+  param leg_x = 31 mm in 30..40 mm "Hip spacing, half the width"
+  param leg_y = 22 mm in 21..32 mm "Hip spacing, half the length"
+  param claw_x = 20 mm in 18..24 mm "Claw spacing, half"
+  let half_x = leg_x + 5.6 mm
+  let half_y = leg_y + 11.4 mm
+  let mid = servo.case_l / 2 - servo.shaft_in
+  let all_ears = [[leg_x, leg_y - mid - servo.hole_gap / 2], [leg_x, leg_y - mid + servo.hole_gap / 2], [-leg_x, leg_y - mid - servo.hole_gap / 2], [-leg_x, leg_y - mid + servo.hole_gap / 2], [leg_x, -leg_y + mid - servo.hole_gap / 2], [leg_x, -leg_y + mid + servo.hole_gap / 2], [-leg_x, -leg_y + mid - servo.hole_gap / 2], [-leg_x, -leg_y + mid + servo.hole_gap / 2]]
+  let claw_bolts = [[claw_x - 3.5 mm, -23 mm], [claw_x + 3 mm, -30 mm], [-claw_x + 3.5 mm, -23 mm], [-claw_x - 3 mm, -30 mm]]
+  let posts = [[21 mm, 27 mm], [-21 mm, 27 mm], [21 mm, -14.5 mm], [-21 mm, -14.5 mm]]
+
+  // Origin: middle of the body, top face at z = 0. Everything hangs from this plate.
+  sketch plan on xy {
+    // The four hip servos drop in from above, shafts down
+    pockets = mirror(mirror(rect(servo.case_w + 0.6 mm, servo.case_l + 0.6 mm, center: [leg_x, leg_y - mid]), across: y) + rect(servo.case_w + 0.6 mm, servo.case_l + 0.6 mm, center: [leg_x, leg_y - mid]), across: x) + rect(servo.case_w + 0.6 mm, servo.case_l + 0.6 mm, center: [leg_x, leg_y - mid]) + mirror(rect(servo.case_w + 0.6 mm, servo.case_l + 0.6 mm, center: [leg_x, leg_y - mid]), across: y)
+    // Slots that let the plugs of the leg servos through
+    wires = slot(from: [-11 mm, 27 mm], to: [-4 mm, 27 mm], width: 6 mm) + slot(from: [4 mm, 27 mm], to: [11 mm, 27 mm], width: 6 mm) + slot(from: [-9.5 mm, -19 mm], to: [-2.5 mm, -19 mm], width: 6 mm) + slot(from: [2.5 mm, -19 mm], to: [9.5 mm, -19 mm], width: 6 mm)
+    outline = rect(2 * half_x, 2 * half_y, corner: 5 mm) - pockets - wires
+  }
+  plate = extrude(plan, thick, down: true)
+  // Posts that hold the board above the battery
+  sketch post_plan on xy { outline = repeat(circle(d: 5 mm), at: posts) }
+  board_posts = extrude(post_plan, 9.2 mm)
+  // A low fence that keeps the battery in the middle
+  sketch fence_plan on xy { outline = rect(46 mm, 29.4 mm, center: [0, 1 mm]) - rect(43.6 mm, 26.4 mm, center: [0, 1 mm]) - rect(30 mm, 40 mm) - rect(60 mm, 14 mm) }
+  fence = extrude(fence_plan, 5 mm)
+  board_holes = hole(plate.end, at: [[21 mm, -27 mm], [-21 mm, -27 mm], [21 mm, 14.5 mm], [-21 mm, 14.5 mm]], d: 2.3 mm)
+  // Screws never bite plastic: every one ends in a trapped nut
+  ear_screws = hole(plate.end, at: [[all_ears[0][0], -all_ears[0][1]], [all_ears[1][0], -all_ears[1][1]], [all_ears[2][0], -all_ears[2][1]], [all_ears[3][0], -all_ears[3][1]], [all_ears[4][0], -all_ears[4][1]], [all_ears[5][0], -all_ears[5][1]], [all_ears[6][0], -all_ears[6][1]], [all_ears[7][0], -all_ears[7][1]]], d: 2.3 mm)
+  claw_screws = hole(plate.end, at: [[claw_bolts[0][0], 23 mm], [claw_bolts[1][0], 30 mm], [claw_bolts[2][0], 23 mm], [claw_bolts[3][0], 30 mm]], d: 2.3 mm)
+  sketch nut_plan on plate.end { nuts = repeat(ngon(6, across: 4.3 mm), at: [[all_ears[0][0], -all_ears[0][1]], [all_ears[1][0], -all_ears[1][1]], [all_ears[2][0], -all_ears[2][1]], [all_ears[3][0], -all_ears[3][1]], [all_ears[4][0], -all_ears[4][1]], [all_ears[5][0], -all_ears[5][1]], [all_ears[6][0], -all_ears[6][1]], [all_ears[7][0], -all_ears[7][1]], [claw_bolts[0][0], 23 mm], [claw_bolts[1][0], 30 mm], [claw_bolts[2][0], 23 mm], [claw_bolts[3][0], 30 mm]]) }
+  nut_traps = cut(nut_plan, depth: 1.7 mm)
+  // Three screws from below hold the shell
+  shell_screws = hole(plate.end, at: [[9.5 mm, 28.5 mm], [-9.5 mm, 28.5 mm], [0, -30 mm]], d: 2.3 mm)
+
+  frame print_bed = place(plate.end, at: [0, 0])
+  frame center = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame hip_fr = place(origin: [leg_x, -leg_y, 0], z: [0, 0, -1], x: [0, 1, 0])
+  frame hip_fl = place(origin: [-leg_x, -leg_y, 0], z: [0, 0, -1], x: [0, 1, 0])
+  frame hip_br = place(origin: [leg_x, leg_y, 0], z: [0, 0, -1], x: [0, -1, 0])
+  frame hip_bl = place(origin: [-leg_x, leg_y, 0], z: [0, 0, -1], x: [0, -1, 0])
+  frame turn_fr = place(origin: [leg_x, -leg_y, 0], z: [0, 0, 1], x: [1, -1, 0])
+  frame turn_fl = place(origin: [-leg_x, -leg_y, 0], z: [0, 0, 1], x: [-1, -1, 0])
+  frame turn_br = place(origin: [leg_x, leg_y, 0], z: [0, 0, 1], x: [1, 1, 0])
+  frame turn_bl = place(origin: [-leg_x, leg_y, 0], z: [0, 0, 1], x: [-1, 1, 0])
+  frame claw_r = place(origin: [claw_x, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame claw_l = place(origin: [-claw_x, 0, 0], z: [0, 0, 1], x: [-1, 0, 0])
+  frame battery_seat = place(origin: [0, 1 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame board_seat = place(origin: [0, 0, 9.2 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame ear_nut_seats = axis(ear_screws, at: plate.end)
+  frame claw_nut_seats = axis(claw_screws, at: plate.end)
+  frame shell_screw_seats = axis(shell_screws, at: plate.end)
+  frame board_screw_seats = axis(board_holes, at: plate.end)
+}

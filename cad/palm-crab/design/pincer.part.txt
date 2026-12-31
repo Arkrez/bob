@@ -1,0 +1,32 @@
+partdown 3
+part "Pincer" {
+  made by print(walls: 4, infill: 60)
+  or made by print(process: "SLS"), material "PA12"
+  material "PETG"
+  color "#ef6a45"
+
+  use horn = part("horn.part")
+  // Origin: on the claw joint, level with the deck's top. Drawn closed.
+  let top = -3.1 mm
+  let low = -11.6 mm
+  sketch plan on xy(low) {
+    hub = circle(r: 6.4 mm)
+    finger = path([5.5 mm, -3 mm], line([0.6 mm, -13 mm]), spline([[0.2 mm, -18 mm], [0.9 mm, -24 mm], [0.6 mm, -30 mm], [0, -36 mm]]), spline([[-6 mm, -28 mm], [-9 mm, -17 mm], [-8.6 mm, -7 mm], [-5.4 mm, 3 mm]]))
+    outline = hub + finger
+  }
+  body = extrude(plan, top - low)
+  // Ahead of the palm the finger grows to full height
+  sketch tall_plan on xy(low) {
+    finger = path([5.5 mm, -3 mm], line([0.6 mm, -13 mm]), spline([[0.2 mm, -18 mm], [0.9 mm, -24 mm], [0.6 mm, -30 mm], [0, -36 mm]]), spline([[-6 mm, -28 mm], [-9 mm, -17 mm], [-8.6 mm, -7 mm], [-5.4 mm, 3 mm]]))
+    outline = finger - circle(r: 15.4 mm)
+  }
+  tall = extrude(tall_plan, 14.6 mm)
+  sketch horn_plan on xy(top) {
+    outline = turn(offset(circle(d: 5.4 mm) + slot(from: [0, 0], to: [horn.reach - 1.4 mm, 0], width: 4.2 mm, end_width: 2.8 mm), 0.15 mm), -100 deg)
+  }
+  horn_pocket = cut(horn_plan, depth: 1.5 mm)
+  horn_screw = hole(body.start, at: [0, 0], d: 2.4 mm, counterbore_d: 4.8 mm, counterbore_depth: 5.8 mm)
+  frame print_bed = place(body.start, at: [0, 0])
+  frame claw_joint = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame horn_seat = place(origin: [0, 0, top - 1.5 mm], z: [0, 0, -1], x: [cos(100 deg), -sin(100 deg), 0])
+}
